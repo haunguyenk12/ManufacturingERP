@@ -169,8 +169,13 @@ không có gì để sản xuất. Với đơn 10 bàn: net 5, lệnh 5 bàn, xu
   phẩm đó** lúc release; có tồn ⇒ `finalize-cost-and-close` trả `VALUATION_UNRECONCILED` / `POOL_OPENING_STOCK`
   (`ProductionCostCalculator`). Vì thế 10 Ghế ăn trong kho đến từ `LSX-0001`, không phải từ tồn đầu kỳ.
 - **Thiết lập vật tư–kho gửi cả ba trường lead time** (`leadTimeDays`, `purchaseLeadTimeDays`,
-  `manufacturingLeadTimeDays`). Nhánh `RV-2` đổi hợp đồng sang hai lead time bắt buộc; backend bỏ qua trường lạ
-  (`fail-on-unknown-properties: false`) nên một script chạy được trên cả hai bản. Lượt seed 2026-11-20 chạy trên
-  jar build từ `feature/RV-2-master-data` (schema `V99`).
+  `manufacturingLeadTimeDays`). Nhánh `RV-2` (schema `V99`) đổi hợp đồng sang hai lead time bắt buộc; backend bỏ qua
+  trường lạ (`fail-on-unknown-properties: false`) nên một script chạy được trên cả hai bản.
+- **Bản sao lưu gắn với phiên bản schema.** `goviet-seeded.dump` chụp trên schema `V96` (nhánh này). Bản chụp trên
+  `V99` đổi tên `goviet-seeded-v99.dump`. Nạp dump `V99` rồi chạy code `V96` ⇒ Hibernate báo
+  `Schema-validation: missing column [lead_time_days]` và server không lên. Dump `V96` nạp được cho cả hai nhánh
+  (Flyway tự nâng lên `V99`).
+- **`reset-db.sh` làm container `erp-mailpit` hỏng** (nó thuộc profile `mail`, không bị `down` xoá nhưng mất network).
+  Sau khi reset, chạy `docker compose --profile mail up -d --force-recreate mailpit`.
 - `item.unit` phải là mã UOM đang ACTIVE (`ItemService.requireActiveUom`) — nên đơn vị là `CAI`, không phải "Cái".
 - Python trên Windows in ra bằng cp1252: chuỗi JSON in từ `python -c` phải để `ensure_ascii` mặc định.

@@ -33,11 +33,15 @@ local và seed một bộ tiếng Việt, ít bản ghi, tên dễ hiểu, có v
 
 1. **Jar local build từ `feature/RV-2-master-data`** (schema `V99`), không phải nhánh này (`V96`). RV-2 bắt
    buộc `purchaseLeadTimeDays` + `manufacturingLeadTimeDays` ở thiết lập vật tư–kho ⇒ script gửi cả ba trường
-   lead time; backend bỏ qua trường lạ nên chạy được cả hai bản. Bộ cũ cũng đã hỏng ở chỗ này trên RV-2.
+   lead time. **Hệ quả:** DB lên `V99` trong khi IntelliJ chạy code `V96` ⇒ `missing column [lead_time_days]`, server
+   không lên. Xử lý cùng ngày: đổi tên bản sao lưu thành `goviet-seeded-v99.dump`, `mvn clean package`, `reset-db.sh`,
+   seed lại trên jar `V96` (30/30 PF PASS, 113 giây), chụp `goviet-seeded.dump` mới (schema `V96`).
 2. `finalize-cost-and-close` ⇒ `VALUATION_UNRECONCILED / POOL_OPENING_STOCK` khi kho đầu ra có tồn đầu kỳ của
    chính sản phẩm lúc release ⇒ bỏ tồn đầu kỳ thành phẩm; 10 Ghế ăn đến từ `LSX-0001`.
 3. `python -c ... ensure_ascii=False` in tiếng Việt qua cp1252 ⇒ `UnicodeEncodeError` ⇒ để mặc định.
-4. Docker Desktop 4.43.1 không khởi động: socket cũ `%LOCALAPPDATA%\Docker\run\dockerInference` không xoá được
+4. `reset-db.sh` (`docker compose down -v`) xoá network mà container `erp-mailpit` (profile `mail`) đang trỏ tới ⇒
+   `failed to set up container networking`. Sửa bằng `docker compose --profile mail up -d --force-recreate mailpit`.
+5. Docker Desktop 4.43.1 không khởi động: socket cũ `%LOCALAPPDATA%\Docker\run\dockerInference` không xoá được
    ⇒ đổi tên thư mục `run` thành `run.stale-<thời điểm>`, Docker tạo lại thư mục mới.
 
 ## Hệ quả / lưu ý
