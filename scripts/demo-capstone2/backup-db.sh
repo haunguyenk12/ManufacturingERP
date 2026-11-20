@@ -7,7 +7,7 @@
 # quán qua MVCC, không cần dừng backend để backup).
 #
 # Cách dùng:
-#   ./scripts/demo-capstone2/backup-db.sh                # ghi vào backups/d26-seeded.dump
+#   ./scripts/demo-capstone2/backup-db.sh                # ghi vào backups/goviet-seeded.dump
 #   ./scripts/demo-capstone2/backup-db.sh my-checkpoint   # ghi vào backups/my-checkpoint.dump
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -22,7 +22,7 @@ fi
 DB="${POSTGRES_DB:-manufacturing_erp}"
 USER="${POSTGRES_USER:-postgres}"
 
-NAME="${1:-d26-seeded}"
+NAME="${1:-goviet-seeded}"
 BACKUP_DIR="scripts/demo-capstone2/backups"
 FILE="$BACKUP_DIR/$NAME.dump"
 mkdir -p "$BACKUP_DIR"
