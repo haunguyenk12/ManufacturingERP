@@ -31,6 +31,6 @@ Phân loại theo §3 I4 của FE: **BE chọn sai phạm vi dữ liệu**. FE k
 ## Kiểm chứng
 
 - Unit: `ProductionCost*Test`, `Delivery*Test`, `WorkOrderServiceTest` — 126 test, 0 lỗi (2026-11-24).
-- IT mới `DeliveryPostingIT.findPostedByItemAndWarehouseSince_leavesOutDeliveriesPostedBeforeTheCutoff` **đã biên dịch,
-  chưa chạy** (Docker không chạy lúc sửa). Cần `mvn verify` trước khi merge.
+- IT: `DeliveryPostingIT` 11/11 (gồm ca mới `findPostedByItemAndWarehouseSince_leavesOutDeliveriesPostedBeforeTheCutoff`)
+  và `ProductionFlowE2EIT` 11/11 xanh (2026-11-24). Chưa chạy `clean verify` toàn bộ.
 - Chưa đối chứng live trên BE demo.
