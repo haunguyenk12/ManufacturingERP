@@ -60,6 +60,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
@@ -385,6 +387,33 @@ class DeliveryPostingIT extends AbstractPostgresIntegrationTest {
                 .hasMessageContaining("chk_delivery_lines_reserved");
         assertThatThrownBy(() -> jdbc.update("update deliveries set status = 'POSTED' where delivery_id = ?", draft.documentId()))
                 .hasMessageContaining("chk_deliveries_posted");
+    }
+
+    /**
+     * G11 D3 (FE question DELIVERY_UNMATCHED, 2026-11-21): a delivery posted before a work order's release emptied the
+     * pool before it opened, so the costing read of that order's pool must leave it out; one posted at the cutoff stays.
+     */
+    @Test
+    void findPostedByItemAndWarehouseSince_leavesOutDeliveriesPostedBeforeTheCutoff() {
+        Fixture f = fixture("10");
+        balance(f, "10");
+        CommercialCommandResult before = service.create(create(f, line(f, "2")), key("b"));
+        service.post(before.documentId(), new DeliveryPostRequest(before.version()), key("bp"));
+        CommercialCommandResult after = service.create(create(f, line(f, "3")), key("a"));
+        service.post(after.documentId(), new DeliveryPostRequest(after.version()), key("ap"));
+        Instant cutoff = Instant.parse("2026-11-21T06:47:45.557904Z");
+        jdbc.update("update deliveries set posted_at = ? where delivery_id = ?",
+                Timestamp.from(cutoff.minusSeconds(86_400)), before.documentId());
+        jdbc.update("update deliveries set posted_at = ? where delivery_id = ?", Timestamp.from(cutoff), after.documentId());
+
+        assertThat(deliveryLineRepository.findPostedByItemAndWarehouse(f.item.getItemId(), f.warehouse.getWarehouseId()))
+                .as("the all-time read still sees both")
+                .extracting(line -> line.getDelivery().getDeliveryId())
+                .containsExactly(before.documentId(), after.documentId());
+        assertThat(deliveryLineRepository.findPostedByItemAndWarehouseSince(
+                f.item.getItemId(), f.warehouse.getWarehouseId(), cutoff))
+                .extracting(line -> line.getDelivery().getDeliveryId())
+                .containsExactly(after.documentId());
     }
 
     // ── fixtures ─────────────────────────────────────────────────────────────────────────────────────────────────

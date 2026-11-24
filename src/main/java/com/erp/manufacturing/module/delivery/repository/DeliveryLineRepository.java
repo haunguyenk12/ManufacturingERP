@@ -78,4 +78,17 @@ public interface DeliveryLineRepository extends JpaRepository<DeliveryLine, UUID
             order by d.postedAt, d.deliveryId, l.lineNo
             """)
     List<DeliveryLine> findPostedByItemAndWarehouse(@Param("itemId") UUID itemId, @Param("warehouseId") UUID warehouseId);
+
+    /** G11 (D3): the same lines, only of deliveries posted at or after {@code since} — a work order's release. */
+    @Query("""
+            select l from DeliveryLine l
+            join fetch l.delivery d
+            where l.itemId = :itemId and l.warehouseId = :warehouseId
+              and d.status = com.erp.manufacturing.module.delivery.domain.DeliveryStatus.POSTED
+              and d.postedAt >= :since
+            order by d.postedAt, d.deliveryId, l.lineNo
+            """)
+    List<DeliveryLine> findPostedByItemAndWarehouseSince(@Param("itemId") UUID itemId,
+                                                         @Param("warehouseId") UUID warehouseId,
+                                                         @Param("since") java.time.Instant since);
 }

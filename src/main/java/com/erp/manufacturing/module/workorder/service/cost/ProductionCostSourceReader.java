@@ -128,8 +128,12 @@ public class ProductionCostSourceReader {
 
         UUID itemId = workOrder.getProductItem().getItemId();
         UUID warehouseId = workOrder.getOutputWarehouse().getWarehouseId();
-        List<CostInputs.DeliveryLine> deliveries = deliveryLookupService.findPostedPoolLines(itemId, warehouseId).stream()
-                .map(ProductionCostSourceReader::toDelivery).toList();
+        // D3: only deliveries since release, the same window as the pool movements below. An older delivery of the same
+        // item and warehouse took another order's lot before this pool opened and matched no part (DELIVERY_UNMATCHED).
+        List<DeliveryLine> poolLines = baseline == null
+                ? deliveryLookupService.findPostedPoolLines(itemId, warehouseId)
+                : deliveryLookupService.findPostedPoolLinesSince(itemId, warehouseId, baseline.capturedAt());
+        List<CostInputs.DeliveryLine> deliveries = poolLines.stream().map(ProductionCostSourceReader::toDelivery).toList();
         List<PoolMovement> movements = baseline == null ? List.of()
                 : stockPoolLookupService.movementsSince(itemId, warehouseId, baseline.capturedAt());
         Set<String> decisionIds = decisions.values().stream().flatMap(List::stream)

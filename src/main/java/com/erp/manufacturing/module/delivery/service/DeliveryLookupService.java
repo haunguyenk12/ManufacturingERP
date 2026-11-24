@@ -82,6 +82,15 @@ public class DeliveryLookupService {
         return deliveryLineRepository.findPostedByItemAndWarehouse(itemId, warehouseId);
     }
 
+    /**
+     * G11 (D3): the posted delivery lines of one output pool posted at or after {@code since} (the work order's
+     * release), oldest first. Earlier deliveries emptied the pool before the order and are not its source.
+     */
+    @Transactional(readOnly = true)
+    public List<DeliveryLine> findPostedPoolLinesSince(UUID itemId, UUID warehouseId, java.time.Instant since) {
+        return deliveryLineRepository.findPostedByItemAndWarehouseSince(itemId, warehouseId, since);
+    }
+
     /** G11c: one delivery with its lines, or empty. */
     @Transactional(readOnly = true)
     public java.util.Optional<com.erp.manufacturing.module.delivery.domain.Delivery> findDelivery(UUID deliveryId) {
