@@ -9,7 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -38,13 +40,17 @@ class AuditLogRepositoryIT extends AbstractPostgresIntegrationTest {
 
     @Test
     void search_withoutFilters_returnsEveryEntry() {
-        persist(UUID.randomUUID(), "LOGIN", null, null, null, null);
-        persist(UUID.randomUUID(), "LOGOUT", null, null, null, null);
+        // The Postgres container is shared by every IT class and audit_logs is append-only (V68), so
+        // rows committed by a class that ran earlier (AuditPipelineIT on Linux) are visible here.
+        long before = searchAll().getTotalElements();
+        AuditLog login = persist(UUID.randomUUID(), "LOGIN", null, null, null, null);
+        AuditLog logout = persist(UUID.randomUUID(), "LOGOUT", null, null, null, null);
 
-        List<AuditLog> found = repository.search(
-                null, null, null, null, null, null, null, null, PageRequest.of(0, 20)).getContent();
+        Page<AuditLog> found = searchAll();
 
-        assertThat(found).hasSize(2);
+        assertThat(found.getTotalElements()).isEqualTo(before + 2);
+        assertThat(found.getContent()).extracting(AuditLog::getAuditId)
+                .contains(login.getAuditId(), logout.getAuditId());
     }
 
     @Test
@@ -110,14 +116,16 @@ class AuditLogRepositoryIT extends AbstractPostgresIntegrationTest {
 
     @Test
     void search_filtersByCreatedAtRange() {
-        Instant now = Instant.now();
-        AuditLog tooOld = persistAt(now.minus(10, ChronoUnit.DAYS));
-        AuditLog inRange = persistAt(now.minus(1, ChronoUnit.DAYS));
-        AuditLog tooNew = persistAt(now.plus(10, ChronoUnit.DAYS));
+        // A fixed past anchor, not now(): real audit rows committed by other IT classes in the shared
+        // container are stamped "now" and would fall inside a window around the current time.
+        Instant anchor = Instant.parse("2001-01-10T00:00:00Z");
+        AuditLog tooOld = persistAt(anchor.minus(10, ChronoUnit.DAYS));
+        AuditLog inRange = persistAt(anchor.minus(1, ChronoUnit.DAYS));
+        AuditLog tooNew = persistAt(anchor.plus(10, ChronoUnit.DAYS));
 
         List<AuditLog> found = repository.search(
                 null, null, null, null, null, null,
-                now.minus(2, ChronoUnit.DAYS), now, PageRequest.of(0, 20)).getContent();
+                anchor.minus(2, ChronoUnit.DAYS), anchor, PageRequest.of(0, 20)).getContent();
 
         assertThat(found).extracting(AuditLog::getAuditId).containsExactly(inRange.getAuditId());
         assertThat(found).extracting(AuditLog::getAuditId)
@@ -136,6 +144,12 @@ class AuditLogRepositoryIT extends AbstractPostgresIntegrationTest {
                 PageRequest.of(0, 20)).getContent();
 
         assertThat(found).extracting(AuditLog::getAuditId).containsExactly(wanted.getAuditId());
+    }
+
+    /** Newest first, so the rows a test just persisted are on the first page. */
+    private Page<AuditLog> searchAll() {
+        return repository.search(null, null, null, null, null, null, null, null,
+                PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "createdAt")));
     }
 
     private Plant persistPlant() {
