@@ -117,6 +117,23 @@ public interface StockBalanceRepository extends JpaRepository<StockBalance, UUID
     Optional<StockBalance> lockPositionWithoutLot(@Param("itemId") UUID itemId,
                                                   @Param("warehouseId") UUID warehouseId);
 
+    /**
+     * FX-1126: transaction-scoped Postgres advisory lock on one (item, warehouse) pair, released at commit or
+     * rollback. Serialises the on-hand snapshot of movements that touch <em>different</em> lots of the same
+     * item–warehouse, which share no balance row and would otherwise each read the other's state from before
+     * the other committed. The two {@code int} keys are hashes, so a collision only adds a wait.
+     */
+    @Query(value = "select 1 from pg_advisory_xact_lock(:itemKey, :warehouseKey)", nativeQuery = true)
+    Integer lockItemWarehouseOnHand(@Param("itemKey") int itemKey, @Param("warehouseKey") int warehouseKey);
+
+    /** FX-1126: physical on-hand of an item in a warehouse — every lot, any lot status. */
+    @Query("""
+            select coalesce(sum(b.quantity), 0) from StockBalance b
+            where b.item.itemId = :itemId
+              and b.warehouse.warehouseId = :warehouseId
+            """)
+    BigDecimal sumOnHandQuantity(@Param("itemId") UUID itemId, @Param("warehouseId") UUID warehouseId);
+
     /** Lot-tracked variant of {@link #lockPositionWithoutLot}. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""

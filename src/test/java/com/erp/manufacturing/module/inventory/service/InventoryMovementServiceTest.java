@@ -46,6 +46,8 @@ class InventoryMovementServiceTest {
     @Mock SerialNumberRepository serialNumberRepository;
     @Mock StockBalanceRepository balanceRepository;
     @Mock StockMovementRepository movementRepository;
+    // FX-1126: flush + advisory lock + sum on a real database; covered by MovementOnHandSnapshotIT.
+    @Mock OnHandSnapshotService onHandSnapshots;
 
     InventoryMovementService service;
 
@@ -64,7 +66,8 @@ class InventoryMovementServiceTest {
                 balanceRepository,
                 movementRepository,
                 idempotency,
-                new TraceIdProvider());
+                new TraceIdProvider(),
+                onHandSnapshots);
     }
 
     @Test
@@ -1006,6 +1009,11 @@ class InventoryMovementServiceTest {
         assertThat(movement.getReferenceType()).isEqualTo(InventoryMovementService.COUNT_REFERENCE_TYPE);
         assertThat(movement.getIdempotencyKey()).isEqualTo("COUNT-1");
         assertThat(movement.getPayloadHash()).isNotNull();
+        // FX-1126: the snapshot is taken after the balance change is flushed and before the row is inserted.
+        org.mockito.InOrder order = inOrder(balanceRepository, onHandSnapshots, movementRepository);
+        order.verify(balanceRepository).saveAndFlush(balance);
+        order.verify(onHandSnapshots).record(movement);
+        order.verify(movementRepository).save(movement);
     }
 
     @Test
@@ -1134,6 +1142,7 @@ class InventoryMovementServiceTest {
         InventoryCountResult result = service.count(command, "COUNT-7");
 
         assertThat(result.movement()).isSameAs(original);
+        verifyNoInteractions(onHandSnapshots);
         assertThat(result.previousQuantity()).isEqualByComparingTo("10");
         verify(balanceRepository, never()).lockPositionWithoutLot(any(), any());
         verify(movementRepository, never()).save(any());
@@ -1370,6 +1379,8 @@ class InventoryMovementServiceTest {
         assertThat(result.inMovement().getLot()).isSameAs(child);
         assertThat(result.inMovement().getReferenceId()).isEqualTo(decisionId.toString());
         assertThat(result.inMovement().getIdempotencyKey()).isEqualTo("PQC-1:A");
+        verify(onHandSnapshots).recordSplit(result.outMovement(), result.inMovement());
+        verify(onHandSnapshots, never()).record(any());
     }
 
     @Test

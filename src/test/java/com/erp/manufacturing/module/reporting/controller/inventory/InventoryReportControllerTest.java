@@ -81,7 +81,8 @@ class InventoryReportControllerTest {
                 new BigDecimal("25.000000"), new BigDecimal("40.000000"), 7,
                 new BigDecimal("12.000000"), "REORDER_NEEDED",
                 "PCS", new BigDecimal("15.000000"), new BigDecimal("3.000000"),
-                BigDecimal.ZERO, new BigDecimal("28.000000"));
+                BigDecimal.ZERO, new BigDecimal("28.000000"),
+                "Cái", "Cái", "Piece");
     }
 
     private DashboardRecentMovementResponse sampleMovement() {
@@ -91,7 +92,8 @@ class InventoryReportControllerTest {
                 UUID.randomUUID(), "WH-01", "Main Warehouse",
                 null, null, new BigDecimal("20.000000"), "Issued to work order",
                 "WORK_ORDER", UUID.randomUUID().toString(),
-                UUID.randomUUID(), "operator.a", Instant.parse("2026-08-14T04:30:00Z"));
+                UUID.randomUUID(), "operator.a", Instant.parse("2026-08-14T04:30:00Z"),
+                "Cái", "Cái", "Piece");
     }
 
     private InventoryDashboardResponse sampleDashboard() {

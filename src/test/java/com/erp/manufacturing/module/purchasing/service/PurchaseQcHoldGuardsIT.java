@@ -24,6 +24,7 @@ import com.erp.manufacturing.module.inventory.mapper.InventoryMapper;
 import com.erp.manufacturing.module.inventory.repository.ItemRepository;
 import com.erp.manufacturing.module.inventory.service.InventoryAvailabilityService;
 import com.erp.manufacturing.module.inventory.service.InventoryMovementService;
+import com.erp.manufacturing.module.inventory.service.OnHandSnapshotService;
 import com.erp.manufacturing.module.inventory.service.InventoryReceiveCommand;
 import com.erp.manufacturing.module.inventory.service.InventoryService;
 import com.erp.manufacturing.module.inventory.service.ItemLookupService;
@@ -98,7 +99,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({StockBalanceReservationService.class, PurchaseQualityService.class, GoodsReceiptDraftService.class, GoodsReceiptPoster.class, PurchasingIdempotency.class,
-        PurchasingMapper.class, IdempotencySupport.class, TraceIdProvider.class, InventoryMovementService.class,
+        PurchasingMapper.class, IdempotencySupport.class, TraceIdProvider.class, InventoryMovementService.class, OnHandSnapshotService.class,
         ItemLookupService.class, OrganizationLookupService.class, UserLookupService.class, LotQcOwnershipGuard.class,
         PurchaseQcLookupService.class, LotQcOriginLookupService.class, InventoryService.class, InventoryMapper.class,
         StockTransferService.class, PlantContextResolver.class, MaterialReservationService.class,

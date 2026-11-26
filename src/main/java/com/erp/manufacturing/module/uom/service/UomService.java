@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -48,9 +50,22 @@ public class UomService {
         if (uomRepository.existsByCode(code)) {
             throw ExceptionFactory.alreadyExists(ValidationErrorCode.RESOURCE_ALREADY_EXISTS, "UOM code", code);
         }
+        String nameVi = trimToNull(request.nameVi());
+        String nameEn = trimToNull(request.nameEn());
+        // FX-1126: `name` stays NOT NULL for older clients; a client that only sends the two translations
+        // gets `name` filled from the Vietnamese one, else the English one.
+        String name = Optional.ofNullable(trimToNull(request.name()))
+                .or(() -> Optional.ofNullable(nameVi))
+                .orElse(nameEn);
+        if (name == null) {
+            throw ExceptionFactory.withErrors(ValidationErrorCode.INVALID_INPUT,
+                    Map.of("name", "is required when nameVi and nameEn are both empty"));
+        }
         Uom uom = Uom.builder()
                 .code(code)
-                .name(requireText(request.name(), "UOM name"))
+                .name(name)
+                .nameVi(nameVi)
+                .nameEn(nameEn)
                 .description(trimToNull(request.description()))
                 .build();
         return mapper.toResponse(uomRepository.save(uom));
@@ -78,6 +93,13 @@ public class UomService {
         }
         if (request.description() != null) {
             uom.setDescription(trimToNull(request.description()));
+        }
+        // FX-1126: each translation changes on its own; absent keeps it, blank clears it back to "untranslated".
+        if (request.nameVi() != null) {
+            uom.setNameVi(trimToNull(request.nameVi()));
+        }
+        if (request.nameEn() != null) {
+            uom.setNameEn(trimToNull(request.nameEn()));
         }
         return mapper.toResponse(uomRepository.save(uom));
     }

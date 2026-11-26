@@ -11,6 +11,8 @@ import com.erp.manufacturing.module.inventory.repository.StockMovementRepository
 import com.erp.manufacturing.module.organization.domain.ScopeResourceType;
 import com.erp.manufacturing.module.organization.service.OrganizationLookupService;
 import com.erp.manufacturing.module.organization.service.OrganizationScopeResolution;
+import com.erp.manufacturing.module.uom.domain.Uom;
+import com.erp.manufacturing.module.uom.service.UomLookupService;
 import com.erp.manufacturing.module.user.service.UserLookupService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -35,6 +37,7 @@ public class InventoryAlertService {
     private final OrganizationLookupService organizationLookupService;
     private final StockMovementRepository stockMovementRepository;
     private final UserLookupService userLookupService;
+    private final UomLookupService uomLookupService;
     private final InventoryMapper mapper;
 
     @Transactional(readOnly = true)
@@ -107,12 +110,23 @@ public class InventoryAlertService {
                 .map(StockMovement::getCreatedBy)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
+        Map<String, Uom> uoms = findUoms(movements.stream().map(movement -> movement.getItem().getUnit()));
 
         return movements.stream()
                 .map(movement -> mapper.toDashboardMovementResponse(
                         movement,
-                        movement.getCreatedBy() == null ? null : usernames.get(movement.getCreatedBy())))
+                        movement.getCreatedBy() == null ? null : usernames.get(movement.getCreatedBy()),
+                        uoms.get(movement.getItem().getUnit())))
                 .toList();
+    }
+
+    /**
+     * FX-1126: the UOM names behind {@code items.unit}, one query for the whole block (rule C14). Resolved
+     * here rather than by the client because {@code GET /v1/uoms} is gated by a GLOBAL-only
+     * {@code PERM_UOM_READ} that a plant-scoped inventory reader does not have.
+     */
+    private Map<String, Uom> findUoms(java.util.stream.Stream<String> unitCodes) {
+        return uomLookupService.findByCode(unitCodes.filter(Objects::nonNull).collect(Collectors.toSet()));
     }
 
     private List<InventoryAlertLineResponse> buildAlertLines(OrganizationScopeResolution scope) {
@@ -133,18 +147,22 @@ public class InventoryAlertService {
                 InventoryAvailabilityService.WarehouseStockQuantity> quantitiesByItemWarehouse =
                 availabilityService.getStockQuantitiesByWarehouse(itemIds, scope.warehouseIds());
 
+        Map<String, Uom> uoms = findUoms(settings.stream().map(setting -> setting.getItem().getUnit()));
+
         return settings.stream()
                 .map(setting -> toAlertLine(setting, quantitiesByItemWarehouse.getOrDefault(
                         new InventoryAvailabilityService.ItemWarehouseAvailabilityKey(
                                 setting.getItem().getItemId(),
                                 setting.getWarehouse().getWarehouseId()),
-                        InventoryAvailabilityService.WarehouseStockQuantity.zero())))
+                        InventoryAvailabilityService.WarehouseStockQuantity.zero()),
+                        uoms.get(setting.getItem().getUnit())))
                 .sorted(alertComparator())
                 .toList();
     }
 
     private InventoryAlertLineResponse toAlertLine(ItemWarehouseSetting setting,
-                                                   InventoryAvailabilityService.WarehouseStockQuantity quantity) {
+                                                   InventoryAvailabilityService.WarehouseStockQuantity quantity,
+                                                   Uom uom) {
         InventoryAlertStatus status = resolveStatus(setting, quantity.availableQuantity());
         return new InventoryAlertLineResponse(
                 setting.getSettingId(),
@@ -163,11 +181,21 @@ public class InventoryAlertService {
                 quantity.onHandQuantity(),
                 quantity.reservedQuantity(),
                 quantity.qualityHoldQuantity(),
-                shortageQuantity(setting, quantity.availableQuantity()));
+                shortageQuantity(setting, quantity.availableQuantity()),
+                uom == null ? null : uom.getName(),
+                uom == null ? null : uom.getNameVi(),
+                uom == null ? null : uom.getNameEn());
     }
 
+    /**
+     * FX-1126: a reorder point of {@code 0} means the reorder rule is off for this item–warehouse — there is
+     * no target to replenish towards. Without the {@code signum() > 0} guard every unconfigured row with no
+     * free stock ({@code 0 <= 0}) showed as REORDER_NEEDED. A positive reorder point still alerts at the
+     * threshold itself ({@code available <= reorderPoint}).
+     */
     private InventoryAlertStatus resolveStatus(ItemWarehouseSetting setting, BigDecimal availableQuantity) {
-        if (availableQuantity.compareTo(setting.getReorderPoint()) <= 0) {
+        if (setting.getReorderPoint().signum() > 0
+                && availableQuantity.compareTo(setting.getReorderPoint()) <= 0) {
             return InventoryAlertStatus.REORDER_NEEDED;
         }
         if (availableQuantity.compareTo(setting.getSafetyStock()) < 0) {

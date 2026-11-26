@@ -8,6 +8,7 @@ import com.erp.manufacturing.module.inventory.repository.StockMovementRepository
 import com.erp.manufacturing.module.organization.domain.ScopeResourceType;
 import com.erp.manufacturing.module.organization.service.OrganizationLookupService;
 import com.erp.manufacturing.module.organization.service.OrganizationScopeResolution;
+import com.erp.manufacturing.module.uom.service.UomLookupService;
 import com.erp.manufacturing.module.user.service.UserLookupService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -100,6 +101,7 @@ class InventoryAlertMethodSecurityTest {
                                                     OrganizationLookupService organizationLookupService,
                                                     StockMovementRepository stockMovementRepository,
                                                     UserLookupService userLookupService,
+                                                    UomLookupService uomLookupService,
                                                     InventoryMapper mapper) {
             return new InventoryAlertService(
                     settingRepository,
@@ -107,6 +109,7 @@ class InventoryAlertMethodSecurityTest {
                     organizationLookupService,
                     stockMovementRepository,
                     userLookupService,
+                    uomLookupService,
                     mapper);
         }
 
@@ -143,6 +146,11 @@ class InventoryAlertMethodSecurityTest {
         @Bean
         UserLookupService userLookupService() {
             return mock(UserLookupService.class);
+        }
+
+        @Bean
+        UomLookupService uomLookupService() {
+            return mock(UomLookupService.class);
         }
     }
 }

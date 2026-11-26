@@ -3,6 +3,7 @@ package com.erp.manufacturing.module.inventory.mapper;
 import com.erp.manufacturing.module.inventory.domain.*;
 import com.erp.manufacturing.module.inventory.dto.*;
 import com.erp.manufacturing.module.organization.domain.Warehouse;
+import com.erp.manufacturing.module.uom.domain.Uom;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -95,7 +96,9 @@ public class InventoryMapper {
                 movement.getCreatedAt(),
                 movement.getTraceId(),
                 movement.getCreatedBy(),
-                createdByUsername);
+                createdByUsername,
+                movement.getBeforeOnHandQuantity(),
+                movement.getAfterOnHandQuantity());
     }
 
     /**
@@ -105,7 +108,8 @@ public class InventoryMapper {
      * {@code actorUsername} is resolved by the caller in one batch (rule C14) and may be null.
      */
     public DashboardRecentMovementResponse toDashboardMovementResponse(StockMovement movement,
-                                                                       String actorUsername) {
+                                                                       String actorUsername,
+                                                                       Uom uom) {
         InventoryLot lot = movement.getLot();
         Item item = movement.getItem();
         Warehouse warehouse = movement.getWarehouse();
@@ -128,7 +132,10 @@ public class InventoryMapper {
                 movement.getReferenceId(),
                 movement.getCreatedBy(),
                 actorUsername,
-                movement.getCreatedAt());
+                movement.getCreatedAt(),
+                uom == null ? null : uom.getName(),
+                uom == null ? null : uom.getNameVi(),
+                uom == null ? null : uom.getNameEn());
     }
 
     /**

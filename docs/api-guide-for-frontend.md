@@ -1104,8 +1104,11 @@ rút hàng ra khỏi tồn khả dụng thay vì đóng một lot lại. Vì m�
 > - `shortageQuantity = max(0, max(safetyStock, reorderPoint) − available)` — số cần bổ sung để dòng
 >   về `OK`. **Không** phải chỉ khoảng cách tới reorder point: trong repo này `safetyStock ≥
 >   reorderPoint` là cấu hình thường gặp, dùng reorder point một mình thì mọi dòng `LOW_STOCK` báo 0.
-> - Trạng thái loại trừ nhau: `available <= reorderPoint` ⇒ `REORDER_NEEDED`; ngược lại
->   `available < safetyStock` ⇒ `LOW_STOCK`; còn lại `OK`. `REORDER_NEEDED` nặng hơn `LOW_STOCK`.
+> - Trạng thái loại trừ nhau: `reorderPoint > 0` **và** `available <= reorderPoint` ⇒ `REORDER_NEEDED`;
+>   ngược lại `available < safetyStock` ⇒ `LOW_STOCK`; còn lại `OK`. `REORDER_NEEDED` nặng hơn `LOW_STOCK`.
+>   **`reorderPoint = 0` tắt quy tắc đặt hàng** (FX-1126): dòng `0/0/0` là `OK`, không còn "Cần đặt hàng".
+>   `safetyStock = 0` tự nhiên không bao giờ sinh `LOW_STOCK` (khả dụng không âm). Với `reorderPoint > 0`,
+>   tồn **bằng đúng** ngưỡng vẫn cảnh báo (vd carton `73/50/80` ⇒ `REORDER_NEEDED`, `shortage = 80 − 73 = 7`).
 > - `topLowStockLines` sắp xếp **nặng trước**: `REORDER_NEEDED` → shortage giảm dần → `itemCode` →
 >   `warehouseCode`; **không** chứa dòng `OK`. `recentMovements` sắp xếp `createdAt desc`, hoà thì
 >   `movementId desc` (thứ tự ổn định giữa hai lần gọi).
@@ -1116,14 +1119,25 @@ rút hàng ra khỏi tồn khả dụng thay vì đóng một lot lại. Vì m�
 >   `GET /inventory/movements` giữ nguyên hình dạng cũ, không đổi.
 > - `referenceType`/`referenceId` là **id chứng từ nguồn, không phải số chứng từ nghiệp vụ** — chưa có
 >   `referenceNo`. `uomCode` lấy từ `items.unit` (text tự do, chưa nối FK sang UOM master).
+> - **FX-1126:** mỗi dòng cảnh báo **và** mỗi `recentMovements[]` có thêm `uomName`, `uomNameVi`, `uomNameEn`
+>   — tên trong danh mục UOM của `uomCode` (cùng một truy vấn cho cả khối). Dùng cho role chỉ có quyền đọc
+>   kho: role scope `PLANT` **không** gọi được `GET /uoms` (403, `PERM_UOM_READ` chỉ xét scope `GLOBAL`).
+>   Hiển thị: tên theo ngôn ngữ đang chọn → `uomName` → `uomCode`. Mã không có trong danh mục ⇒ cả ba `null`.
 >
 > `GET /reports/low-stock` dùng **cùng** hình dạng dòng và **cùng** thứ tự sắp xếp, chỉ khác là giữ cả
 > dòng `OK` và trả **mảng trần** (không phân trang — một dòng cho mỗi ngưỡng đã cấu hình).
 | UOM (đơn vị tính, **global**) | `GET /uoms` · `POST /uoms` · `GET/PATCH /uoms/{id}` · `POST /uoms/{id}/activate` · `POST /uoms/{id}/deactivate` |
 
 > 🔴 **UOM không có `companyId`/`plantId`** — danh mục chung cho toàn hệ thống, không lọc theo company.
-> `code` **không sửa được sau khi tạo** — `PATCH /uoms/{id}` chỉ nhận `name`/`description`, gửi `code`
-> lên sẽ bị bỏ qua (không phải lỗi, server không đọc field đó). Trùng `code` trả `409
+> `code` **không sửa được sau khi tạo** — `PATCH /uoms/{id}` chỉ nhận `name`/`nameVi`/`nameEn`/`description`,
+> gửi `code` lên sẽ bị bỏ qua (không phải lỗi, server không đọc field đó).
+>
+> **Tên song ngữ (FX-1126, `V100`):** `nameVi`, `nameEn` (≤ 100 ký tự, nullable) có trên request tạo/sửa và trên
+> mọi response (list, detail, tạo, sửa, activate/deactivate). `name` giữ nguyên cho client cũ. Tạo mới: `name`
+> có thể bỏ trống nếu có `nameVi` hoặc `nameEn` — server điền `name` = `nameVi`, không có thì `nameEn`; thiếu cả
+> ba ⇒ `400 VALIDATION_ERROR`, `errors[].field = "name"`. PATCH: field vắng mặt giữ giá trị cũ (PATCH riêng
+> `nameEn` không đổi `nameVi`/`name`/`code`); gửi chuỗi rỗng cho `nameVi`/`nameEn` ⇒ xoá bản dịch đó (`null`).
+> Bản ghi cũ: `nameVi`/`nameEn` = `null`, không suy từ `name`. `search` khớp cả `nameVi`/`nameEn`. Trùng `code` trả `409
 > RESOURCE_ALREADY_EXISTS`. Item vẫn chưa gắn `uomId` (`items.unit` còn là text tự do) — UOM hiện là
 > danh mục độc lập, chưa dùng để validate item.
 
@@ -1459,7 +1473,7 @@ Quyền: cần **cả** READ và MANAGE **của chính loại** — `PERM_ITEM_*
 | Danh sách phiếu | `GET /v1/inventory/transfers?plantId=&warehouseId=&search=&page=&size=` | `plantId` **bắt buộc**; `warehouseId` = phiếu chạm kho đó ở **một trong hai** phía; `lines` = `null` ở danh sách |
 | Chi tiết phiếu | `GET /v1/inventory/transfers/{id}` | Đủ `lines[]` + `outMovementId`/`inMovementId` |
 | Kiểm đếm tuyệt đối | `POST /v1/inventory/counts` — body `{itemId, warehouseId, lotId?, countedQuantity, expectedVersion, reason}` · `Idempotency-Key` **bắt buộc** | `expectedVersion` = `version` của **đúng vị thế** lấy từ `GET /inventory/balances`. `POST /adjust` **giữ nguyên** nghĩa delta |
-| Chi tiết movement | `GET /v1/inventory/movements/{id}` | Có `traceId`, `createdBy`, `createdByUsername` (cũng có trên list) |
+| Chi tiết movement | `GET /v1/inventory/movements/{id}` | Có `traceId`, `createdBy`, `createdByUsername` (cũng có trên list). **FX-1126:** `beforeOnHandQuantity`/`afterOnHandQuantity` (cũng có trên list) = tồn vật lý của **vật tư trong kho** (mọi lô, mọi trạng thái lô) ngay trước/sau biến động, ghi lúc tạo, không tính lại. `after = before + quantity` (IN), `− quantity` (OUT), `= before` (NONE). Biến động ghi trước `V101`: cả hai `null` — hiện "Chưa có dữ liệu". `0` là số 0 thật |
 | Giữ cho sản xuất | `GET /v1/inventory/reservations?warehouseId=&itemId=&lotId=&status=&page=&size=` | `status` bỏ trống = mọi trạng thái; `remainingQuantity = quantity − consumedQuantity` |
 | Aggregate | `GET /v1/inventory/balances/aggregate?…&search=` | `search` theo mã/tên vật tư; thêm `heldLotQuantity` |
 

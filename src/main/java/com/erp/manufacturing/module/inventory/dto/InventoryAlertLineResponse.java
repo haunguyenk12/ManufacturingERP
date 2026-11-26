@@ -41,5 +41,12 @@ public record InventoryAlertLineResponse(
         BigDecimal qualityHoldQuantity,
         @Schema(description = "max(0, max(safetyStock, reorderPoint) − availableQuantity): how much must "
                 + "be replenished to clear the alert. Always 0 when status is OK.")
-        BigDecimal shortageQuantity
+        BigDecimal shortageQuantity,
+        @Schema(description = "UOM catalogue name of uomCode (FX-1126); null when uomCode is not in the "
+                + "catalogue")
+        String uomName,
+        @Schema(description = "Vietnamese UOM name; null when not translated or not in the catalogue")
+        String uomNameVi,
+        @Schema(description = "English UOM name; null when not translated or not in the catalogue")
+        String uomNameEn
 ) {}

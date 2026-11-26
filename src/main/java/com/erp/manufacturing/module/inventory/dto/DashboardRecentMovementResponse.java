@@ -47,5 +47,12 @@ public record DashboardRecentMovementResponse(
         @Schema(description = "Username of actorUserId, resolved in one batch query; null when the "
                 + "actor is unknown or the user record no longer exists")
         String actorUsername,
-        Instant createdAt
+        Instant createdAt,
+        @Schema(description = "UOM catalogue name of uomCode (FX-1126); null when uomCode is not in the "
+                + "catalogue")
+        String uomName,
+        @Schema(description = "Vietnamese UOM name; null when not translated or not in the catalogue")
+        String uomNameVi,
+        @Schema(description = "English UOM name; null when not translated or not in the catalogue")
+        String uomNameEn
 ) {}

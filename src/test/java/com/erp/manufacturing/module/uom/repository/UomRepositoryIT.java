@@ -68,6 +68,23 @@ class UomRepositoryIT extends AbstractPostgresIntegrationTest {
         assertThat(found).extracting(Uom::getUomId).containsExactly(wanted.getUomId());
     }
 
+    /** FX-1126 (V100): both translations are stored and read back, and the keyword box searches them too. */
+    @Test
+    void search_matchesTheVietnameseAndEnglishNames_andBothRoundTrip() {
+        Uom set = persistUom("BO", "Bộ", UomStatus.ACTIVE);
+        set.setNameVi("Bộ");
+        set.setNameEn("Set");
+        entityManager.persistAndFlush(set);
+        entityManager.clear();
+        persistUom("PCS", "Pieces", UomStatus.ACTIVE);
+
+        assertThat(repository.search(null, "set", PageRequest.of(0, 20)).getContent())
+                .extracting(Uom::getUomId).containsExactly(set.getUomId());
+        Uom reread = repository.findById(set.getUomId()).orElseThrow();
+        assertThat(reread.getNameVi()).isEqualTo("Bộ");
+        assertThat(reread.getNameEn()).isEqualTo("Set");
+    }
+
     @Test
     void search_withoutAKeywordStillHonoursTheStatusFilter() {
         Uom active = persistUom("KG", "Kilogram", UomStatus.ACTIVE);

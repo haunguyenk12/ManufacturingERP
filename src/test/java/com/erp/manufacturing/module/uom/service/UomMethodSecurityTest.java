@@ -64,7 +64,7 @@ class UomMethodSecurityTest {
     void create_deniedWhenUomManageMissing() {
         when(permissionGuard.hasPermission(any(), eq("PERM_UOM_MANAGE"))).thenReturn(false);
 
-        assertThatThrownBy(() -> uomService.create(new UomCreateRequest("KG", "Kilogram", null)))
+        assertThatThrownBy(() -> uomService.create(new UomCreateRequest("KG", "Kilogram", null, null, null)))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(uomRepository);
@@ -130,7 +130,7 @@ class UomMethodSecurityTest {
         when(uomRepository.existsByCode("KG")).thenReturn(false);
         when(uomRepository.save(any(Uom.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertThatCode(() -> uomService.create(new UomCreateRequest("KG", "Kilogram", null)))
+        assertThatCode(() -> uomService.create(new UomCreateRequest("KG", "Kilogram", null, null, null)))
                 .doesNotThrowAnyException();
     }
 

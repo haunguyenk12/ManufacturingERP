@@ -8,6 +8,7 @@ import com.erp.manufacturing.common.idempotency.IdempotencySupport;
 import com.erp.manufacturing.module.inventory.domain.*;
 import com.erp.manufacturing.module.inventory.repository.ItemRepository;
 import com.erp.manufacturing.module.inventory.service.InventoryMovementService;
+import com.erp.manufacturing.module.inventory.service.OnHandSnapshotService;
 import com.erp.manufacturing.module.inventory.service.ItemLookupService;
 import com.erp.manufacturing.module.organization.domain.*;
 import com.erp.manufacturing.module.organization.repository.CompanyRepository;
@@ -57,7 +58,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({GoodsReceiptDraftService.class, GoodsReceiptPoster.class, PurchasingIdempotency.class, PurchasingMapper.class,
-        IdempotencySupport.class, TraceIdProvider.class, InventoryMovementService.class, ItemLookupService.class,
+        IdempotencySupport.class, TraceIdProvider.class, InventoryMovementService.class, OnHandSnapshotService.class, ItemLookupService.class,
         OrganizationLookupService.class, GoodsReceiptPostingIT.Config.class})
 class GoodsReceiptPostingIT extends AbstractPostgresIntegrationTest {
 

@@ -85,7 +85,7 @@ class InventoryControllerTest {
         return new StockMovementResponse(
                 UUID.randomUUID(), ITEM_ID, WAREHOUSE_ID, null, null,
                 "RECEIPT", "IN", BigDecimal.TEN, "reason", "PO", "PO-001",
-                idempotencyKey, Instant.now(), null, null, null);
+                idempotencyKey, Instant.now(), null, null, null, null, null);
     }
 
     @Test
@@ -294,14 +294,17 @@ class InventoryControllerTest {
         UUID actor = UUID.randomUUID();
         when(inventoryService.getMovement(movementId)).thenReturn(new StockMovementResponse(
                 movementId, ITEM_ID, WAREHOUSE_ID, null, null, "ISSUE", "OUT", BigDecimal.ONE, null, null, null,
-                "KEY-1", Instant.now(), "trace-1", actor, "kho.a"));
+                "KEY-1", Instant.now(), "trace-1", actor, "kho.a",
+                new BigDecimal("50.000000"), new BigDecimal("49.000000")));
 
         mockMvc.perform(get("/v1/inventory/movements/{id}", movementId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result.movementId").value(movementId.toString()))
                 .andExpect(jsonPath("$.result.traceId").value("trace-1"))
                 .andExpect(jsonPath("$.result.createdBy").value(actor.toString()))
-                .andExpect(jsonPath("$.result.createdByUsername").value("kho.a"));
+                .andExpect(jsonPath("$.result.createdByUsername").value("kho.a"))
+                .andExpect(jsonPath("$.result.beforeOnHandQuantity").value(50.0))
+                .andExpect(jsonPath("$.result.afterOnHandQuantity").value(49.0));
     }
 
     @Test

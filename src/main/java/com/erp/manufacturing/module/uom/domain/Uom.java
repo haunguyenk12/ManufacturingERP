@@ -47,6 +47,14 @@ public class Uom extends BaseEntity {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
+    /** FX-1126: Vietnamese display name; null on rows written before {@code V100} or left untranslated. */
+    @Column(name = "name_vi", length = 100)
+    private String nameVi;
+
+    /** FX-1126: English display name; null on rows written before {@code V100} or left untranslated. */
+    @Column(name = "name_en", length = 100)
+    private String nameEn;
+
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 

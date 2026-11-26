@@ -68,8 +68,9 @@ public class UomController {
     }
 
     @PatchMapping("/v1/uoms/{uomId}")
-    @Operation(summary = "Update name/description of a unit of measure",
-            description = "code is immutable after creation and is not part of this request body.")
+    @Operation(summary = "Update name/nameVi/nameEn/description of a unit of measure",
+            description = "code is immutable after creation and is not part of this request body. "
+                    + "An absent field keeps its stored value.")
     public ResponseEntity<ApiResponse<UomResponse>> update(
             @PathVariable UUID uomId, @Valid @RequestBody UomUpdateRequest request) {
         return ResponseEntity.ok(ApiResponse.ok(uomService.update(uomId, request)));

@@ -56,6 +56,7 @@ public class StockTransferService {
     private final PlantContextResolver plantContextResolver;
     private final UserLookupService userLookupService;
     private final InventoryMapper mapper;
+    private final OnHandSnapshotService onHandSnapshots;
 
     @Transactional
     @PreAuthorize("@permissionGuard.hasResourceAccess(authentication, 'PERM_INVENTORY_MOVE', 'WAREHOUSE', #request.fromWarehouseId())"
@@ -122,12 +123,18 @@ public class StockTransferService {
             balanceRepository.save(destination);
 
             String childKey = idempotency.childKey(key, line.lineNo());
-            StockMovement out = movementRepository.save(movement(
+            StockMovement out = movement(
                     line, from, MovementType.TRANSFER_OUT, MovementDirection.OUT, request.reason(),
-                    referenceId, childKey, traceId, now));
-            StockMovement in = movementRepository.save(movement(
+                    referenceId, childKey, traceId, now);
+            StockMovement in = movement(
                     line, to, MovementType.TRANSFER_IN, MovementDirection.IN, request.reason(),
-                    referenceId, childKey, traceId, now));
+                    referenceId, childKey, traceId, now);
+            // FX-1126: per line, right after its two balances changed — the next line of the same item
+            // (another lot) then starts from this line's result.
+            onHandSnapshots.record(out);
+            onHandSnapshots.record(in);
+            out = movementRepository.save(out);
+            in = movementRepository.save(in);
             transfer.addLine(StockTransferLine.builder()
                     .lineNo(line.lineNo())
                     .item(line.item())

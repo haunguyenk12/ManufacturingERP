@@ -51,6 +51,7 @@ class StockTransferServiceTest {
     @Mock StockBalanceRepository balanceRepository;
     @Mock StockMovementRepository movementRepository;
     @Mock UserLookupService userLookupService;
+    @Mock OnHandSnapshotService onHandSnapshots;
 
     // R3: idempotency hashing, plant cross-check and mapping are real logic — real instances.
     final IdempotencySupport idempotency = new IdempotencySupport(new ObjectMapper());
@@ -69,7 +70,7 @@ class StockTransferServiceTest {
     void setUp() {
         service = new StockTransferService(transferRepository, new OrganizationLookupService(mock(CompanyRepository.class), mock(PlantRepository.class), warehouseRepository), itemRepository, lotRepository,
                 balanceRepository, movementRepository, idempotency, new TraceIdProvider(),
-                new PlantContextResolver(), userLookupService, new InventoryMapper());
+                new PlantContextResolver(), userLookupService, new InventoryMapper(), onHandSnapshots);
     }
 
     @Test
@@ -99,6 +100,13 @@ class StockTransferServiceTest {
         assertThat(in.getMovementType()).isEqualTo(MovementType.TRANSFER_IN);
         assertThat(in.getDirection()).isEqualTo(MovementDirection.IN);
         assertThat(in.getWarehouse()).isSameAs(to);
+        // FX-1126: both rows of the line get their on-hand snapshot before they are inserted.
+        org.mockito.InOrder snapshotThenSave = inOrder(onHandSnapshots, movementRepository);
+        snapshotThenSave.verify(onHandSnapshots).record(argThat(m -> m.getMovementType() == MovementType.TRANSFER_OUT
+                && m.getWarehouse() == from));
+        snapshotThenSave.verify(onHandSnapshots).record(argThat(m -> m.getMovementType() == MovementType.TRANSFER_IN
+                && m.getWarehouse() == to));
+        snapshotThenSave.verify(movementRepository, times(2)).save(any(StockMovement.class));
         assertThat(out.getIdempotencyKey()).isEqualTo("TR-KEY-1:L1").isEqualTo(in.getIdempotencyKey());
         assertThat(out.getReferenceType()).isEqualTo("STOCK_TRANSFER");
         assertThat(out.getReferenceId()).isEqualTo(response.transferId().toString());

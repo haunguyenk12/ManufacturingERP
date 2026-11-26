@@ -1,5 +1,7 @@
 package com.erp.manufacturing.module.inventory.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -26,5 +28,12 @@ public record StockMovementResponse(
         Instant createdAt,
         String traceId,
         UUID createdBy,
-        String createdByUsername
+        String createdByUsername,
+        @Schema(description = "Physical on-hand of the item in the warehouse (every lot, any lot status) right "
+                + "before this movement, recorded when it was written (FX-1126). Null on movements written "
+                + "before the snapshot existed; then afterOnHandQuantity is null too.")
+        BigDecimal beforeOnHandQuantity,
+        @Schema(description = "Same scope right after this movement: beforeOnHandQuantity + quantity for IN, "
+                + "− quantity for OUT, unchanged for NONE. Null exactly when beforeOnHandQuantity is null.")
+        BigDecimal afterOnHandQuantity
 ) {}

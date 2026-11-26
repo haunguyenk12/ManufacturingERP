@@ -15,6 +15,8 @@ public class UomMapper {
                 uom.getDescription(),
                 uom.getStatus().name(),
                 uom.getCreatedAt(),
-                uom.getUpdatedAt());
+                uom.getUpdatedAt(),
+                uom.getNameVi(),
+                uom.getNameEn());
     }
 }

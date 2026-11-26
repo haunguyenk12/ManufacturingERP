@@ -34,7 +34,9 @@ public interface UomRepository extends JpaRepository<Uom, UUID> {
             where (:status is null or u.status = :status)
               and (cast(:keyword as string) is null
                    or lower(u.code) like lower(concat('%', cast(:keyword as string), '%'))
-                   or lower(u.name) like lower(concat('%', cast(:keyword as string), '%')))
+                   or lower(u.name) like lower(concat('%', cast(:keyword as string), '%'))
+                   or lower(u.nameVi) like lower(concat('%', cast(:keyword as string), '%'))
+                   or lower(u.nameEn) like lower(concat('%', cast(:keyword as string), '%')))
             """)
     Page<Uom> search(@Param("status") UomStatus status,
                      @Param("keyword") String keyword,

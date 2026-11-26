@@ -10,6 +10,8 @@ import com.erp.manufacturing.module.inventory.repository.StockMovementRepository
 import com.erp.manufacturing.module.organization.domain.*;
 import com.erp.manufacturing.module.organization.service.OrganizationLookupService;
 import com.erp.manufacturing.module.organization.service.OrganizationScopeResolution;
+import com.erp.manufacturing.module.uom.domain.Uom;
+import com.erp.manufacturing.module.uom.service.UomLookupService;
 import com.erp.manufacturing.module.user.service.UserLookupService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -39,6 +41,7 @@ class InventoryAlertServiceTest {
     @Mock OrganizationLookupService organizationLookupService;
     @Mock StockMovementRepository stockMovementRepository;
     @Mock UserLookupService userLookupService;
+    @Mock UomLookupService uomLookupService;
 
     InventoryAlertService service;
 
@@ -50,6 +53,7 @@ class InventoryAlertServiceTest {
                 organizationLookupService,
                 stockMovementRepository,
                 userLookupService,
+                uomLookupService,
                 new InventoryMapper());
     }
 
@@ -149,6 +153,7 @@ class InventoryAlertServiceTest {
         InventoryAlertLineResponse line = service.listAlerts(ScopeResourceType.WAREHOUSE, warehouseId, null).get(0);
 
         assertThat(line.uomCode()).isEqualTo("EA");
+        assertThat(line.uomName()).isNull();
         assertThat(line.onHandQuantity()).isEqualByComparingTo("12");
         assertThat(line.reservedQuantity()).isEqualByComparingTo("4");
         assertThat(line.qualityHoldQuantity()).isEqualByComparingTo("1");
@@ -173,6 +178,71 @@ class InventoryAlertServiceTest {
 
         assertThat(line.status()).isEqualTo(InventoryAlertStatus.OK.name());
         assertThat(line.shortageQuantity()).isEqualByComparingTo("0");
+    }
+
+    /**
+     * FX-1126 (FE log 26/11, rows TP-BAN-AN / TP-GHE-AN shown as 0/0/0 + "Cần đặt hàng"): a reorder point
+     * of 0 switches the reorder rule off, so an empty position with both thresholds at 0 is OK, not
+     * REORDER_NEEDED, and it stays out of the dashboard counts and preview.
+     */
+    @Test
+    void getDashboard_zeroReorderPointAndZeroSafetyStock_isOkEvenWithNothingAvailable() {
+        UUID companyId = UUID.randomUUID();
+        UUID warehouseId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        when(organizationLookupService.resolveScope(ScopeResourceType.WAREHOUSE, warehouseId))
+                .thenReturn(scope(ScopeResourceType.WAREHOUSE, warehouseId, companyId, List.of(warehouseId)));
+        when(settingRepository.findByWarehouseWarehouseIdInAndStatus(List.of(warehouseId), ItemWarehouseSettingStatus.ACTIVE))
+                .thenReturn(List.of(setting(companyId, warehouseId, itemId, "0", "0")));
+        when(availabilityService.getStockQuantitiesByWarehouse(anyCollection(), eq(List.of(warehouseId))))
+                .thenReturn(Map.of(key(itemId, warehouseId), quantity("0", "0", "0", "0")));
+        when(stockMovementRepository.findRecentByWarehouseIds(anyCollection(), any())).thenReturn(List.of());
+
+        InventoryDashboardResponse response = service.getDashboard(
+                ScopeResourceType.WAREHOUSE, warehouseId, null, null);
+
+        assertThat(response.okCount()).isEqualTo(1);
+        assertThat(response.reorderNeededCount()).isZero();
+        assertThat(response.lowStockCount()).isZero();
+        assertThat(response.topLowStockLines()).isEmpty();
+    }
+
+    /** Reorder rule off, safety stock still on: an empty position is LOW_STOCK with the safety gap as shortage. */
+    @Test
+    void listAlerts_zeroReorderPointButPositiveSafetyStock_isLowStock() {
+        UUID companyId = UUID.randomUUID();
+        UUID warehouseId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        when(organizationLookupService.resolveScope(ScopeResourceType.WAREHOUSE, warehouseId))
+                .thenReturn(scope(ScopeResourceType.WAREHOUSE, warehouseId, companyId, List.of(warehouseId)));
+        when(settingRepository.findByWarehouseWarehouseIdInAndStatus(List.of(warehouseId), ItemWarehouseSettingStatus.ACTIVE))
+                .thenReturn(List.of(setting(companyId, warehouseId, itemId, "10", "0")));
+        when(availabilityService.getStockQuantitiesByWarehouse(anyCollection(), eq(List.of(warehouseId))))
+                .thenReturn(Map.of(key(itemId, warehouseId), quantity("0", "0", "0", "0")));
+
+        InventoryAlertLineResponse line = service.listAlerts(ScopeResourceType.WAREHOUSE, warehouseId, null).get(0);
+
+        assertThat(line.status()).isEqualTo(InventoryAlertStatus.LOW_STOCK.name());
+        assertThat(line.shortageQuantity()).isEqualByComparingTo("10");
+    }
+
+    /** FE carton row 73 / safety 50 / ROP 80: REORDER_NEEDED, shortage = max(50, 80) − 73 = 7. */
+    @Test
+    void listAlerts_positiveReorderPoint_alertsBelowItWithTheGapToTheLargerThreshold() {
+        UUID companyId = UUID.randomUUID();
+        UUID warehouseId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        when(organizationLookupService.resolveScope(ScopeResourceType.WAREHOUSE, warehouseId))
+                .thenReturn(scope(ScopeResourceType.WAREHOUSE, warehouseId, companyId, List.of(warehouseId)));
+        when(settingRepository.findByWarehouseWarehouseIdInAndStatus(List.of(warehouseId), ItemWarehouseSettingStatus.ACTIVE))
+                .thenReturn(List.of(setting(companyId, warehouseId, itemId, "50", "80")));
+        when(availabilityService.getStockQuantitiesByWarehouse(anyCollection(), eq(List.of(warehouseId))))
+                .thenReturn(Map.of(key(itemId, warehouseId), quantity("73", "0", "0", "73")));
+
+        InventoryAlertLineResponse line = service.listAlerts(ScopeResourceType.WAREHOUSE, warehouseId, null).get(0);
+
+        assertThat(line.status()).isEqualTo(InventoryAlertStatus.REORDER_NEEDED.name());
+        assertThat(line.shortageQuantity()).isEqualByComparingTo("7");
     }
 
     /**
@@ -320,6 +390,46 @@ class InventoryAlertServiceTest {
         assertThat(response.recentMovements().get(1).actorUserId()).isNull();
         assertThat(response.recentMovements().get(1).actorUsername()).isNull();
         verify(userLookupService, times(1)).findUsernames(anyCollection());
+    }
+
+    /**
+     * FX-1126: a plant-scoped inventory reader cannot call {@code GET /v1/uoms} (GLOBAL-only
+     * {@code PERM_UOM_READ}), so the dashboard carries the catalogue names of each {@code uomCode} — one
+     * batch lookup per block, never one per row (C14).
+     */
+    @Test
+    void getDashboard_linesAndMovementsCarryTheUomNamesFromOneLookupPerBlock() {
+        UUID companyId = UUID.randomUUID();
+        UUID warehouseId = UUID.randomUUID();
+        UUID itemA = UUID.randomUUID();
+        UUID itemB = UUID.randomUUID();
+        when(organizationLookupService.resolveScope(ScopeResourceType.WAREHOUSE, warehouseId))
+                .thenReturn(scope(ScopeResourceType.WAREHOUSE, warehouseId, companyId, List.of(warehouseId)));
+        when(settingRepository.findByWarehouseWarehouseIdInAndStatus(List.of(warehouseId), ItemWarehouseSettingStatus.ACTIVE))
+                .thenReturn(List.of(
+                        setting(companyId, warehouseId, itemA, "10", "5"),
+                        setting(companyId, warehouseId, itemB, "10", "5")));
+        when(availabilityService.getStockQuantitiesByWarehouse(anyCollection(), eq(List.of(warehouseId))))
+                .thenReturn(Map.of(
+                        key(itemA, warehouseId), quantity("1", "0", "0", "1"),
+                        key(itemB, warehouseId), quantity("2", "0", "0", "2")));
+        when(stockMovementRepository.findRecentByWarehouseIds(anyCollection(), any())).thenReturn(List.of(
+                movement(item(itemA, companyId), warehouse(warehouseId, companyId), null)));
+        Uom each = Uom.builder().code("EA").name("Cái").nameVi("Cái").nameEn("Piece").build();
+        when(uomLookupService.findByCode(java.util.Set.of("EA"))).thenReturn(Map.of("EA", each));
+
+        InventoryDashboardResponse response = service.getDashboard(
+                ScopeResourceType.WAREHOUSE, warehouseId, null, null);
+
+        assertThat(response.topLowStockLines()).hasSize(2).allSatisfy(line -> {
+            assertThat(line.uomName()).isEqualTo("Cái");
+            assertThat(line.uomNameVi()).isEqualTo("Cái");
+            assertThat(line.uomNameEn()).isEqualTo("Piece");
+        });
+        DashboardRecentMovementResponse movement = response.recentMovements().get(0);
+        assertThat(movement.uomNameVi()).isEqualTo("Cái");
+        assertThat(movement.uomNameEn()).isEqualTo("Piece");
+        verify(uomLookupService, times(2)).findByCode(java.util.Set.of("EA"));
     }
 
     @Test

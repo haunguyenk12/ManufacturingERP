@@ -42,7 +42,7 @@ class UomServiceTest {
     void create_normalizesCodeToUpperCase() {
         when(repository.existsByCode("KG")).thenReturn(false);
 
-        var response = service.create(new UomCreateRequest("kg", "Kilogram", "Base mass unit"));
+        var response = service.create(new UomCreateRequest("kg", "Kilogram", "Base mass unit", null, null));
 
         assertThat(response.code()).isEqualTo("KG");
         assertThat(response.status()).isEqualTo("ACTIVE");
@@ -53,7 +53,7 @@ class UomServiceTest {
     void create_duplicateCode_throwsBeforeSaving() {
         when(repository.existsByCode("KG")).thenReturn(true);
 
-        assertThatThrownBy(() -> service.create(new UomCreateRequest("kg", "Kilogram", null)))
+        assertThatThrownBy(() -> service.create(new UomCreateRequest("kg", "Kilogram", null, null, null)))
                 .isInstanceOf(AppException.class)
                 .satisfies(ex -> assertThat(((AppException) ex).getErrorCode())
                         .isEqualTo(ValidationErrorCode.RESOURCE_ALREADY_EXISTS));
@@ -68,7 +68,7 @@ class UomServiceTest {
         // adds a code() component to UomUpdateRequest is a visible, deliberate change.
         assertThat(UomUpdateRequest.class.getRecordComponents())
                 .extracting(java.lang.reflect.RecordComponent::getName)
-                .containsExactly("name", "description")
+                .containsExactly("name", "description", "nameVi", "nameEn")
                 .doesNotContain("code");
     }
 
@@ -78,10 +78,71 @@ class UomServiceTest {
         Uom existing = Uom.builder().uomId(UOM_ID).code("KG").name("Kilogram").description("old").build();
         when(repository.findById(UOM_ID)).thenReturn(Optional.of(existing));
 
-        var response = service.update(UOM_ID, new UomUpdateRequest(null, "new description"));
+        var response = service.update(UOM_ID, new UomUpdateRequest(null, "new description", null, null));
 
         assertThat(response.name()).isEqualTo("Kilogram");
         assertThat(response.description()).isEqualTo("new description");
+    }
+
+    @Test
+    @DisplayName("create: stores both translations and returns them with the code (FE fixture BO / Bộ / Set)")
+    void create_bilingualNames_areStoredAndReturned() {
+        when(repository.existsByCode("BO")).thenReturn(false);
+
+        var response = service.create(new UomCreateRequest("bo", "Bộ", null, " Bộ ", "Set"));
+
+        assertThat(response.code()).isEqualTo("BO");
+        assertThat(response.name()).isEqualTo("Bộ");
+        assertThat(response.nameVi()).isEqualTo("Bộ");
+        assertThat(response.nameEn()).isEqualTo("Set");
+    }
+
+    @Test
+    @DisplayName("create: without the legacy name, name falls back to nameVi, then nameEn")
+    void create_withoutLegacyName_fillsNameFromTheTranslations() {
+        when(repository.existsByCode(any())).thenReturn(false);
+
+        assertThat(service.create(new UomCreateRequest("bo", null, null, "Bộ", "Set")).name()).isEqualTo("Bộ");
+        assertThat(service.create(new UomCreateRequest("st", "  ", null, null, "Set")).name()).isEqualTo("Set");
+    }
+
+    @Test
+    @DisplayName("create: no name in any language throws VALIDATION_ERROR on field name before any save")
+    void create_noNameAtAll_throwsBeforeSaving() {
+        when(repository.existsByCode("BO")).thenReturn(false);
+
+        assertThatThrownBy(() -> service.create(new UomCreateRequest("bo", null, null, " ", null)))
+                .isInstanceOf(AppException.class)
+                .satisfies(ex -> assertThat(((AppException) ex).getErrorCode())
+                        .isEqualTo(ValidationErrorCode.INVALID_INPUT));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("update: PATCH of only nameEn keeps nameVi, name and code")
+    void update_onlyEnglishName_keepsTheOtherNames() {
+        Uom existing = Uom.builder().uomId(UOM_ID).code("BO").name("Bộ").nameVi("Bộ").nameEn("Kit").build();
+        when(repository.findById(UOM_ID)).thenReturn(Optional.of(existing));
+
+        var response = service.update(UOM_ID, new UomUpdateRequest(null, null, null, "Set"));
+
+        assertThat(response.code()).isEqualTo("BO");
+        assertThat(response.name()).isEqualTo("Bộ");
+        assertThat(response.nameVi()).isEqualTo("Bộ");
+        assertThat(response.nameEn()).isEqualTo("Set");
+    }
+
+    @Test
+    @DisplayName("update: a blank translation clears it back to untranslated")
+    void update_blankTranslation_clearsIt() {
+        Uom existing = Uom.builder().uomId(UOM_ID).code("BO").name("Bộ").nameVi("Bộ").nameEn("Kit").build();
+        when(repository.findById(UOM_ID)).thenReturn(Optional.of(existing));
+
+        var response = service.update(UOM_ID, new UomUpdateRequest(null, null, null, " "));
+
+        assertThat(response.nameEn()).isNull();
+        assertThat(response.nameVi()).isEqualTo("Bộ");
     }
 
     @Test

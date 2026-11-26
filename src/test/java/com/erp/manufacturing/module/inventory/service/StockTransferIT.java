@@ -54,7 +54,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-@Import({StockTransferService.class, InventoryMapper.class, PlantContextResolver.class, IdempotencySupport.class,
+@Import({StockTransferService.class, OnHandSnapshotService.class, InventoryMapper.class, PlantContextResolver.class, IdempotencySupport.class,
         OrganizationLookupService.class,
         TraceIdProvider.class, StockTransferIT.Config.class})
 class StockTransferIT extends AbstractPostgresIntegrationTest {

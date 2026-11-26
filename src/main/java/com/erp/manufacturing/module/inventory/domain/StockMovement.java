@@ -80,6 +80,18 @@ public class StockMovement {
     @Column(name = "trace_id", length = 64)
     private String traceId;
 
+    /**
+     * FX-1126 ({@code V101}): physical on-hand of the item in the warehouse — every lot, any lot status —
+     * right before this row took effect. {@code null} on rows written before {@code V101}; set together with
+     * {@link #afterOnHandQuantity} by {@code OnHandSnapshotService}, never one without the other.
+     */
+    @Column(name = "before_on_hand_quantity", precision = 19, scale = 6, updatable = false)
+    private BigDecimal beforeOnHandQuantity;
+
+    /** Same scope as {@link #beforeOnHandQuantity}, right after this row took effect. */
+    @Column(name = "after_on_hand_quantity", precision = 19, scale = 6, updatable = false)
+    private BigDecimal afterOnHandQuantity;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     @Builder.Default
@@ -88,4 +100,19 @@ public class StockMovement {
     @CreatedBy
     @Column(name = "created_by", updatable = false)
     private UUID createdBy;
+
+    /** Records the on-hand snapshot before the row is inserted; the ledger is append-only (B1). */
+    public void recordOnHand(BigDecimal before, BigDecimal after) {
+        this.beforeOnHandQuantity = before;
+        this.afterOnHandQuantity = after;
+    }
+
+    /** Signed effect of this row on physical on-hand: {@code +quantity} IN, {@code -quantity} OUT, 0 NONE. */
+    public BigDecimal signedQuantity() {
+        return switch (direction) {
+            case IN -> quantity;
+            case OUT -> quantity.negate();
+            case NONE -> BigDecimal.ZERO;
+        };
+    }
 }

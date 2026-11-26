@@ -39,6 +39,7 @@ public class InventoryMovementService {
     private final StockMovementRepository movementRepository;
     private final IdempotencySupport idempotency;
     private final TraceIdProvider traceIdProvider;
+    private final OnHandSnapshotService onHandSnapshots;
 
     @Transactional
     public InventoryMovementResult receive(InventoryReceiveCommand command, String idempotencyKey) {
@@ -106,6 +107,7 @@ public class InventoryMovementService {
                 .payloadHash(idempotency.payloadHash(command))
                 .createdAt(Instant.now())
                 .build();
+        onHandSnapshots.record(movement);
         return new InventoryMovementResult(movementRepository.save(movement), true);
     }
 
@@ -206,6 +208,7 @@ public class InventoryMovementService {
                 .idempotencyKey(normalizedKey)
                 .createdAt(Instant.now())
                 .build();
+        onHandSnapshots.record(movement);
         return new InventoryMovementResult(movementRepository.save(movement), true);
     }
 
@@ -264,7 +267,7 @@ public class InventoryMovementService {
         String referenceId = command.sourceReferenceId() == null ? null : command.sourceReferenceId().toString();
         String payloadHash = idempotency.payloadHash(command);
         Instant now = Instant.now();
-        StockMovement out = movementRepository.save(StockMovement.builder()
+        StockMovement out = StockMovement.builder()
                 .traceId(traceIdProvider.currentTraceId())
                 .item(item)
                 .warehouse(warehouse)
@@ -278,8 +281,8 @@ public class InventoryMovementService {
                 .idempotencyKey(normalizedKey)
                 .payloadHash(payloadHash)
                 .createdAt(now)
-                .build());
-        StockMovement in = movementRepository.save(StockMovement.builder()
+                .build();
+        StockMovement in = StockMovement.builder()
                 .traceId(traceIdProvider.currentTraceId())
                 .item(item)
                 .warehouse(warehouse)
@@ -293,8 +296,9 @@ public class InventoryMovementService {
                 .idempotencyKey(normalizedKey)
                 .payloadHash(payloadHash)
                 .createdAt(now)
-                .build());
-        return new LotSplitResult(child, out, in);
+                .build();
+        onHandSnapshots.recordSplit(out, in);
+        return new LotSplitResult(child, movementRepository.save(out), movementRepository.save(in));
     }
 
     /**
@@ -344,6 +348,7 @@ public class InventoryMovementService {
                 .payloadHash(idempotency.payloadHash(command))
                 .createdAt(Instant.now())
                 .build();
+        onHandSnapshots.record(movement);
         return new InventoryMovementResult(movementRepository.save(movement), true);
     }
 
@@ -450,6 +455,7 @@ public class InventoryMovementService {
                 .payloadHash(idempotency.payloadHash(command))
                 .createdAt(Instant.now())
                 .build();
+        onHandSnapshots.record(movement);
         return new InventoryMovementResult(movementRepository.save(movement), true);
     }
 
@@ -526,6 +532,7 @@ public class InventoryMovementService {
                 .payloadHash(idempotency.payloadHash(command))
                 .createdAt(Instant.now())
                 .build();
+        onHandSnapshots.record(movement);
         return new InventoryMovementResult(movementRepository.save(movement), true);
     }
 
@@ -610,6 +617,7 @@ public class InventoryMovementService {
                 .payloadHash(idempotency.payloadHash(command))
                 .createdAt(Instant.now())
                 .build();
+        onHandSnapshots.record(movement);
         return new InventoryCountResult(movementRepository.save(movement), saved, previous);
     }
 

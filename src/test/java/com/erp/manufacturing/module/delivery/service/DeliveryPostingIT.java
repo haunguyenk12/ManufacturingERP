@@ -22,6 +22,7 @@ import com.erp.manufacturing.module.inventory.repository.InventoryLotRepository;
 import com.erp.manufacturing.module.inventory.repository.ItemRepository;
 import com.erp.manufacturing.module.inventory.repository.StockBalanceRepository;
 import com.erp.manufacturing.module.inventory.service.InventoryMovementService;
+import com.erp.manufacturing.module.inventory.service.OnHandSnapshotService;
 import com.erp.manufacturing.module.inventory.service.ItemLookupService;
 import com.erp.manufacturing.module.organization.domain.*;
 import com.erp.manufacturing.module.organization.repository.CompanyRepository;
@@ -81,7 +82,7 @@ import static org.mockito.Mockito.when;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({StockBalanceReservationService.class, DeliveryService.class, DeliverySupport.class, SalesOrderCommercialLookupService.class,
-        SalesOrderStockReservationService.class, InventoryMovementService.class, ItemLookupService.class,
+        SalesOrderStockReservationService.class, InventoryMovementService.class, OnHandSnapshotService.class, ItemLookupService.class,
         OrganizationLookupService.class, CommercialIdempotency.class, IdempotencySupport.class, TraceIdProvider.class,
         com.erp.manufacturing.module.sales.service.SalesOrderPricingService.class, DeliveryPostingIT.Config.class})
 class DeliveryPostingIT extends AbstractPostgresIntegrationTest {

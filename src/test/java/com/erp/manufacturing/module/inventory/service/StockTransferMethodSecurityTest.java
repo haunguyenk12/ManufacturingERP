@@ -165,7 +165,8 @@ class StockTransferMethodSecurityTest {
                     mock(ItemRepository.class), mock(InventoryLotRepository.class),
                     mock(StockBalanceRepository.class), mock(StockMovementRepository.class),
                     new IdempotencySupport(new ObjectMapper()), new TraceIdProvider(),
-                    new PlantContextResolver(), mock(UserLookupService.class), new InventoryMapper());
+                    new PlantContextResolver(), mock(UserLookupService.class), new InventoryMapper(),
+                    mock(OnHandSnapshotService.class));
         }
 
         @Bean(name = "permissionGuard")

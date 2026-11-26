@@ -80,6 +80,7 @@
 | [AP-1](AP-1.md) | AP-1 Luồng tài khoản và mật khẩu: đăng nhập lần đầu bằng mã email, đổi mật khẩu (2026-11-06) | 4.6 |
 | [DS-1](DS-1.md) | DS-1 Bộ dữ liệu demo "Nội thất Gỗ Việt" (tiếng Việt, 12 vật tư, 8 vai trò nghiệp vụ) thay bộ `D26-`/`DEMO-` (2026-11-20) | 4.4 |
 | [FX-DU1](FX-DU1.md) | FX-DU1 Sửa `DELIVERY_UNMATCHED`: bộ định giá đọc phiếu giao của pool từ lúc phát hành, không toàn thời gian (2026-11-24) | 2.0 |
+| [FX-1126](FX-1126.md) | FX-1126 Ba yêu cầu FE 26/11: ROP = 0 tắt cảnh báo đặt hàng, tên UOM VI/EN (`V100`), snapshot tồn trước/sau trên movement (`V101`) (2026-11-26) | 3.6 |
 | [NEXT_PHASE_PLAN-G2-G11](NEXT_PHASE_PLAN-G2-G11.md) | Roadmap `G2`–`G11` nguyên văn (file `NEXT_PHASE_PLAN.md` cũ ở gốc repo, chuyển 2026-11-12). Tham chiếu "`NEXT_PHASE_PLAN.md §9`…`§18`" trỏ vào đây | 284 |
 | [RA-1](RA-1.md) | RA-1 Rà soát toàn dự án và dọn dẹp: sửa self-access user, quyền `PERM_ACCESS_MANAGE`, rút gọn rules, sắp xếp tài liệu (2026-11-13) | 5.6 |
 

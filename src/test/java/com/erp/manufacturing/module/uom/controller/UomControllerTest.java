@@ -70,7 +70,7 @@ class UomControllerTest {
 
     private UomResponse sampleUom(String status) {
         return new UomResponse(UOM_ID, "KG", "Kilogram", "Base mass unit", status,
-                Instant.now(), Instant.now());
+                Instant.now(), Instant.now(), "Ki-lô-gam", "Kilogram");
     }
 
     @Test
@@ -91,8 +91,44 @@ class UomControllerTest {
     }
 
     @Test
-    @DisplayName("create: blank name returns 400 VALIDATION_ERROR with the field name")
+    @DisplayName("create: nameVi/nameEn bind from the body and come back in the response (FX-1126)")
+    void create_bilingualNames_bindAndReturn() throws Exception {
+        when(uomService.create(any(UomCreateRequest.class))).thenReturn(sampleUom("ACTIVE"));
+
+        mockMvc.perform(post("/v1/uoms")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"code":"kg","nameVi":"Ki-lô-gam","nameEn":"Kilogram"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.result.nameVi").value("Ki-lô-gam"))
+                .andExpect(jsonPath("$.result.nameEn").value("Kilogram"));
+
+        org.mockito.ArgumentCaptor<UomCreateRequest> captor = org.mockito.ArgumentCaptor.forClass(UomCreateRequest.class);
+        org.mockito.Mockito.verify(uomService).create(captor.capture());
+        org.assertj.core.api.Assertions.assertThat(captor.getValue().nameVi()).isEqualTo("Ki-lô-gam");
+        org.assertj.core.api.Assertions.assertThat(captor.getValue().nameEn()).isEqualTo("Kilogram");
+        org.assertj.core.api.Assertions.assertThat(captor.getValue().name()).isNull();
+    }
+
+    @Test
+    @DisplayName("create: nameVi longer than 100 returns 400 VALIDATION_ERROR on that field")
+    void create_tooLongVietnameseName_returns400WithFieldError() throws Exception {
+        mockMvc.perform(post("/v1/uoms")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"KG\",\"nameVi\":\"" + "x".repeat(101) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(ValidationErrorCode.INVALID_INPUT.code()))
+                .andExpect(jsonPath("$.errors[0].field").value("nameVi"));
+    }
+
+    @Test
+    @DisplayName("create: no name in any language returns 400 VALIDATION_ERROR with the field name")
     void create_blankName_returns400WithFieldError() throws Exception {
+        when(uomService.create(any(UomCreateRequest.class))).thenThrow(
+                com.erp.manufacturing.common.exception.ExceptionFactory.withErrors(ValidationErrorCode.INVALID_INPUT,
+                        java.util.Map.of("name", "is required when nameVi and nameEn are both empty")));
+
         mockMvc.perform(post("/v1/uoms")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
