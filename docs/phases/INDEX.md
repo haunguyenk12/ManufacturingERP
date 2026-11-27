@@ -79,6 +79,7 @@
 | [0.72](0.72.md) | 0.72 Track `CF-*` – Capstone 3 Follow-up (từ 2026-10-27) | 17.8 |
 | [AP-1](AP-1.md) | AP-1 Luồng tài khoản và mật khẩu: đăng nhập lần đầu bằng mã email, đổi mật khẩu (2026-11-06) | 4.6 |
 | [DS-1](DS-1.md) | DS-1 Bộ dữ liệu demo "Nội thất Gỗ Việt" (tiếng Việt, 12 vật tư, 8 vai trò nghiệp vụ) thay bộ `D26-`/`DEMO-` (2026-11-20) | 4.4 |
+| [DS-2](DS-2.md) | DS-2 Bộ dữ liệu demo tiếng Anh "VietWood Furniture" (`VIETWOOD`, dịch 1-1 từ DS-1) + bản sao lưu `vietwood-seeded.dump`, nhánh `feature/DS-2-en-demo-dataset` (2026-11-27) | 3.2 |
 | [FX-DU1](FX-DU1.md) | FX-DU1 Sửa `DELIVERY_UNMATCHED`: bộ định giá đọc phiếu giao của pool từ lúc phát hành, không toàn thời gian (2026-11-24) | 2.0 |
 | [FX-1126](FX-1126.md) | FX-1126 Ba yêu cầu FE 26/11: ROP = 0 tắt cảnh báo đặt hàng, tên UOM VI/EN (`V100`), snapshot tồn trước/sau trên movement (`V101`) (2026-11-26) | 3.6 |
 | [NEXT_PHASE_PLAN-G2-G11](NEXT_PHASE_PLAN-G2-G11.md) | Roadmap `G2`–`G11` nguyên văn (file `NEXT_PHASE_PLAN.md` cũ ở gốc repo, chuyển 2026-11-12). Tham chiếu "`NEXT_PHASE_PLAN.md §9`…`§18`" trỏ vào đây | 284 |

@@ -6,7 +6,7 @@
 # 🔴 BACKEND PHẢI ĐANG TẮT trước khi chạy script này — kết nối đang mở sẽ chặn DROP DATABASE.
 #
 # Cách dùng:
-#   ./scripts/demo-capstone2/restore-db.sh                # nạp backups/goviet-seeded.dump
+#   ./scripts/demo-capstone2/restore-db.sh                # nạp backups/vietwood-seeded.dump
 #   ./scripts/demo-capstone2/restore-db.sh my-checkpoint   # nạp backups/my-checkpoint.dump
 #
 # Sau khi chạy xong: khởi động lại backend BÌNH THƯỜNG (không cần cờ bootstrap admin — tài
@@ -24,7 +24,7 @@ DB="${POSTGRES_DB:-manufacturing_erp}"
 USER="${POSTGRES_USER:-postgres}"
 REDIS_PW="${REDIS_PASSWORD:-}"
 
-NAME="${1:-goviet-seeded}"
+NAME="${1:-vietwood-seeded}"
 FILE="scripts/demo-capstone2/backups/$NAME.dump"
 
 if [ ! -f "$FILE" ]; then

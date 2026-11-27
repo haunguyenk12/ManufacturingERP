@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# seed.sh — dựng bộ dữ liệu demo "Nội thất Gỗ Việt" (DS-1) từ cơ sở dữ liệu trắng.
+# seed.sh — dựng bộ dữ liệu demo tiếng Anh "VietWood Furniture" (DS-2) từ cơ sở dữ liệu trắng.
 #
 # Một công ty, một nhà máy, 5 kho, 12 vật tư, 4 định mức, 4 quy trình, 8 vai trò nghiệp vụ + 8 tài
 # khoản, và vài chứng từ mẫu (2 đơn mua, 2 đơn bán, 2 lệnh sản xuất). Dữ liệu nằm ở catalogue.sh.
@@ -13,7 +13,7 @@
 #   3. ADMIN_PASSWORD=... ./scripts/demo-capstone2/seed.sh
 #   4. Khởi động lại backend bình thường; ./scripts/demo-capstone2/backup-db.sh để chụp lại.
 #
-# Script dùng MÃ CỐ ĐỊNH nên KHÔNG chạy lại được trên cơ sở dữ liệu đã có công ty GOVIET.
+# Script dùng MÃ CỐ ĐỊNH nên KHÔNG chạy lại được trên cơ sở dữ liệu đã có công ty VIETWOOD.
 # Hỏng giữa chừng thì xoá sạch rồi chạy lại — đừng vá tay.
 #
 # Mọi thứ đi qua REST API thật, không có câu SQL nào: mã chứng từ, projection tồn kho, @Version và
@@ -28,7 +28,7 @@ ADMIN_PASSWORD="${ADMIN_PASSWORD:?Dat bien ADMIN_PASSWORD; script khong co mat k
 DEMO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$DEMO_DIR/../.." && pwd)"
 BODY_TMP="$(mktemp)"
-MANIFEST="${MANIFEST:-$REPO_ROOT/demo-capstone2-ids.json}"
+MANIFEST="${MANIFEST:-$REPO_ROOT/demo-capstone2-en-ids.json}"
 
 # Helper dùng chung (call/extract/remember/assert_status...), đã kiểm chứng với API này.
 # shellcheck source=../demo/lib/common.sh
@@ -40,9 +40,9 @@ on_exit() {
     local rc=$?
     rm -f "$BODY_TMP"
     if [ $rc -ne 0 ] && [ "${#RECORD_KEYS[@]}" -gt 0 ]; then
-        dump_manifest "$REPO_ROOT/demo-capstone2-ids.partial.json" 2>/dev/null || true
+        dump_manifest "$REPO_ROOT/demo-capstone2-en-ids.partial.json" 2>/dev/null || true
         echo "" >&2
-        echo "Seed THAT BAI. Nhung gi da kip tao duoc ghi o demo-capstone2-ids.partial.json" >&2
+        echo "Seed THAT BAI. Nhung gi da kip tao duoc ghi o demo-capstone2-en-ids.partial.json" >&2
         echo "Xoa sach roi chay lai: ./scripts/demo-capstone2/reset-db.sh" >&2
     fi
 }
@@ -208,7 +208,7 @@ while IFS='|' read -r rcode rname rdesc rperms; do
 done < <(rows "$ROLE_ROWS")
 
 SCOPE=$(call POST /access/v1/scopes \
-    "{\"code\":\"$SCOPE_CODE\",\"name\":\"$SCOPE_NAME\",\"scopeType\":\"PLANT\",\"description\":\"Mọi kho của $PLANT_NAME\"}" \
+    "{\"code\":\"$SCOPE_CODE\",\"name\":\"$SCOPE_NAME\",\"scopeType\":\"PLANT\",\"description\":\"All warehouses of $PLANT_NAME\"}" \
     | rid scopeId)
 remember "scope.id" "$SCOPE"
 # Phạm vi PLANT chỉ nhận tài nguyên PLANT; nhà máy phủ cả 5 kho con và danh mục cấp công ty
@@ -244,7 +244,7 @@ while IFS='|' read -r ucode uname udesc; do
         info "$ucode đã có — dùng lại"
     else
         remember "uoms.$ucode" "$(call POST /v1/uoms \
-            "{\"code\":\"$ucode\",\"name\":\"$uname\",\"description\":\"$udesc\"}" | rid uomId)"
+            "{\"code\":\"$ucode\",\"name\":\"$uname\",\"nameEn\":\"$uname\",\"description\":\"$udesc\"}" | rid uomId)"
         info "$ucode — $uname"
     fi
 done < <(rows "$UOM_ROWS")
@@ -366,7 +366,7 @@ while IFS='|' read -r code version item ops; do
     done
     opjson="$opjson]"
     rtid=$(call POST "/v1/companies/$CO/routings" \
-        "{\"itemId\":\"${ID[items.$item]}\",\"code\":\"$code\",\"version\":\"$version\",\"note\":\"Quy trình sản xuất $item\",\"operations\":$opjson}" \
+        "{\"itemId\":\"${ID[items.$item]}\",\"code\":\"$code\",\"version\":\"$version\",\"note\":\"Production routing for $item\",\"operations\":$opjson}" \
         | rid routingId)
     call POST "/v1/routings/$rtid/activate" >/dev/null
     assert_status "/v1/routings/$rtid" "ACTIVE"
@@ -390,7 +390,7 @@ info "$(count_rows "$COST_ROWS") giá thành chuẩn"
 while IFS='|' read -r wcode labor overhead; do
     [ -z "$wcode" ] && continue
     call PUT "/v1/plants/$PLANT/production-cost-rates/${ID[workCenters.$wcode]}" \
-        "{\"expectedVersion\":0,\"currency\":\"VND\",\"laborRate\":$labor,\"overheadRate\":$overhead,\"reason\":\"Đơn giá giờ ban đầu\"}" \
+        "{\"expectedVersion\":0,\"currency\":\"VND\",\"laborRate\":$labor,\"overheadRate\":$overhead,\"reason\":\"Initial hourly rates\"}" \
         -H "Idempotency-Key: $NS-RATE-$wcode" >/dev/null
 done < <(rows "$COST_RATE_ROWS")
 info "$(count_rows "$COST_RATE_ROWS") đơn giá giờ theo tổ"
@@ -428,7 +428,7 @@ while IFS='|' read -r icode wcode qty lotcode; do
     [ -z "$icode" ] && continue
     if [ -n "$lotcode" ]; then lotpart="\"lotCode\":\"$lotcode\","; else lotpart=""; fi
     call POST /v1/inventory/receive \
-        "{\"itemId\":\"${ID[items.$icode]}\",\"warehouseId\":\"${ID[warehouses.$wcode]}\",$lotpart\"quantity\":$qty,\"reason\":\"Tồn kho đầu kỳ\",\"referenceType\":\"${NS}_OPENING_STOCK\",\"referenceId\":\"$SEED_RUN_ID\"}" \
+        "{\"itemId\":\"${ID[items.$icode]}\",\"warehouseId\":\"${ID[warehouses.$wcode]}\",$lotpart\"quantity\":$qty,\"reason\":\"Opening stock\",\"referenceType\":\"${NS}_OPENING_STOCK\",\"referenceId\":\"$SEED_RUN_ID\"}" \
         -H "Idempotency-Key: $NS-OPENING-$icode" >/dev/null
     info "$icode: $qty @ $wcode${lotcode:+ (lô $lotcode)}"
 done < <(rows "$STOCK_ROWS")
@@ -451,7 +451,7 @@ while IFS='|' read -r pono supcode state lines; do
     linejson="$linejson]"
 
     PO_JSON=$(call POST /v1/purchase-orders \
-        "{\"companyId\":\"$CO\",\"plantId\":\"$PLANT\",\"warehouseId\":\"${ID[warehouses.$WH_RM]}\",\"supplierId\":\"${ID[suppliers.$supcode]}\",\"purchaseOrderNo\":\"$pono\",\"orderDate\":\"$(d_today)\",\"expectedDate\":\"$(d_plus 7)\",\"note\":\"Đơn mua hàng mẫu\",\"lines\":$linejson}")
+        "{\"companyId\":\"$CO\",\"plantId\":\"$PLANT\",\"warehouseId\":\"${ID[warehouses.$WH_RM]}\",\"supplierId\":\"${ID[suppliers.$supcode]}\",\"purchaseOrderNo\":\"$pono\",\"orderDate\":\"$(d_today)\",\"expectedDate\":\"$(d_plus 7)\",\"note\":\"Sample purchase order\",\"lines\":$linejson}")
     poid=$(echo "$PO_JSON" | rid purchaseOrderId)
     remember "purchaseOrders.$pono" "$poid"
     call POST "/v1/purchase-orders/$poid/send" >/dev/null
@@ -464,7 +464,7 @@ print(json.dumps([{'purchaseOrderLineId': l['purchaseOrderLineId'],
                    'receivedQuantity': float(l['orderedQuantity'])} for l in c]))
 ")
         call POST "/v1/purchase-orders/$poid/goods-receipts" \
-            "{\"receiptNo\":\"PN-${pono#PO-}\",\"note\":\"Nhận hàng theo $pono\",\"lines\":$gr_lines}" \
+            "{\"receiptNo\":\"GRN-${pono#PO-}\",\"note\":\"Goods received against $pono\",\"lines\":$gr_lines}" \
             -H "Idempotency-Key: $NS-GR-$pono" >/dev/null
     fi
     assert_status "/v1/purchase-orders/$poid" "$state"
@@ -477,7 +477,7 @@ QC_LINES=$(call GET "/v1/purchase-qc?companyId=$CO&plantId=$PLANT&page=0&size=10
 while IFS='|' read -r grid grlid icode pending; do
     [ -z "$grid" ] && continue
     call POST "/v1/goods-receipts/$grid/lines/$grlid/qc" \
-        "{\"expectedVersion\":$(call GET "/v1/goods-receipts/$grid" | rid version),\"acceptedQuantity\":$pending,\"rejectedQuantity\":0,\"reason\":\"Kiểm tra đầu vào đạt\"}" \
+        "{\"expectedVersion\":$(call GET "/v1/goods-receipts/$grid" | rid version),\"acceptedQuantity\":$pending,\"rejectedQuantity\":0,\"reason\":\"Incoming inspection passed\"}" \
         -H "Idempotency-Key: $NS-PQC-$grlid" >/dev/null
     info "QC hàng mua $icode: chấp nhận $pending"
 done <<<"$QC_LINES"
@@ -532,7 +532,7 @@ while IFS='|' read -r orderno cuscode state duedays lines; do
     linejson="$linejson]"
     cusname_var="CUSNAME_${cuscode//-/_}"
     soid=$(call POST /sales-orders/v1 \
-        "{\"companyId\":\"$CO\",\"plantId\":\"$PLANT\",\"orderNo\":\"$orderno\",\"customerId\":\"${ID[customers.$cuscode]}\",\"customerName\":\"${!cusname_var}\",\"orderDate\":\"$(d_today)\",\"note\":\"Đơn bán hàng mẫu\",\"lines\":$linejson}" \
+        "{\"companyId\":\"$CO\",\"plantId\":\"$PLANT\",\"orderNo\":\"$orderno\",\"customerId\":\"${ID[customers.$cuscode]}\",\"customerName\":\"${!cusname_var}\",\"orderDate\":\"$(d_today)\",\"note\":\"Sample sales order\",\"lines\":$linejson}" \
         | rid salesOrderId)
     remember "salesOrders.$orderno" "$soid"
     if [ "$state" = "CONFIRMED" ]; then
@@ -563,10 +563,10 @@ print(json.dumps([{'componentLineId': r['componentLineId'],
                    'warehouseId': r['warehouseId'],
                    'lotId': r.get('lotId'),
                    'quantity': float(r['remainingQuantity']),
-                   'reason': 'Cấp vật tư theo định mức'} for r in c]))
+                   'reason': 'Material issue per BOM'} for r in c]))
 ")
     call POST "/v1/work-orders/$wo/material-issues" \
-        "{\"note\":\"Cấp vật tư theo định mức\",\"expectedWorkOrderVersion\":$(wo_version "$wo"),\"lines\":$lines}" \
+        "{\"note\":\"Material issue per BOM\",\"expectedWorkOrderVersion\":$(wo_version "$wo"),\"lines\":$lines}" \
         -H "Idempotency-Key: $key" >/dev/null
 }
 
@@ -599,7 +599,7 @@ report_output() {
             "{\"expectedWorkOrderVersion\":$(wo_version "$wo"),\"quantity\":$step}" \
             -H "Idempotency-Key: $key-IN$i" >/dev/null
         call POST "/v1/work-orders/$wo/production-executions" \
-            "{\"workOrderOperationId\":\"$op\",\"goodQuantity\":$step,\"scrapQuantity\":0,\"reworkQuantity\":0,\"actualStartedAt\":\"$(ts_ago 6)\",\"actualEndedAt\":\"$(ts_ago 1)\",\"notes\":\"Báo sản lượng ca hành chính\",\"expectedWorkOrderVersion\":$(wo_version "$wo")$opcons}" \
+            "{\"workOrderOperationId\":\"$op\",\"goodQuantity\":$step,\"scrapQuantity\":0,\"reworkQuantity\":0,\"actualStartedAt\":\"$(ts_ago 6)\",\"actualEndedAt\":\"$(ts_ago 1)\",\"notes\":\"Output reported on the day shift\",\"expectedWorkOrderVersion\":$(wo_version "$wo")$opcons}" \
             -H "Idempotency-Key: $key-OP$i" >/dev/null
         if [ "$i" -lt "$n" ] || [ "$(call GET "/v1/work-orders/$wo" | rid status)" = "COMPLETED" ]; then
             call POST "/v1/work-orders/$wo/operations/$op/finish" \
@@ -613,12 +613,12 @@ receipt_and_qc() {
     local wo="$1" qty="$2" lot="$3" key="$4" rid_ lotpart=""
     [ -n "$lot" ] && lotpart="\"lotNumber\":\"$lot\","
     rid_=$(call POST "/v1/work-orders/$wo/production-receipts" \
-        "{\"destinationWarehouseId\":\"${ID[warehouses.$WH_FG]}\",$lotpart\"quantity\":$qty,\"reason\":\"Nhập kho thành phẩm\",\"note\":\"Nhập kho thành phẩm\",\"expectedWorkOrderVersion\":$(wo_version "$wo"),\"receivedOn\":\"$(plant_today)\"}" \
+        "{\"destinationWarehouseId\":\"${ID[warehouses.$WH_FG]}\",$lotpart\"quantity\":$qty,\"reason\":\"Finished goods receipt\",\"note\":\"Finished goods receipt\",\"expectedWorkOrderVersion\":$(wo_version "$wo"),\"receivedOn\":\"$(plant_today)\"}" \
         -H "Idempotency-Key: $key" | rid receiptId)
     call POST "/v1/work-orders/$wo/production-receipts/$rid_/submit" "$(rcpt_versions "$wo" "$rid_")" >/dev/null
     call POST "/v1/work-orders/$wo/production-receipts/$rid_/approve" "$(rcpt_versions "$wo" "$rid_")" >/dev/null
     call POST "/v1/work-orders/$wo/production-receipts/$rid_/qc-disposition" \
-        '{"result":"AVAILABLE","reason":"Kiểm tra ngoại quan đạt"}' >/dev/null
+        '{"result":"AVAILABLE","reason":"Visual inspection passed"}' >/dev/null
 }
 
 # close_wo WO_ID KHOÁ — tính giá thành rồi chốt giá thành + đóng lệnh trong một giao dịch.
@@ -633,14 +633,14 @@ close_wo() {
     rv=$(echo "$run" | rid runVersion)
     ver=$(echo "$run" | rid workOrderVersion)
     call POST "/v1/work-orders/$wo/finalize-cost-and-close" \
-        "{\"expectedVersion\":$ver,\"expectedSourceVersion\":\"$src\",\"runId\":\"$runid\",\"expectedRunVersion\":$rv,\"reason\":\"Đã kiểm tra giá thành, đóng lệnh\"}" \
+        "{\"expectedVersion\":$ver,\"expectedSourceVersion\":\"$src\",\"runId\":\"$runid\",\"expectedRunVersion\":$rv,\"reason\":\"Cost reviewed, closing the work order\"}" \
         -H "Idempotency-Key: $key-FIN" >/dev/null
 }
 
 while IFS='|' read -r wono icode qty state lot good; do
     [ -z "$wono" ] && continue
     wo=$(call POST "/v1/plants/$PLANT/work-orders" \
-        "{\"workOrderNo\":\"$wono\",\"productItemId\":\"${ID[items.$icode]}\",\"outputWarehouseId\":\"${ID[warehouses.$WH_FG]}\",\"plannedQuantity\":$qty,\"plannedStartAt\":\"$MONDAY\",\"plannedEndAt\":\"$MONDAY_END\",\"notes\":\"Lệnh sản xuất mẫu\"}" \
+        "{\"workOrderNo\":\"$wono\",\"productItemId\":\"${ID[items.$icode]}\",\"outputWarehouseId\":\"${ID[warehouses.$WH_FG]}\",\"plannedQuantity\":$qty,\"plannedStartAt\":\"$MONDAY\",\"plannedEndAt\":\"$MONDAY_END\",\"notes\":\"Sample work order\"}" \
         | rid workOrderId)
     remember "workOrders.$wono" "$wo"
     wo_cmd "$wo" reserve >/dev/null
@@ -709,16 +709,16 @@ pf PF-08 "không dòng tồn kho nguyên vật liệu nào âm" \
         | extract "sum(1 for b in d['result']['content'] if float(b['quantity']) < 0)")" "0"
 
 # Tồn thành phẩm ghế = 10 do LSX-0001 nhập (không có tồn đầu kỳ).
-pf PF-09 "tồn khả dụng Ghế ăn = 10" \
-    "$(call GET "/v1/inventory/balances?warehouseId=${ID[warehouses.$WH_FG]}&itemId=${ID[items.TP-GHE-AN]}&size=50" \
+pf PF-09 "tồn khả dụng Dining Chair = 10" \
+    "$(call GET "/v1/inventory/balances?warehouseId=${ID[warehouses.$WH_FG]}&itemId=${ID[items.FG-DINING-CHAIR]}&size=50" \
         | extract "'%g' % sum(float(b['availableQuantity']) for b in d['result']['content'])")" "10"
 pf PF-10 "số lệnh sản xuất" \
     "$(call GET "/v1/plants/$PLANT/work-orders?page=0&size=50" | extract "d['result']['totalElements']")" "$(count_rows "$WO_ROWS")"
-pf PF-11 "LSX-0001 đã chốt giá thành" \
-    "$(call GET "/v1/work-orders/${ID[workOrders.LSX-0001]}/cost-runs?page=0&size=10" \
+pf PF-11 "WO-0001 đã chốt giá thành" \
+    "$(call GET "/v1/work-orders/${ID[workOrders.WO-0001]}/cost-runs?page=0&size=10" \
         | extract "'yes' if any(r['state']=='FINALIZED' for r in d['result']['content']) else 'no'")" "yes"
-pf PF-12 "DB-0001 không thiếu giá" \
-    "$(call GET "/sales-orders/v1/${ID[salesOrders.DB-0001]}" | extract "d['result']['commercial']['missingPriceLineCount']")" "0"
+pf PF-12 "SO-0001 không thiếu giá" \
+    "$(call GET "/sales-orders/v1/${ID[salesOrders.SO-0001]}" | extract "d['result']['commercial']['missingPriceLineCount']")" "0"
 pf PF-13 "không còn dòng hàng mua chờ QC" \
     "$(call GET "/v1/purchase-qc?companyId=$CO&plantId=$PLANT&page=0&size=50" | extract "d['result']['totalElements']")" "0"
 

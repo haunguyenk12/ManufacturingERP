@@ -39,6 +39,10 @@ UserAccount.md
 demo-capstone2-ids.json
 demo-capstone2-ids.partial.json
 demo-capstone2-preflight.json
+# Bộ dữ liệu demo tiếng Anh (DS-2)
+demo-capstone2-en-ids.json
+demo-capstone2-en-ids.partial.json
+demo-capstone2-en-preflight.json
 
 # DB checkpoints: only the default restore point (d26-seeded.dump) is versioned
 scripts/demo-capstone2/backups/*.dump

@@ -40,8 +40,8 @@ SALES_ORDER_NO="${SALES_ORDER_NO:?Dat bien SALES_ORDER_NO = so don hang CONFIRME
 
 DEMO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$DEMO_DIR/../.." && pwd)"
-MANIFEST="${MANIFEST:-$REPO_ROOT/demo-capstone2-ids.json}"
-EVIDENCE="${EVIDENCE:-$REPO_ROOT/demo-capstone2-preflight.json}"
+MANIFEST="${MANIFEST:-$REPO_ROOT/demo-capstone2-en-ids.json}"
+EVIDENCE="${EVIDENCE:-$REPO_ROOT/demo-capstone2-en-preflight.json}"
 
 BODY_TMP="$(mktemp)"
 trap 'rm -f "$BODY_TMP"' EXIT
@@ -83,8 +83,8 @@ SO_DETAIL=$(call GET "/sales-orders/v1/$SO")
     || die "đơn hàng '$SALES_ORDER_NO' chưa CONFIRMED — verify.sh cần đơn đã xác nhận để có PlanningDemand"
 SO_LINE=$(echo "$SO_DETAIL" | extract "d['result']['lines'][0]['salesOrderLineId']")
 ORD=$(echo "$SO_DETAIL" | extract "'%g' % float(d['result']['lines'][0]['orderedQuantity'])")
-[ "$(echo "$SO_DETAIL" | extract "d['result']['lines'][0]['itemId']")" = "$(mid items.TP-BAN-AN)" ] \
-    || die "dòng đầu của '$SALES_ORDER_NO' phải là TP-BAN-AN (số kỳ vọng bên dưới tính theo định mức Bàn ăn)"
+[ "$(echo "$SO_DETAIL" | extract "d['result']['lines'][0]['itemId']")" = "$(mid items.FG-DINING-TABLE)" ] \
+    || die "dòng đầu của '$SALES_ORDER_NO' phải là FG-DINING-TABLE (số kỳ vọng bên dưới tính theo định mức Dining Table)"
 info "dùng đơn hàng $SALES_ORDER_NO ($SO), dòng $SO_LINE, $ORD Bàn ăn"
 
 PF_FAILED=0
@@ -131,7 +131,7 @@ LVL0=$(echo "$REQS" | extract "next('%g %g' % (float(r['grossRequiredQuantity'])
 NET="${LVL0#* }"
 pf PF-11 "nhu cầu cấp 0: gross = $ORD" "${LVL0%% *}" "$ORD"
 pf PF-11 "nhu cầu cấp 0: net > 0 (đơn thử phải lớn hơn 5 bàn)" "$(num "'yes' if $NET > 0 else 'no'")" "yes"
-info "nhu cầu ròng: $NET bàn (gross $ORD trừ cung đang mở của LSX-0002)"
+info "nhu cầu ròng: $NET bàn (gross $ORD trừ cung đang mở của WO-0002)"
 pf PF-11 "dòng cấp dưới chưa COVERED chỉ có thể là vật tư mua (BUY)" \
     "$(echo "$REQS" | extract "sum(1 for r in d['result']['content'] if r['requirementLevel']>0 and r['requirementStatus']!='COVERED' and r.get('supplyType','BUY')!='BUY')")" "0"
 
@@ -168,7 +168,7 @@ pf PF-13 "thêm đúng một lệnh sản xuất (ngoài các lệnh của seed)
 pf PF-13 "số lượng kế hoạch = $NET" \
     "$(echo "$WO_JSON" | extract "'%g' % float(d['result']['plannedQuantity'])")" "$NET"
 pf PF-13 "ảnh chụp quy trình công nghệ không rỗng" \
-    "$(echo "$WO_JSON" | extract "d['result'].get('sourceRoutingCode') or 'NULL'")" "QT-BAN-AN"
+    "$(echo "$WO_JSON" | extract "d['result'].get('sourceRoutingCode') or 'NULL'")" "RT-DINING-TABLE"
 
 # reserveAutomatically phân giải theo PHẠM VI NHÀ MÁY chứ không theo kho đầu ra của lệnh sản xuất
 # — nên vật tư nằm ở KHO-BTP/KHO-NVL vẫn được giữ chỗ dù lệnh sản xuất xuất hàng ra KHO-TP.
@@ -264,8 +264,8 @@ pf "SMOKE-7" "nhưng tồn thực tế vẫn là $NET" \
 call POST "/v1/work-orders/$WO/production-receipts/$RCP_ID/qc-disposition" \
     '{"result":"AVAILABLE","reason":"Kiểm tra ngoại quan và vận hành đạt yêu cầu"}' >/dev/null
 pf "SMOKE-8" "lô -> AVAILABLE" "$(call GET "/v1/inventory/lots/$LOT_ID" | rid status)" "AVAILABLE"
-pf "SMOKE-8" "tồn khả dụng Bàn ăn ở KHO-TP = $NET" \
-    "$(call GET "/v1/inventory/balances?warehouseId=$WH_FG_ID&itemId=$(mid items.TP-BAN-AN)&size=100" \
+pf "SMOKE-8" "tồn khả dụng Dining Table ở WH-FG = $NET" \
+    "$(call GET "/v1/inventory/balances?warehouseId=$WH_FG_ID&itemId=$(mid items.FG-DINING-TABLE)&size=100" \
         | extract "'%g' % sum(float(b['availableQuantity']) for b in d['result']['content'])")" "$NET"
 
 # Bước 9: truy vết ngược SO -> WO -> ảnh chụp BOM/quy trình -> xuất -> sản lượng -> nhập -> lô.
