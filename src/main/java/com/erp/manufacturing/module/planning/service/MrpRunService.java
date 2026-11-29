@@ -45,6 +45,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -459,6 +460,7 @@ public class MrpRunService {
             List<MrpCalculationService.RequirementDraft> drafts,
             Map<MrpCalculationService.RequirementDraft, List<PurchaseQcLookupService.PendingQcLine>> pendingQc) {
         Map<MrpCalculationService.RequirementDraft, MrpRequirementLine> saved = new IdentityHashMap<>();
+        List<MrpPendingQcSource> sourceRows = new ArrayList<>();
         for (MrpCalculationService.RequirementDraft draft : drafts) {
             List<PurchaseQcLookupService.PendingQcLine> sources = pendingQc.get(draft);
             MrpRequirementLine line = MrpRequirementLine.builder()
@@ -488,7 +490,7 @@ public class MrpRunService {
                     .build();
             MrpRequirementLine savedLine = requirementLineRepository.save(line);
             saved.put(draft, savedLine);
-            pendingQcSourceRepository.saveAll(sources.stream()
+            sourceRows.addAll(sources.stream()
                     .map(source -> MrpPendingQcSource.builder()
                             .mrpRunId(run.getMrpRunId())
                             .requirementLineId(savedLine.getMrpRequirementLineId())
@@ -503,6 +505,12 @@ public class MrpRunService {
                             .build())
                     .toList());
         }
+        // FX-1129: the pending-QC rows reference their requirement line by a plain UUID column, not an association,
+        // so Hibernate's insert ordering (order_inserts) cannot see the dependency and, once the run has more than one
+        // BOM level, sent a pending-QC batch ahead of the requirement line it points at ⇒ FK violation ⇒ 422 on the
+        // whole run. The requirement lines go to the database first, then the pending-QC rows.
+        requirementLineRepository.flush();
+        pendingQcSourceRepository.saveAll(sourceRows);
         return saved;
     }
 

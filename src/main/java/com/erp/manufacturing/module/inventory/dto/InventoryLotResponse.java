@@ -47,8 +47,27 @@ public record InventoryLotResponse(
         Long version,
         Instant createdAt,
         Instant updatedAt,
-        UUID parentLotId
+        UUID parentLotId,
+        @io.swagger.v3.oas.annotations.media.Schema(description = "FX-1129: status as of the server clock. Equals "
+                + "status, except an AVAILABLE lot whose expiresAt is not after now reads EXPIRED. status keeps the "
+                + "stored QC status. The status filter of GET /v1/inventory/lots uses this value.",
+                example = "EXPIRED")
+        String effectiveStatus
 ) {
+    /** G7c arity (before FX-1129): {@code effectiveStatus} taken as the stored {@code status}. */
+    public InventoryLotResponse(UUID lotId, UUID itemId, String itemCode, String itemName, UUID warehouseId,
+                                String warehouseCode, String warehouseName, String lotCode, String status,
+                                BigDecimal onHandQuantity, BigDecimal reservedQuantity, BigDecimal availableQuantity,
+                                Instant receivedAt, Instant manufactureDate, Instant expiresAt,
+                                String sourceMovementType, String sourceReferenceType, String sourceReferenceId,
+                                Instant sourceAt, Long version, Instant createdAt, Instant updatedAt,
+                                UUID parentLotId) {
+        this(lotId, itemId, itemCode, itemName, warehouseId, warehouseCode, warehouseName, lotCode, status,
+                onHandQuantity, reservedQuantity, availableQuantity, receivedAt, manufactureDate, expiresAt,
+                sourceMovementType, sourceReferenceType, sourceReferenceId, sourceAt, version, createdAt, updatedAt,
+                parentLotId, status);
+    }
+
     /** Pre-G7c arity: a lot with no parent. */
     public InventoryLotResponse(UUID lotId, UUID itemId, String itemCode, String itemName, UUID warehouseId,
                                 String warehouseCode, String warehouseName, String lotCode, String status,

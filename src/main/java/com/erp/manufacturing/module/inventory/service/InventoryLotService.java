@@ -55,9 +55,13 @@ public class InventoryLotService {
     public PageResult<InventoryLotResponse> list(UUID warehouseId, UUID itemId, LotStatus status,
                                                  String search, Instant expiryFrom, Instant expiryTo,
                                                  Pageable pageable) {
+        // FX-1129: one clock reading for the filter and the effectiveStatus of every row, so a lot cannot be filtered
+        // as EXPIRED and then shown as AVAILABLE (or the reverse) when it expires mid-request.
+        Instant now = Instant.now();
         Page<StockBalance> page = balanceRepository.searchLots(
-                warehouseId, itemId, status, search, expiryFrom, expiryTo, pageable);
-        return PageResult.from(page.map(balance -> mapper.toLotResponse(balance, findOriginMovement(balance.getLot()))));
+                warehouseId, itemId, status, search, expiryFrom, expiryTo, now, pageable);
+        return PageResult.from(page.map(balance ->
+                mapper.toLotResponse(balance, findOriginMovement(balance.getLot()), now)));
     }
 
     @Transactional(readOnly = true)

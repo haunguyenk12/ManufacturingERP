@@ -146,6 +146,11 @@ public class InventoryMapper {
      * for the lot yet).
      */
     public InventoryLotResponse toLotResponse(StockBalance balance, StockMovement sourceMovement) {
+        return toLotResponse(balance, sourceMovement, java.time.Instant.now());
+    }
+
+    /** FX-1129: {@code now} is the clock reading the caller also filtered with ({@code effectiveStatus}). */
+    public InventoryLotResponse toLotResponse(StockBalance balance, StockMovement sourceMovement, java.time.Instant now) {
         InventoryLot lot = balance.getLot();
         Item item = balance.getItem();
         Warehouse warehouse = balance.getWarehouse();
@@ -172,7 +177,8 @@ public class InventoryMapper {
                 lot.getVersion(),
                 lot.getCreatedAt(),
                 lot.getUpdatedAt(),
-                lot.getParentLotId());
+                lot.getParentLotId(),
+                lot.effectiveStatus(now).name());
     }
 
     public InventoryLotDetailResponse toLotDetailResponse(InventoryLot lot, List<StockBalance> balances,
@@ -196,7 +202,8 @@ public class InventoryMapper {
                 lot.getCreatedAt(),
                 lot.getUpdatedAt(),
                 balances.stream().map(this::toLotBalanceResponse).toList(),
-                lot.getParentLotId());
+                lot.getParentLotId(),
+                lot.effectiveStatus(java.time.Instant.now()).name());
     }
 
     public InventoryLotBalanceResponse toLotBalanceResponse(StockBalance balance) {

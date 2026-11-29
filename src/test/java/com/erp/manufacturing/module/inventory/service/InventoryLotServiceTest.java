@@ -71,20 +71,44 @@ class InventoryLotServiceTest {
         Instant from = Instant.parse("2026-08-01T00:00:00Z");
         Instant to = Instant.parse("2026-08-06T00:00:00Z");
         when(balanceRepository.searchLots(
-                eq(warehouseId), eq(itemId), eq(LotStatus.AVAILABLE), eq("LOT-"), eq(from), eq(to), any()))
+                eq(warehouseId), eq(itemId), eq(LotStatus.AVAILABLE), eq("LOT-"), eq(from), eq(to), any(), any()))
                 .thenReturn(Page.empty());
 
         service.list(warehouseId, itemId, LotStatus.AVAILABLE, "LOT-", from, to, PageRequest.of(0, 20));
 
         verify(balanceRepository).searchLots(
-                eq(warehouseId), eq(itemId), eq(LotStatus.AVAILABLE), eq("LOT-"), eq(from), eq(to), any());
+                eq(warehouseId), eq(itemId), eq(LotStatus.AVAILABLE), eq("LOT-"), eq(from), eq(to), any(), any());
+    }
+
+    @Test
+    @DisplayName("FX-1129 list: filters with the server clock and labels an AVAILABLE lot past its expiry EXPIRED")
+    void list_expiredFilter_passesTheServerClock_andTheRowReadsExpired() {
+        InventoryLot lot = lot(LotStatus.AVAILABLE);
+        lot.setExpiresAt(Instant.now().minusSeconds(3600));
+        StockBalance balance = balance(lot, new BigDecimal("1"), BigDecimal.ZERO);
+        when(balanceRepository.searchLots(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(balance)));
+        Instant before = Instant.now();
+
+        var page = service.list(warehouseId, null, LotStatus.EXPIRED, null, null, null, PageRequest.of(0, 20));
+
+        org.mockito.ArgumentCaptor<Instant> now = org.mockito.ArgumentCaptor.forClass(Instant.class);
+        verify(balanceRepository).searchLots(eq(warehouseId), isNull(), eq(LotStatus.EXPIRED), isNull(), isNull(),
+                isNull(), now.capture(), any());
+        assertThat(now.getValue()).isBetween(before, Instant.now());
+        assertThat(page.content()).singleElement().satisfies(row -> {
+            assertThat(row.status()).isEqualTo("AVAILABLE");
+            assertThat(row.effectiveStatus()).isEqualTo("EXPIRED");
+            assertThat(row.onHandQuantity()).isEqualByComparingTo("1");
+            assertThat(row.availableQuantity()).isEqualByComparingTo("0");
+        });
     }
 
     @Test
     @DisplayName("list: maps each row and resolves its origin RECEIVE movement")
     void list_mapsRowsAndResolvesOrigin() {
         StockBalance balance = balance(lot(LotStatus.AVAILABLE), new BigDecimal("10"), BigDecimal.ZERO);
-        when(balanceRepository.searchLots(any(), any(), any(), any(), any(), any(), any()))
+        when(balanceRepository.searchLots(any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(new PageImpl<>(List.of(balance)));
         StockMovement origin = receiveMovement("WORK_ORDER", "wo-1");
         when(movementRepository.findFirstByLotLotIdAndMovementTypeOrderByCreatedAtAsc(lotId, MovementType.RECEIVE))
@@ -109,7 +133,7 @@ class InventoryLotServiceTest {
     @DisplayName("list: a lot on HOLD reports zero available but keeps its real on-hand quantity")
     void list_lotOnHold_reportsZeroAvailableWithoutHidingOnHand() {
         StockBalance balance = balance(lot(LotStatus.HOLD), new BigDecimal("2"), BigDecimal.ZERO);
-        when(balanceRepository.searchLots(any(), any(), any(), any(), any(), any(), any()))
+        when(balanceRepository.searchLots(any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(new PageImpl<>(List.of(balance)));
         when(movementRepository.findFirstByLotLotIdAndMovementTypeOrderByCreatedAtAsc(lotId, MovementType.RECEIVE))
                 .thenReturn(Optional.empty());

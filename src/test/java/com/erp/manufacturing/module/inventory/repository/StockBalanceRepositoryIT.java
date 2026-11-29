@@ -566,7 +566,7 @@ class StockBalanceRepositoryIT extends AbstractPostgresIntegrationTest {
         persistBalance(item, warehouse, null, BigDecimal.TEN, BigDecimal.ZERO);
         entityManager.clear();
 
-        var result = repository.searchLots(warehouse.getWarehouseId(), null, null, null, null, null,
+        var result = repository.searchLots(warehouse.getWarehouseId(), null, null, null, null, null, Instant.now(),
                 PageRequest.of(0, 20));
 
         assertThat(result.getContent()).hasSize(2);
@@ -582,7 +582,7 @@ class StockBalanceRepositoryIT extends AbstractPostgresIntegrationTest {
         persistBalance(other, warehouse, persistLot(other, LotStatus.AVAILABLE), BigDecimal.ONE, BigDecimal.ZERO);
         entityManager.clear();
 
-        var result = repository.searchLots(warehouse.getWarehouseId(), wanted.getItemId(), null, null, null, null,
+        var result = repository.searchLots(warehouse.getWarehouseId(), wanted.getItemId(), null, null, null, null, Instant.now(),
                 PageRequest.of(0, 20));
 
         assertThat(result.getContent()).extracting(b -> b.getItem().getItemId())
@@ -598,7 +598,7 @@ class StockBalanceRepositoryIT extends AbstractPostgresIntegrationTest {
         persistBalance(item, warehouse, persistLot(item, LotStatus.AVAILABLE), BigDecimal.ONE, BigDecimal.ZERO);
         entityManager.clear();
 
-        var result = repository.searchLots(warehouse.getWarehouseId(), null, LotStatus.HOLD, null, null, null,
+        var result = repository.searchLots(warehouse.getWarehouseId(), null, LotStatus.HOLD, null, null, null, Instant.now(),
                 PageRequest.of(0, 20));
 
         assertThat(result.getContent()).extracting(b -> b.getLot().getLotId()).containsExactly(wanted.getLotId());
@@ -614,7 +614,7 @@ class StockBalanceRepositoryIT extends AbstractPostgresIntegrationTest {
         persistBalance(item, warehouse, other, BigDecimal.ONE, BigDecimal.ZERO);
         entityManager.clear();
 
-        var result = repository.searchLots(warehouse.getWarehouseId(), null, null, "abc", null, null,
+        var result = repository.searchLots(warehouse.getWarehouseId(), null, null, "abc", null, null, Instant.now(),
                 PageRequest.of(0, 20));
 
         assertThat(result.getContent()).extracting(b -> b.getLot().getLotId()).containsExactly(wanted.getLotId());
@@ -637,7 +637,7 @@ class StockBalanceRepositoryIT extends AbstractPostgresIntegrationTest {
         entityManager.clear();
 
         var result = repository.searchLots(warehouse.getWarehouseId(), null, null, null,
-                now.plus(5, ChronoUnit.DAYS), now.plus(20, ChronoUnit.DAYS), PageRequest.of(0, 20));
+                now.plus(5, ChronoUnit.DAYS), now.plus(20, ChronoUnit.DAYS), Instant.now(), PageRequest.of(0, 20));
 
         assertThat(result.getContent()).extracting(b -> b.getLot().getLotId()).containsExactly(inRange.getLotId());
     }
@@ -654,9 +654,48 @@ class StockBalanceRepositoryIT extends AbstractPostgresIntegrationTest {
         entityManager.clear();
 
         var result = repository.searchLots(warehouse.getWarehouseId(), item.getItemId(), LotStatus.AVAILABLE,
-                null, null, null, PageRequest.of(0, 20));
+                null, null, null, Instant.now(), PageRequest.of(0, 20));
 
         assertThat(result.getContent()).extracting(b -> b.getLot().getLotId()).containsExactly(wanted.getLotId());
+    }
+
+    /**
+     * FX-1129 (FE_DEFECT_INVENTORY_EXPIRED_FILTER_2026-11-29): nothing writes {@code EXPIRED} to a lot, so the filter
+     * must read the effective status — an {@code AVAILABLE} lot whose {@code expiresAt <= now} is EXPIRED (boundary
+     * included), leaves the AVAILABLE filter, and a HOLD lot past expiry stays HOLD (same buckets as the aggregate).
+     */
+    @Test
+    void searchLots_statusFilter_usesTheEffectiveStatus_expiredAvailableLotIsExpiredNotAvailable() {
+        Warehouse warehouse = persistWarehouse();
+        Item item = persistItem(warehouse.getPlant().getCompany());
+        Instant now = Instant.parse("2026-11-29T08:22:47Z");
+        InventoryLot expired = persistLot(item, LotStatus.AVAILABLE, "LOT_" + UUID.randomUUID(),
+                Instant.parse("2026-11-29T08:14:36.342Z"));
+        InventoryLot atTheBoundary = persistLot(item, LotStatus.AVAILABLE, "LOT_" + UUID.randomUUID(), now);
+        InventoryLot fresh = persistLot(item, LotStatus.AVAILABLE, "LOT_" + UUID.randomUUID(), now.plusSeconds(1));
+        InventoryLot undated = persistLot(item, LotStatus.AVAILABLE, "LOT_" + UUID.randomUUID(), null);
+        InventoryLot heldPastExpiry = persistLot(item, LotStatus.HOLD, "LOT_" + UUID.randomUUID(),
+                now.minus(1, ChronoUnit.DAYS));
+        InventoryLot storedExpired = persistLot(item, LotStatus.EXPIRED, "LOT_" + UUID.randomUUID(), null);
+        for (InventoryLot lot : List.of(expired, atTheBoundary, fresh, undated, heldPastExpiry, storedExpired)) {
+            persistBalance(item, warehouse, lot, BigDecimal.ONE, BigDecimal.ZERO);
+        }
+        entityManager.clear();
+
+        assertThat(repository.searchLots(warehouse.getWarehouseId(), null, LotStatus.EXPIRED, null, null, null, now,
+                PageRequest.of(0, 20)).getContent()).extracting(b -> b.getLot().getLotId())
+                .containsExactlyInAnyOrder(expired.getLotId(), atTheBoundary.getLotId(), storedExpired.getLotId());
+        assertThat(repository.searchLots(warehouse.getWarehouseId(), null, LotStatus.AVAILABLE, null, null, null, now,
+                PageRequest.of(0, 20)).getContent()).extracting(b -> b.getLot().getLotId())
+                .containsExactlyInAnyOrder(fresh.getLotId(), undated.getLotId());
+        assertThat(repository.searchLots(warehouse.getWarehouseId(), null, LotStatus.HOLD, null, null, null, now,
+                PageRequest.of(0, 20)).getContent()).extracting(b -> b.getLot().getLotId())
+                .containsExactly(heldPastExpiry.getLotId());
+        // FE §2 query: search by the unique lot code plus status=EXPIRED finds exactly that lot.
+        var page = repository.searchLots(warehouse.getWarehouseId(), null, LotStatus.EXPIRED,
+                expired.getLotCode(), null, null, now, PageRequest.of(0, 20));
+        assertThat(page.getTotalElements()).isEqualTo(1);
+        assertThat(page.getContent().get(0).getLot().getLotId()).isEqualTo(expired.getLotId());
     }
 
     /**

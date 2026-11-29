@@ -181,6 +181,11 @@ public interface StockBalanceRepository extends JpaRepository<StockBalance, UUID
      * and a bare {@code Instant} that only appears in an {@code IS NULL} check has no other type
      * context to infer from ({@code CLAUDE.md §0.36}). Both fail the *entire* query, not just the
      * filter, whenever the parameter is {@code null} — which is the common case here.
+     * <p>
+     * FX-1129: {@code status} filters by the <em>effective</em> status ({@code InventoryLot.effectiveStatus}), not the
+     * stored one — nothing ever writes {@code EXPIRED}, so filtering the column returned nothing for a lot past its
+     * expiry. {@code EXPIRED} = stored {@code EXPIRED} or {@code AVAILABLE} with {@code expiresAt <= now};
+     * {@code AVAILABLE} leaves those out; {@code HOLD}/{@code REJECTED} are unchanged.
      */
     @Query("""
             select b
@@ -191,7 +196,16 @@ public interface StockBalanceRepository extends JpaRepository<StockBalance, UUID
             where b.warehouse.warehouseId = :warehouseId
               and l is not null
               and (:itemId is null or i.itemId = :itemId)
-              and (:status is null or l.status = :status)
+              and (:status is null
+                   or (:status = com.erp.manufacturing.module.inventory.domain.LotStatus.EXPIRED
+                       and (l.status = :status
+                            or (l.status = com.erp.manufacturing.module.inventory.domain.LotStatus.AVAILABLE
+                                and l.expiresAt <= :now)))
+                   or (:status = com.erp.manufacturing.module.inventory.domain.LotStatus.AVAILABLE
+                       and l.status = :status and (l.expiresAt is null or l.expiresAt > :now))
+                   or (:status <> com.erp.manufacturing.module.inventory.domain.LotStatus.EXPIRED
+                       and :status <> com.erp.manufacturing.module.inventory.domain.LotStatus.AVAILABLE
+                       and l.status = :status))
               and (cast(:search as string) is null
                    or lower(l.lotCode) like lower(concat('%', cast(:search as string), '%')))
               and (cast(:expiryFrom as timestamp) is null or l.expiresAt >= :expiryFrom)
@@ -203,6 +217,7 @@ public interface StockBalanceRepository extends JpaRepository<StockBalance, UUID
                                   @Param("search") String search,
                                   @Param("expiryFrom") Instant expiryFrom,
                                   @Param("expiryTo") Instant expiryTo,
+                                  @Param("now") Instant now,
                                   Pageable pageable);
 
     /**

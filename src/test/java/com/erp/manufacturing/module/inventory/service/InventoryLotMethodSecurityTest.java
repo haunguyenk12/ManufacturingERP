@@ -104,7 +104,7 @@ class InventoryLotMethodSecurityTest {
     void list_allowedWhenWarehouseScopePresent() {
         when(permissionGuard.hasResourceAccess(any(), eq("PERM_INVENTORY_READ"), eq("WAREHOUSE"), eq(WAREHOUSE_ID)))
                 .thenReturn(true);
-        when(balanceRepository.searchLots(any(), any(), any(), any(), any(), any(), any()))
+        when(balanceRepository.searchLots(any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(Page.empty());
 
         assertThatCode(() -> lotService.list(

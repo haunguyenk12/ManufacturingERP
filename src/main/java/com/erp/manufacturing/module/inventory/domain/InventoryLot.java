@@ -61,4 +61,17 @@ public class InventoryLot extends BaseEntity {
     public boolean canIssue() {
         return status == LotStatus.AVAILABLE;
     }
+
+    /**
+     * FX-1129: the status a reader should see right now. Nothing writes {@code EXPIRED} to the row (no expiry job), so
+     * an {@code AVAILABLE} lot whose {@code expiresAt} is not after {@code now} (server clock) reads as {@code EXPIRED};
+     * {@code HOLD}/{@code REJECTED} keep their QC status — the same four buckets as the aggregate's
+     * {@code expiredQuantity} (B154). {@code StockBalanceRepository.searchLots} filters by this same rule.
+     */
+    public LotStatus effectiveStatus(java.time.Instant now) {
+        if (status == LotStatus.AVAILABLE && expiresAt != null && !expiresAt.isAfter(now)) {
+            return LotStatus.EXPIRED;
+        }
+        return status;
+    }
 }

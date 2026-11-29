@@ -142,6 +142,8 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
     @Autowired WorkOrderRepository workOrderRepository;
     @Autowired UserRepository userRepository;
     @Autowired com.erp.manufacturing.module.sales.repository.CustomerRepository customerRepository;
+    @Autowired com.erp.manufacturing.module.purchasing.repository.SupplierRepository supplierRepository;
+    @Autowired com.erp.manufacturing.module.purchasing.repository.PurchaseOrderRepository purchaseOrderRepository;
     @Autowired InventoryAvailabilityService availabilityService;
     // CF-13: lock holder, revocation, flush-before-failure.
     @Autowired org.springframework.transaction.support.TransactionTemplate transactionTemplate;
@@ -1233,6 +1235,99 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
         assertThat(mrp.subtract(workOrder).abs()).isLessThanOrEqualTo(new BigDecimal("0.000001"));
         assertThat(decimal(chain.baselineMaterial(), "plannedQuantity")).isEqualByComparingTo("1.320001");
         assertThat(decimal(chain.baselineMaterial(), "plannedAmount")).isEqualByComparingTo("1320.001000");
+    }
+
+    /**
+     * FX-1129 (FE_DEFECT_MRP_MULTILEVEL_2026-11-29, demo trace f0393bf93a954c4d): a two-level BOM whose purchased
+     * component still has purchase-QC quantity pending. The run captured that pending stock in
+     * {@code mrp_pending_qc_sources}, whose {@code requirement_line_id} is a plain UUID column — Hibernate's insert
+     * ordering could not see the dependency and sent those rows before the requirement lines, so the whole run failed
+     * with {@code 422 BUSINESS_RULE_VIOLATION} (FK {@code mrp_pending_qc_sources_requirement_line_id_fkey}). Same
+     * shape as the VietWood table: FG ← (SFG ← RM-panel) + RM-screw, the screw awaiting QC.
+     */
+    @Test
+    @DisplayName("FX-1129: a multi-level run with a component awaiting purchase QC completes and shows the pending stock")
+    void planningRun_multiLevelBomWithAComponentAwaitingPurchaseQc_completesInsteadOfAForeignKey422() throws Exception {
+        Company company = companyRepository.findById(fixture.companyId).orElseThrow();
+        Plant plant = plantRepository.findById(fixture.plantId).orElseThrow();
+        Warehouse warehouse = warehouseRepository.findById(fixture.warehouseId).orElseThrow();
+        String tag = "ML-" + fixture.suffix;
+        Item table = itemRepository.save(Item.builder().company(company).code("FG-" + tag).name("E2E Table")
+                .type(ItemType.FINISHED_GOOD).unit("PCS").lotTracked(false).status(ItemStatus.ACTIVE).build());
+        Item top = itemRepository.save(Item.builder().company(company).code("SFG-" + tag).name("E2E Table Top")
+                .type(ItemType.WIP).unit("PCS").lotTracked(false).status(ItemStatus.ACTIVE).build());
+        Item panel = itemRepository.save(Item.builder().company(company).code("RMP-" + tag).name("E2E Panel")
+                .type(ItemType.RAW_MATERIAL).unit("PCS").lotTracked(false).status(ItemStatus.ACTIVE).build());
+        Item screw = itemRepository.save(Item.builder().company(company).code("RMS-" + tag).name("E2E Screw")
+                .type(ItemType.RAW_MATERIAL).unit("PCS").lotTracked(false).status(ItemStatus.ACTIVE).build());
+        activeBom(company, table, List.of(top, screw), List.of(BigDecimal.ONE, new BigDecimal("8")));
+        activeBom(company, top, List.of(panel), List.of(BigDecimal.ONE));
+
+        // 100 screws received from a confirmed PO, all still awaiting purchase QC.
+        com.erp.manufacturing.module.purchasing.domain.Supplier supplier = supplierRepository.save(
+                com.erp.manufacturing.module.purchasing.domain.Supplier.builder().company(company)
+                        .code("SUP-" + tag).name("E2E Fittings")
+                        .status(com.erp.manufacturing.module.purchasing.domain.SupplierStatus.ACTIVE).build());
+        LocalDate today = LocalDate.now();
+        com.erp.manufacturing.module.purchasing.domain.PurchaseOrder po =
+                com.erp.manufacturing.module.purchasing.domain.PurchaseOrder.builder()
+                        .company(company).plant(plant).warehouse(warehouse).supplier(supplier)
+                        .purchaseOrderNo("PO-" + tag)
+                        .status(com.erp.manufacturing.module.purchasing.domain.PurchaseOrderStatus.CONFIRMED)
+                        .orderDate(today.minusDays(2)).expectedDate(today).build();
+        po.getLines().add(com.erp.manufacturing.module.purchasing.domain.PurchaseOrderLine.builder()
+                .purchaseOrder(po).item(screw).orderedQuantity(new BigDecimal("100")).receivedQuantity(BigDecimal.ZERO)
+                .unitPrice(new BigDecimal("10")).currencyCode("VND").expectedDate(today).build());
+        po = purchaseOrderRepository.saveAndFlush(po);
+        UUID poLineId = po.getLines().get(0).getPurchaseOrderLineId();
+        JsonNode draft = result(post("/v1/goods-receipts").content(json(Map.of(
+                "purchaseOrderId", po.getPurchaseOrderId(),
+                "receivedDate", today.toString(),
+                "lines", List.of(Map.of("purchaseOrderLineId", poLineId, "receivedQuantity", 100))))), 201);
+        result(post("/v1/goods-receipts/{id}/post", uuid(draft, "goodsReceiptId"))
+                .content(json(Map.of("expectedVersion", draft.get("version").asLong()))), 200);
+
+        JsonNode order = result(post("/sales-orders/v1").content(json(Map.of(
+                "companyId", fixture.companyId, "plantId", fixture.plantId,
+                "orderNo", "SO-" + tag, "customerName", "E2E Customer", "customerId", fixture.customerId,
+                "orderDate", ORDER_DATE.toString(),
+                "lines", List.of(Map.of("itemId", table.getItemId(), "orderedQuantity", 20,
+                        "dueDate", DUE_DATE.toString()))))), 201);
+        UUID salesOrderLineId = uuid(order.get("lines").get(0), "salesOrderLineId");
+        result(post("/sales-orders/v1/{id}/confirm", uuid(order, "salesOrderId")), 200);
+        PlanningDemand demand = planningDemandRepository.findAll().stream()
+                .filter(d -> salesOrderLineId.toString().equals(d.getReferenceId()))
+                .findFirst().orElseThrow();
+
+        JsonNode run = result(post("/v1/planning-runs").content(json(Map.of(
+                "companyId", fixture.companyId, "plantId", fixture.plantId, "warehouseId", fixture.warehouseId,
+                "horizonStartDate", ORDER_DATE.toString(), "horizonEndDate", HORIZON_END.toString(),
+                "demandLineIds", List.of(demand.getPlanningDemandId())))), 201);
+        assertThat(run.get("status").asText()).isEqualTo("COMPLETED");
+
+        JsonNode requirements = result(get("/v1/planning-runs/{id}/requirements", uuid(run, "mrpRunId"))
+                .param("size", "50"), 200).get("content");
+        assertThat(requirementOf(requirements, panel.getItemId()).get("requirementLevel").asInt()).isEqualTo(2);
+        JsonNode screwLine = requirementOf(requirements, screw.getItemId());
+        assertThat(screwLine.get("requirementLevel").asInt()).isEqualTo(1);
+        // 20 tables × 8 = 160 gross; the 100 received screws all await QC, so they are shown, never netted.
+        assertThat(decimal(screwLine, "grossRequiredQuantity")).isEqualByComparingTo("160");
+        assertThat(decimal(screwLine, "availableQuantity")).isEqualByComparingTo("0");
+        assertThat(decimal(screwLine, "netRequiredQuantity")).isEqualByComparingTo("160");
+        assertThat(decimal(screwLine, "pendingQcQuantity")).isEqualByComparingTo("100");
+        assertThat(screwLine.get("pendingQcSourceCount").asInt()).isEqualTo(1);
+    }
+
+    private void activeBom(Company company, Item parent, List<Item> components, List<BigDecimal> quantities) {
+        BomHeader bom = BomHeader.builder()
+                .company(company).parentItem(parent).revision("A")
+                .bomCode("BOMML-" + UUID.randomUUID()).versionNumber(1)
+                .status(BomStatus.ACTIVE).description("E2E multi-level BOM").build();
+        for (int i = 0; i < components.size(); i++) {
+            bom.getLines().add(BomLine.builder().bom(bom).componentItem(components.get(i)).lineNo(i + 1)
+                    .quantityPer(quantities.get(i)).scrapRate(BigDecimal.ZERO).build());
+        }
+        bomHeaderRepository.save(bom);
     }
 
     /**

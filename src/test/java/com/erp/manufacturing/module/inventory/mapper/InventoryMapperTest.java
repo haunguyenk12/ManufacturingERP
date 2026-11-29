@@ -133,6 +133,34 @@ class InventoryMapperTest {
         assertThat(mapper.toResponse(fresh).availableQuantity()).isEqualByComparingTo("10");
     }
 
+    /**
+     * FX-1129: the FE lot CP3-QA-1129-EXPIRY-RM (1 on hand, expired 08:14:36.342Z, read 08:22:47Z) — {@code status} keeps
+     * the stored QC status, {@code effectiveStatus} reads EXPIRED, on-hand stays 1 and available is 0. A HOLD lot past
+     * expiry stays HOLD; an undated AVAILABLE lot stays AVAILABLE; the boundary {@code expiresAt == now} is EXPIRED.
+     */
+    @Test
+    void lotRow_effectiveStatus_isExpiredForAnAvailableLotPastItsExpiry_andKeepsTheStoredStatusOtherwise() {
+        Instant now = Instant.parse("2026-11-29T08:22:47Z");
+        StockBalance expired = balance(LotStatus.AVAILABLE, "1", "0", "0");
+        expired.getLot().setExpiresAt(Instant.parse("2026-11-29T08:14:36.342Z"));
+        StockBalance boundary = balance(LotStatus.AVAILABLE, "1", "0", "0");
+        boundary.getLot().setExpiresAt(now);
+        StockBalance held = balance(LotStatus.HOLD, "1", "0", "0");
+        held.getLot().setExpiresAt(now.minusSeconds(3600));
+        StockBalance undated = balance(LotStatus.AVAILABLE, "1", "0", "0");
+
+        var row = mapper.toLotResponse(expired, null, now);
+        assertThat(row.status()).isEqualTo("AVAILABLE");
+        assertThat(row.effectiveStatus()).isEqualTo("EXPIRED");
+        assertThat(row.onHandQuantity()).isEqualByComparingTo("1");
+        assertThat(row.availableQuantity()).isEqualByComparingTo("0");
+        assertThat(mapper.toLotResponse(boundary, null, now).effectiveStatus()).isEqualTo("EXPIRED");
+        assertThat(mapper.toLotResponse(held, null, now).effectiveStatus()).isEqualTo("HOLD");
+        assertThat(mapper.toLotResponse(undated, null, now).effectiveStatus()).isEqualTo("AVAILABLE");
+        assertThat(mapper.toLotDetailResponse(expired.getLot(), List.of(expired), null).effectiveStatus())
+                .isEqualTo("EXPIRED");
+    }
+
     private StockBalance balance(LotStatus lotStatus, String quantity, String reserved, String qualityHold) {
         Company company = Company.builder().companyId(UUID.randomUUID()).code("ACME").name("ACME")
                 .status(OrganizationStatus.ACTIVE).build();

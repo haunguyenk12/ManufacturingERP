@@ -82,6 +82,7 @@
 | [DS-2](DS-2.md) | DS-2 Bộ dữ liệu demo tiếng Anh "VietWood Furniture" (`VIETWOOD`, dịch 1-1 từ DS-1) + bản sao lưu `vietwood-seeded.dump`, nhánh `feature/DS-2-en-demo-dataset` (2026-11-27) | 3.2 |
 | [FX-DU1](FX-DU1.md) | FX-DU1 Sửa `DELIVERY_UNMATCHED`: bộ định giá đọc phiếu giao của pool từ lúc phát hành, không toàn thời gian (2026-11-24) | 2.0 |
 | [FX-1126](FX-1126.md) | FX-1126 Ba yêu cầu FE 26/11: ROP = 0 tắt cảnh báo đặt hàng, tên UOM VI/EN (`V100`), snapshot tồn trước/sau trên movement (`V101`) (2026-11-26) | 3.6 |
+| [FX-1129](FX-1129.md) | FX-1129 Hai lỗi FE nghiệm thu CP3: MRP nhiều cấp 422 do thứ tự ghi nguồn chờ QC, bộ lọc lô `EXPIRED` theo trạng thái hiệu lực (2026-11-29) | 3.4 |
 | [NEXT_PHASE_PLAN-G2-G11](NEXT_PHASE_PLAN-G2-G11.md) | Roadmap `G2`–`G11` nguyên văn (file `NEXT_PHASE_PLAN.md` cũ ở gốc repo, chuyển 2026-11-12). Tham chiếu "`NEXT_PHASE_PLAN.md §9`…`§18`" trỏ vào đây | 284 |
 | [RA-1](RA-1.md) | RA-1 Rà soát toàn dự án và dọn dẹp: sửa self-access user, quyền `PERM_ACCESS_MANAGE`, rút gọn rules, sắp xếp tài liệu (2026-11-13) | 5.6 |
 

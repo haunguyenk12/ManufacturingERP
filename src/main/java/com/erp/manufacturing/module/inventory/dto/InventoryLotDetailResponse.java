@@ -31,5 +31,8 @@ public record InventoryLotDetailResponse(
         Instant createdAt,
         Instant updatedAt,
         List<InventoryLotBalanceResponse> balances,
-        UUID parentLotId
+        UUID parentLotId,
+        @io.swagger.v3.oas.annotations.media.Schema(description = "FX-1129: status as of the server clock — "
+                + "EXPIRED for an AVAILABLE lot past expiresAt, otherwise status", example = "EXPIRED")
+        String effectiveStatus
 ) {}

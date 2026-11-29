@@ -1078,9 +1078,8 @@ rút hàng ra khỏi tồn khả dụng thay vì đóng một lot lại. Vì m�
 >   thì lý do giữ hàng đọc ở `lot.status`, không phải ở cột này. Nói cách khác, đẳng thức
 >   `available = quantity − reserved − qualityHold` chỉ đúng cho dòng có lot `AVAILABLE` hoặc dòng
 >   không lot; dòng lot bị giữ thì `available = 0` bất kể ba số kia.
-> - Loại trừ dựa trên **`lot.status`**, **không** dựa trên `expiresAt`: một lot đã quá hạn nhưng vẫn
->   `AVAILABLE` thì **vẫn tính là available**. Hệ thống chưa có job tự đẩy lot quá hạn sang `EXPIRED` —
->   muốn chặn theo ngày thì đó là yêu cầu riêng.
+> - *(Đã thay bởi G4/CF-2/FX-1129)* Từ G4, lô `AVAILABLE` quá hạn cũng trả `availableQuantity = 0`; từ FX-1129 dòng lô
+>   có `effectiveStatus = EXPIRED` cho trường hợp đó. Hệ thống vẫn chưa có job tự ghi `EXPIRED` vào lô.
 | Nhập/xuất/điều chỉnh thủ công | `POST /inventory/receive` · `/issue` · `/adjust` |
 | Dashboard tồn kho | `GET /reports/inventory-dashboard?scopeType=&scopeId=` (**cả hai bắt buộc**) `&lowStockLimit=&movementLimit=` (tuỳ chọn) |
 | Cảnh báo tồn thấp | `GET /reports/low-stock?scopeType=&scopeId=` (**cả hai bắt buộc**) `&status=` (tuỳ chọn) |
@@ -1352,7 +1351,7 @@ rút hàng ra khỏi tồn khả dụng thay vì đóng một lot lại. Vì m�
 
 | Việc | Endpoint |
 |---|---|
-| Danh sách lot trong một kho | `GET /inventory/lots?warehouseId=&itemId=&status=&search=&expiryFrom=&expiryTo=&page=&size=&sortBy=&sortDir=` (`warehouseId` **bắt buộc**, mọi filter khác tuỳ chọn) |
+| Danh sách lot trong một kho | `GET /inventory/lots?warehouseId=&itemId=&status=&search=&expiryFrom=&expiryTo=&page=&size=&sortBy=&sortDir=` (`warehouseId` **bắt buộc**, mọi filter khác tuỳ chọn). **FX-1129:** `status` lọc theo **`effectiveStatus`** (xem dưới), không theo trạng thái lưu |
 | Chi tiết một lot trong kho đang xem | `GET /inventory/lots/{lotId}?warehouseId=` (`warehouseId` nên luôn gửi từ màn list) |
 | Đổi trạng thái lot (`AVAILABLE`/`HOLD`/`REJECTED`) | `POST /inventory/lots/{lotId}/status` — body `{warehouseId, newStatus, reason, referenceType?, referenceId?}`, header `Idempotency-Key` **bắt buộc** (thiếu ⇒ `400 MISSING_REQUIRED_FIELD`; dòng này trước 2026-10-15 ghi "tuỳ chọn" — sai, chưa bao giờ tuỳ chọn) |
 
@@ -1368,6 +1367,14 @@ rút hàng ra khỏi tồn khả dụng thay vì đóng một lot lại. Vì m�
 > đã qua QC một lần rồi (dù sau đó bị đưa lại `HOLD` thủ công qua chính endpoint này) thì **không**
 > bị chặn nữa — hệ thống nhớ đúng "lot này đã từng được QC chưa", không chỉ "lot này có phải hàng sản
 > xuất không".
+>
+> **Trạng thái hết hạn (FX-1129).** Không có job nào ghi `EXPIRED` vào lô, nên một lô quá hạn vẫn lưu `AVAILABLE`.
+> Mỗi dòng list và detail có thêm **`effectiveStatus`**: bằng `status`, trừ lô `AVAILABLE` có `expiresAt <= giờ server`
+> thì là `EXPIRED` (đúng mốc hạn cũng là `EXPIRED`). `status` **giữ trạng thái QC đã lưu** (`HOLD`/`REJECTED` quá hạn vẫn
+> là `HOLD`/`REJECTED`, cùng bốn nhóm với `expiredQuantity` của aggregate). Bộ lọc `status=` dùng cùng quy tắc và cùng
+> một lần đọc đồng hồ với các dòng trả về: `EXPIRED` = lô lưu `EXPIRED` + lô `AVAILABLE` đã quá hạn; `AVAILABLE` = lô
+> `AVAILABLE` chưa quá hạn hoặc không có hạn; `HOLD`/`REJECTED` không đổi. Nhãn trên UI nên đọc `effectiveStatus`;
+> lô quá hạn có `onHandQuantity` thật và `availableQuantity = 0`.
 >
 > `newStatus` chỉ nhận `AVAILABLE`/`HOLD`/`REJECTED` — gửi `EXPIRED` trả `422
 > OPERATION_NOT_ALLOWED` (chưa có luồng nghiệp vụ nào chuyển tay sang `EXPIRED`).
@@ -1661,7 +1668,7 @@ Field mới trên phiếu: `code`, `version`, `receivedDate`, `reference`, `comp
 | CF-1 | `POST /v1/inventory/adjust` | Lô còn thuộc nguồn QC bị từ chối: lô còn phần chờ QC mua, lô còn phần chờ QC sản xuất, lô con bị QC (mua hoặc sản xuất) loại. Lô `HOLD` đặt tay (không phiếu nhận) và lô con đạt vẫn điều chỉnh được. Replay cùng key trả chứng từ cũ | `409 STATE_CONFLICT` |
 | CF-2 | MRP (`/planning-runs`, `/planning-runs/commercial`), `POST /work-orders/{id}/reserve`, `.../material-reservations`, `.../material-issues` + `/approve`, `/material-issues`, `GET .../material-readiness`, `POST .../release` | Lô `AVAILABLE` có `expiresAt <= giờ server` không còn là tồn khả dụng của MRP (nhu cầu mua có thể tăng; `excludedLotCount` tính cả lô hết hạn), không giữ chỗ/xuất được. Readiness thêm `ineligibleReservedQuantity` + `blocker` (`RESERVED_LOT_INELIGIBLE`), `reservedPercent` chỉ tính phần đủ điều kiện; `reservedQuantity` không đổi nghĩa. Reservation cũ trên lô hết hạn không tự huỷ — dùng `release-reservations`. Replay cùng key trả phiếu cũ | `409 LOT_NOT_ELIGIBLE` (giữ chỗ/xuất/duyệt), `409 STATE_CONFLICT` + WO `BLOCKED` (release) |
 | CF-3 | `GET /v1/inventory/balances/aggregate` | Thêm `pendingPurchaseQcQuantity`, `rejectedPurchaseQcQuantity`, `unclassifiedQualityHoldQuantity` (không clamp, có thể âm khi dữ liệu lệch), `qualityBreakdownKnown`. Chỉ giải thích `qualityHoldQuantity` của hàng **không lô** do phiếu nhận mua đã ghi sổ; phần chờ QC sản xuất không lô nằm ở `unclassified`. `qualityHoldQuantity` giữ nghĩa cũ (= pending + rejected + unclassified) | — |
-| CF-4 | `POST /planning-runs`, `POST /planning-runs/commercial`, `GET /planning-runs/{id}/requirements`, **mới** `GET /v1/planning-runs/{runId}/pending-qc-supplies?requirementId&warehouseId&page&size` | Dòng nhu cầu thêm `pendingQcQuantity` + `pendingQcSourceCount` (0 khi không có hàng chờ QC; `null` = run chạy trước bản này). Endpoint mới liệt kê từng dòng phiếu nhận đang chờ QC lúc run chạy (`receiptCode`, `receiptVersion`, `pendingQuantity`, `uomCode`) — là ảnh chụp, không cập nhật khi QC quyết sau. Netting không đổi. Đề xuất **mua** có hàng chờ QC: `READY` → `WARNING` + thông điệp `PENDING_QC_SUPPLY`. Quyền: `PERM_MRP_READ` trên run | — |
+| CF-4 | `POST /planning-runs`, `POST /planning-runs/commercial`, `GET /planning-runs/{id}/requirements`, **mới** `GET /v1/planning-runs/{runId}/pending-qc-supplies?requirementId&warehouseId&page&size` | Dòng nhu cầu thêm `pendingQcQuantity` + `pendingQcSourceCount` (0 khi không có hàng chờ QC; `null` = run chạy trước bản này). Endpoint mới liệt kê từng dòng phiếu nhận đang chờ QC lúc run chạy (`receiptCode`, `receiptVersion`, `pendingQuantity`, `uomCode`) — là ảnh chụp, không cập nhật khi QC quyết sau. Netting không đổi. Đề xuất **mua** có hàng chờ QC: `READY` → `WARNING` + thông điệp `PENDING_QC_SUPPLY`. Quyền: `PERM_MRP_READ` trên run. **FX-1129:** trước bản sửa, run có BOM nhiều cấp mà một vật tư trong cây đang chờ QC mua thì cả lượt trả `422 BUSINESS_RULE_VIOLATION` ("Request violates a data constraint") — lỗi thứ tự ghi của BE, không phải dữ liệu sai; nay chạy bình thường, hợp đồng không đổi | — |
 | CF-5 | `POST /v1/work-orders/{id}/release`, `POST /v1/work-orders/{id}/schedule-preview`, `POST .../operations/{opId}/schedule-adjustments` (khi bỏ trống `plannedEndAt`), mọi response công đoạn | Lịch chia `capacityUnits` của trung tâm, giống `POST /v1/plants/{P}/capacity/preview`: 2 tổ ⇒ nửa thời gian làm việc; công đoạn trên lịch bắt đầu ở phút làm việc đầu tiên; giờ kết thúc làm tròn lên theo giây. Công đoạn thêm `capturedCapacityUnits`, `requiredResourceMinutes`, `activeElapsedMinutes` (`null` với công đoạn release trước bản này). Lệnh đã release không đổi lịch. Bảng công suất (`capacity-board`, `capacity/loads`) không đổi | — |
 | CF-9 | Mọi đường tạo lô (`/goods-receipts/{id}/post`, nhận mua cũ, `/inventory/receive`, duyệt phiếu nhập thành phẩm, QC tách lô con) | Hai request **đồng thời** tạo cùng mã lô khác hoa thường (`LOT-X` / `lot-x`) của một vật tư: trước đây cả hai thành công; nay một thắng, một bị từ chối và rollback sạch (phiếu vẫn `DRAFT`). Cùng mã ở vật tư khác vẫn được | `409 LOT_CODE_ALREADY_EXISTS` |
 | CF-10 | `PUT .../items/{I}/standard-cost`, `PUT /inventory/item-warehouse-settings`, `POST /planning/demands`, `POST /planning/production-estimates`, item–supplier, đường tạo PO/PR cũ + duyệt PR, routing (`operations[]`), `POST /sales-orders/v1` + `PATCH` (`lines[]`), `POST /material-issues`, WIP, `component-issues`, `output-completions` | Quá 6 số lẻ (kể cả số 0 thừa `1.1234560`) hoặc quá 13 chữ số nguyên trên field số thập phân: trước đây `200` rồi DB làm tròn / `422` không `errors[]`; nay chặn trước khi ghi. Số dạng chuỗi JSON `"1.1234567"` cùng kết quả | `400 VALIDATION_ERROR` + `errors[{field}]` (field lồng: `lines[1].orderedQuantity`) |

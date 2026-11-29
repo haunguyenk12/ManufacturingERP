@@ -366,6 +366,13 @@ class MrpRunServiceTest {
         assertThat(line.getPendingQcQuantity()).isEqualByComparingTo("25");
         assertThat(line.getPendingQcSourceCount()).isEqualTo(1);
 
+        // FX-1129: the pending-QC rows point at their requirement line by a plain UUID, so the requirement lines must be
+        // flushed before the rows are saved — otherwise insert ordering can send the rows first (FK violation, 422).
+        org.mockito.InOrder linesBeforeSources = inOrder(requirementLineRepository, pendingQcSourceRepository);
+        linesBeforeSources.verify(requirementLineRepository).save(any(MrpRequirementLine.class));
+        linesBeforeSources.verify(requirementLineRepository).flush();
+        linesBeforeSources.verify(pendingQcSourceRepository).saveAll(anyIterable());
+
         List<MrpPendingQcSource> sources = savedSources();
         assertThat(sources).singleElement().satisfies(source -> {
             assertThat(source.getMrpRunId()).isEqualTo(runId);
