@@ -1,6 +1,6 @@
 Project manufacturing_erp_01_system_administration_integration {
   database_type: 'PostgreSQL'
-  Note: 'Manufacturing ERP 01-system-administration-integration module. Source: live PostgreSQL schema after Flyway V65 (add entity name to audit logs). External tables are relationship-only stubs.'
+  Note: 'Manufacturing ERP 01-system-administration-integration module. Source: live PostgreSQL schema after Flyway V101 (add stock movement on hand snapshots). External tables are relationship-only stubs.'
 }
 
 Table users {
@@ -29,7 +29,7 @@ Table companies {
   version bigint [default: 0]
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_companies_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_companies_status']
   }
 }
 
@@ -51,7 +51,7 @@ Table plants {
   }
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_plants_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_plants_status']
   }
 }
 
@@ -73,8 +73,8 @@ Table warehouses {
   }
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_warehouses_status']
-    `type::text = ANY (ARRAY['RAW_MATERIAL'::character varying, 'WIP'::character varying, 'FINISHED_GOODS'::character varying, 'QUALITY'::character varying, 'SCRAP'::character varying, 'GENERAL'::character varying]::text[])` [name: 'chk_warehouses_type']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_warehouses_status']
+    `type::text = ANY (ARRAY['RAW_MATERIAL'::character varying::text, 'WIP'::character varying::text, 'FINISHED_GOODS'::character varying::text, 'QUALITY'::character varying::text, 'SCRAP'::character varying::text, 'GENERAL'::character varying::text])` [name: 'chk_warehouses_type']
   }
 }
 
@@ -96,7 +96,7 @@ Table permissions {
   }
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_permissions_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_permissions_status']
   }
 }
 
@@ -116,7 +116,7 @@ Table roles {
 
   checks {
     `(upper(btrim(code::text)) <> ALL (ARRAY['ADMIN'::text, 'ROLE_ADMIN'::text])) OR is_system = true AND company_id IS NULL` [name: 'chk_roles_reserved_admin_authoritative']
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_roles_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_roles_status']
   }
 }
 
@@ -144,8 +144,8 @@ Table access_scopes {
   version bigint [default: 0]
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_access_scopes_status']
-    `scope_type::text = ANY (ARRAY['GLOBAL'::character varying, 'COMPANY'::character varying, 'PLANT'::character varying, 'WAREHOUSE_GROUP'::character varying, 'CUSTOM'::character varying]::text[])` [name: 'chk_access_scopes_type']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_access_scopes_status']
+    `scope_type::text = ANY (ARRAY['GLOBAL'::character varying::text, 'COMPANY'::character varying::text, 'PLANT'::character varying::text, 'WAREHOUSE_GROUP'::character varying::text, 'CUSTOM'::character varying::text])` [name: 'chk_access_scopes_type']
   }
 }
 
@@ -161,7 +161,7 @@ Table access_scope_resources {
   }
 
   checks {
-    `resource_type::text = ANY (ARRAY['COMPANY'::character varying, 'PLANT'::character varying, 'WAREHOUSE'::character varying]::text[])` [name: 'chk_scope_resource_type']
+    `resource_type::text = ANY (ARRAY['COMPANY'::character varying::text, 'PLANT'::character varying::text, 'WAREHOUSE'::character varying::text])` [name: 'chk_scope_resource_type']
   }
 }
 
@@ -179,7 +179,7 @@ Table user_role_assignments {
   version bigint [default: 0]
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_user_role_assignments_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_user_role_assignments_status']
   }
 }
 
@@ -203,10 +203,25 @@ Table audit_logs {
   status varchar(20) [not null, default: 'SUCCESS']
   client_ip varchar(45)
   user_agent varchar(512)
-  trace_id varchar(32)
+  trace_id varchar(64)
   created_at timestamptz [not null, default: `now()`]
   plant_id uuid
   entity_name varchar(255)
+  event_id uuid
+  company_id uuid
+  warehouse_id uuid
+  source varchar(30)
+  reason_code varchar(100)
+  http_method varchar(10)
+  request_path varchar(512)
+  occurred_at timestamptz
+  metadata jsonb
+  payload_hash varchar(64)
+
+  checks {
+    `source IS NULL OR (source::text = ANY (ARRAY['HTTP'::character varying::text, 'AUTH'::character varying::text, 'SCHEDULED_JOB'::character varying::text, 'MESSAGE'::character varying::text, 'BATCH'::character varying::text, 'SYSTEM'::character varying::text]))` [name: 'chk_audit_logs_source']
+    `status::text = ANY (ARRAY['SUCCESS'::character varying::text, 'FAILURE'::character varying::text])` [name: 'chk_audit_logs_status']
+  }
 }
 
 Table audit_log_changes {
@@ -219,7 +234,61 @@ Table audit_log_changes {
   created_at timestamptz [not null, default: `now()`]
 
   checks {
-    `change_type::text = ANY (ARRAY['CREATE'::character varying, 'UPDATE'::character varying, 'DELETE'::character varying]::text[])` [name: 'chk_audit_log_changes_type']
+    `change_type::text = ANY (ARRAY['CREATE'::character varying::text, 'UPDATE'::character varying::text, 'DELETE'::character varying::text])` [name: 'chk_audit_log_changes_type']
+  }
+}
+
+Table audit_log_entities {
+  audit_entity_id uuid [pk, not null, default: `gen_random_uuid()`]
+  audit_id uuid [not null]
+  relation varchar(20) [not null]
+  entity_type varchar(100) [not null]
+  entity_id varchar(255)
+  entity_name varchar(255)
+  created_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `relation::text = ANY (ARRAY['PRIMARY'::character varying::text, 'RELATED'::character varying::text])` [name: 'chk_audit_log_entities_relation']
+  }
+}
+
+Table audit_outbox {
+  outbox_id uuid [pk, not null, default: `gen_random_uuid()`]
+  event_id uuid [not null, unique]
+  payload jsonb [not null]
+  status varchar(20) [not null, default: 'PENDING']
+  attempt_count integer [not null, default: 0]
+  next_attempt_at timestamptz [not null, default: `now()`]
+  last_error_code varchar(100)
+  occurred_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  processed_at timestamptz
+  locked_at timestamptz
+  locked_by varchar(100)
+
+  checks {
+    `attempt_count >= 0` [name: 'chk_audit_outbox_attempt_count']
+    `status::text = ANY (ARRAY['PENDING'::character varying::text, 'PROCESSING'::character varying::text, 'PROCESSED'::character varying::text, 'FAILED'::character varying::text])` [name: 'chk_audit_outbox_status']
+  }
+}
+
+Table password_challenges {
+  challenge_id uuid [pk, not null]
+  user_id uuid
+  purpose varchar(10) [not null]
+  code_hash varchar(64) [not null]
+  status varchar(12) [not null, default: 'PENDING']
+  attempts integer [not null, default: 0]
+  expires_at timestamptz [not null]
+  resend_at timestamptz [not null]
+  verified_at timestamptz
+  completed_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `attempts >= 0` [name: 'chk_password_challenges_attempts']
+    `purpose::text = ANY (ARRAY['SETUP'::character varying::text, 'RESET'::character varying::text])` [name: 'chk_password_challenges_purpose']
+    `status::text = ANY (ARRAY['PENDING'::character varying::text, 'VERIFIED'::character varying::text, 'COMPLETED'::character varying::text, 'SUPERSEDED'::character varying::text])` [name: 'chk_password_challenges_status']
   }
 }
 
@@ -242,7 +311,7 @@ Table import_profiles {
 
   checks {
     `header_row_index >= 0 AND first_data_row_index > header_row_index` [name: 'chk_import_profiles_rows']
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_import_profiles_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_import_profiles_status']
   }
 }
 
@@ -252,8 +321,11 @@ Table import_runs {
   target_type varchar(40) [not null]
   profile_id uuid
   company_id uuid [not null]
+  plant_id uuid
+  warehouse_id uuid
   original_filename varchar(255) [not null]
   file_size_bytes bigint [not null]
+  file_sha256 varchar(64) [not null]
   detected_headers jsonb [not null]
   status varchar(20) [not null, default: 'PARSING']
   total_rows integer [not null, default: 0]
@@ -272,12 +344,18 @@ Table import_runs {
   created_by uuid
   updated_by uuid
   version bigint [default: 0]
-  plant_id uuid
-  warehouse_id uuid
-  file_sha256 varchar(64) [not null]
+  kind varchar(20) [not null, default: 'MAPPED_PROFILE']
+  owner_user_id uuid
+  locale varchar(5)
+  template_version varchar(40)
+  committed_at timestamptz
+  upload_idempotency_key varchar(120)
+  upload_payload_hash varchar(64)
 
   checks {
-    `status::text = ANY (ARRAY['PARSING'::character varying, 'PARSED'::character varying, 'VALIDATING'::character varying, 'VALIDATED'::character varying, 'APPLYING'::character varying, 'APPLIED'::character varying, 'PARTIALLY_APPLIED'::character varying, 'FAILED'::character varying, 'CANCELLED'::character varying]::text[])` [name: 'chk_import_runs_status']
+    `kind::text <> 'FIXED_TEMPLATE'::text OR owner_user_id IS NOT NULL` [name: 'chk_import_runs_fixed_template_owner']
+    `kind::text = ANY (ARRAY['MAPPED_PROFILE'::character varying::text, 'FIXED_TEMPLATE'::character varying::text])` [name: 'chk_import_runs_kind']
+    `status::text = ANY (ARRAY['PARSING'::character varying::text, 'PARSED'::character varying::text, 'VALIDATING'::character varying::text, 'VALIDATED'::character varying::text, 'APPLYING'::character varying::text, 'APPLIED'::character varying::text, 'PARTIALLY_APPLIED'::character varying::text, 'FAILED'::character varying::text, 'CANCELLED'::character varying::text, 'READY'::character varying::text, 'INVALID'::character varying::text, 'COMMITTED'::character varying::text])` [name: 'chk_import_runs_status']
     `total_rows >= 0 AND valid_rows >= 0 AND error_rows >= 0 AND applied_rows >= 0 AND failed_rows >= 0` [name: 'chk_import_runs_totals']
   }
 }
@@ -297,19 +375,22 @@ Table import_rows {
   }
 
   checks {
-    `status::text = ANY (ARRAY['PENDING'::character varying, 'VALID'::character varying, 'ERROR'::character varying, 'APPLIED'::character varying, 'FAILED'::character varying, 'SKIPPED'::character varying]::text[])` [name: 'chk_import_rows_status']
+    `status::text = ANY (ARRAY['PENDING'::character varying::text, 'VALID'::character varying::text, 'ERROR'::character varying::text, 'APPLIED'::character varying::text, 'FAILED'::character varying::text, 'SKIPPED'::character varying::text])` [name: 'chk_import_rows_status']
   }
 }
 
 Ref access_scope_resources_scope_id_fkey: access_scope_resources.scope_id > access_scopes.scope_id [delete: cascade]
 Ref audit_log_changes_audit_id_fkey: audit_log_changes.audit_id > audit_logs.audit_id [delete: cascade]
+Ref audit_log_entities_audit_id_fkey: audit_log_entities.audit_id > audit_logs.audit_id [delete: cascade]
 Ref audit_logs_plant_id_fkey: audit_logs.plant_id > plants.plant_id
 Ref import_profiles_company_id_fkey: import_profiles.company_id > companies.company_id
 Ref import_rows_import_run_id_fkey: import_rows.import_run_id > import_runs.import_run_id [delete: cascade]
 Ref import_runs_company_id_fkey: import_runs.company_id > companies.company_id
+Ref import_runs_owner_user_id_fkey: import_runs.owner_user_id > users.user_id
 Ref import_runs_plant_id_fkey: import_runs.plant_id > plants.plant_id
 Ref import_runs_profile_id_fkey: import_runs.profile_id > import_profiles.profile_id
 Ref import_runs_warehouse_id_fkey: import_runs.warehouse_id > warehouses.warehouse_id
+Ref password_challenges_user_id_fkey: password_challenges.user_id > users.user_id
 Ref plants_company_id_fkey: plants.company_id > companies.company_id
 Ref role_permissions_permission_id_fkey: role_permissions.permission_id > permissions.permission_id [delete: cascade]
 Ref role_permissions_role_id_fkey: role_permissions.role_id > roles.role_id [delete: cascade]
@@ -335,8 +416,10 @@ TableGroup module_01_system_administration_integration {
   user_roles
   audit_logs
   audit_log_changes
+  audit_log_entities
+  audit_outbox
+  password_challenges
   import_profiles
   import_runs
   import_rows
 }
-

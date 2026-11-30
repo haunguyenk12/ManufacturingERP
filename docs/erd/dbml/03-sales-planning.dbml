@@ -1,6 +1,32 @@
 Project manufacturing_erp_03_sales_planning {
   database_type: 'PostgreSQL'
-  Note: 'Manufacturing ERP 03-sales-planning module. Source: live PostgreSQL schema after Flyway V65 (add entity name to audit logs). External tables are relationship-only stubs.'
+  Note: 'Manufacturing ERP 03-sales-planning module. Source: live PostgreSQL schema after Flyway V101 (add stock movement on hand snapshots). External tables are relationship-only stubs.'
+}
+
+Table customers {
+  customer_id uuid [pk, not null, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  code varchar(100) [not null]
+  name varchar(255) [not null]
+  contact_name varchar(255)
+  email varchar(255)
+  phone varchar(255)
+  address varchar(500)
+  notes varchar(500)
+  status varchar(20) [not null, default: 'ACTIVE']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  indexes {
+    (company_id, code) [unique, name: 'uk_customers_company_code']
+  }
+
+  checks {
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_customers_status']
+  }
 }
 
 Table sales_orders {
@@ -17,13 +43,20 @@ Table sales_orders {
   created_by uuid
   updated_by uuid
   version bigint [default: 0]
+  customer_id uuid
+  customer_code varchar(100)
+  customer_reference varchar(255)
+  cancel_reason text
+  pricing_revision integer [not null, default: 0]
+  delivery_baseline_known boolean [not null, default: true]
 
   indexes {
     (company_id, order_no) [unique, name: 'uk_sales_orders_company_order_no']
   }
 
   checks {
-    `status::text = ANY (ARRAY['DRAFT'::character varying, 'CONFIRMED'::character varying, 'IN_PRODUCTION'::character varying, 'PARTIALLY_FULFILLED'::character varying, 'FULFILLED'::character varying, 'CANCELLED'::character varying]::text[])` [name: 'chk_sales_orders_status']
+    `pricing_revision >= 0` [name: 'chk_sales_orders_pricing_revision']
+    `status::text = ANY (ARRAY['DRAFT'::character varying::text, 'CONFIRMED'::character varying::text, 'IN_PRODUCTION'::character varying::text, 'PARTIALLY_FULFILLED'::character varying::text, 'FULFILLED'::character varying::text, 'CANCELLED'::character varying::text])` [name: 'chk_sales_orders_status']
   }
 }
 
@@ -40,6 +73,7 @@ Table sales_order_lines {
   created_by uuid
   updated_by uuid
   version bigint [default: 0]
+  unit_price numeric(19,6)
 
   indexes {
     (sales_order_id, line_no) [unique, name: 'uk_sales_order_lines_order_line_no']
@@ -49,6 +83,42 @@ Table sales_order_lines {
     `fulfilled_quantity >= 0::numeric AND fulfilled_quantity <= ordered_quantity` [name: 'chk_sales_order_lines_fulfilled']
     `line_no > 0` [name: 'chk_sales_order_lines_line_no']
     `ordered_quantity > 0::numeric` [name: 'chk_sales_order_lines_ordered']
+    `unit_price IS NULL OR unit_price >= 0::numeric AND unit_price <= 999999999::numeric` [name: 'chk_sales_order_lines_unit_price']
+  }
+}
+
+Table sales_order_price_events {
+  event_id uuid [pk, not null, default: `gen_random_uuid()`]
+  sales_order_id uuid [not null]
+  sales_order_line_id uuid [not null]
+  previous_unit_price numeric(19,6)
+  unit_price numeric(19,6) [not null]
+  pricing_revision integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  checks {
+    `unit_price >= 0::numeric` [name: 'chk_sales_order_price_events_unit_price']
+  }
+}
+
+Table commercial_idempotency_records {
+  record_id uuid [pk, not null, default: `gen_random_uuid()`]
+  idempotency_key varchar(120) [not null]
+  command varchar(40) [not null]
+  resource_id uuid [not null]
+  payload_hash varchar(64) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  indexes {
+    (idempotency_key, command) [unique, name: 'uk_commercial_idempotency_key_command']
   }
 }
 
@@ -74,8 +144,8 @@ Table planning_demands {
   checks {
     `priority >= 0` [name: 'chk_planning_demands_priority']
     `required_quantity > 0::numeric` [name: 'chk_planning_demands_quantity']
-    `status::text = ANY (ARRAY['OPEN'::character varying, 'CANCELLED'::character varying, 'CONSUMED'::character varying]::text[])` [name: 'chk_planning_demands_status']
-    `demand_type::text = ANY (ARRAY['MANUAL'::character varying, 'FORECAST'::character varying, 'SALES_ORDER'::character varying]::text[])` [name: 'chk_planning_demands_type']
+    `status::text = ANY (ARRAY['OPEN'::character varying::text, 'CANCELLED'::character varying::text, 'CONSUMED'::character varying::text])` [name: 'chk_planning_demands_status']
+    `demand_type::text = ANY (ARRAY['MANUAL'::character varying::text, 'FORECAST'::character varying::text, 'SALES_ORDER'::character varying::text])` [name: 'chk_planning_demands_type']
   }
 }
 
@@ -106,10 +176,16 @@ Table mrp_runs {
   gross_demand_quantity numeric(19,6) [not null, default: 0]
   idempotency_key varchar(120) [unique]
   payload_hash varchar(64)
+  run_kind varchar(20) [not null, default: 'STANDARD']
+  source_version varchar(64)
+  conversion_version integer [not null, default: 0]
+  input_snapshot jsonb
 
   checks {
+    `conversion_version >= 0` [name: 'chk_mrp_runs_conversion_version']
     `horizon_start_date <= horizon_end_date` [name: 'chk_mrp_runs_horizon']
-    `status::text = ANY (ARRAY['PENDING'::character varying, 'RUNNING'::character varying, 'COMPLETED'::character varying, 'FAILED'::character varying, 'CANCELLED'::character varying]::text[])` [name: 'chk_mrp_runs_status']
+    `run_kind::text = ANY (ARRAY['STANDARD'::character varying::text, 'COMMERCIAL'::character varying::text])` [name: 'chk_mrp_runs_run_kind']
+    `status::text = ANY (ARRAY['PENDING'::character varying::text, 'RUNNING'::character varying::text, 'COMPLETED'::character varying::text, 'FAILED'::character varying::text, 'CANCELLED'::character varying::text])` [name: 'chk_mrp_runs_status']
     `total_demand_lines >= 0 AND total_requirement_lines >= 0 AND total_suggestion_lines >= 0 AND shortage_lines >= 0 AND planned_work_orders >= 0 AND planned_purchase_recommendations >= 0 AND blocked_proposals >= 0 AND gross_demand_quantity >= 0::numeric` [name: 'chk_mrp_runs_totals']
   }
 }
@@ -165,14 +241,46 @@ Table mrp_requirement_lines {
   setting_source varchar(30) [not null, default: 'SYSTEM_DEFAULT']
   excluded_lot_count integer [not null, default: 0]
   projected_available_quantity numeric(19,6)
+  warehouse_resolution_source varchar(40) [not null, default: 'UNRESOLVED']
+  pending_qc_quantity numeric(19,6)
+  pending_qc_source_count integer
 
   checks {
     `excluded_lot_count >= 0` [name: 'chk_mrp_req_excluded_lot_count']
     `requirement_level >= 0` [name: 'chk_mrp_req_level']
+    `pending_qc_quantity IS NULL AND pending_qc_source_count IS NULL OR pending_qc_quantity IS NOT NULL AND pending_qc_source_count IS NOT NULL AND pending_qc_quantity >= 0::numeric AND pending_qc_source_count >= 0` [name: 'chk_mrp_req_pending_qc']
     `projected_available_quantity IS NULL OR projected_available_quantity >= 0::numeric` [name: 'chk_mrp_req_projected_available']
     `gross_required_quantity >= 0::numeric AND available_quantity >= 0::numeric AND reserved_quantity >= 0::numeric AND open_supply_quantity >= 0::numeric AND safety_stock_quantity >= 0::numeric AND net_required_quantity >= 0::numeric` [name: 'chk_mrp_req_quantities']
-    `setting_source::text = ANY (ARRAY['ITEM_WAREHOUSE'::character varying, 'SYSTEM_DEFAULT'::character varying]::text[])` [name: 'chk_mrp_req_setting_source']
-    `requirement_status::text = ANY (ARRAY['COVERED'::character varying, 'SHORTAGE'::character varying, 'BOM_MISSING'::character varying, 'INVALID'::character varying]::text[])` [name: 'chk_mrp_req_status']
+    `setting_source::text = ANY (ARRAY['ITEM_WAREHOUSE'::character varying::text, 'SYSTEM_DEFAULT'::character varying::text])` [name: 'chk_mrp_req_setting_source']
+    `requirement_status::text = ANY (ARRAY['COVERED'::character varying::text, 'SHORTAGE'::character varying::text, 'BOM_MISSING'::character varying::text, 'INVALID'::character varying::text])` [name: 'chk_mrp_req_status']
+    `warehouse_resolution_source::text = ANY (ARRAY['DEMAND_WAREHOUSE'::character varying::text, 'RUN_DEMAND_WAREHOUSE'::character varying::text, 'RUN_ITEM_MAPPING'::character varying::text, 'SINGLE_ACTIVE_WAREHOUSE'::character varying::text, 'ITEM_WAREHOUSE_DEFAULT'::character varying::text, 'ITEM_WAREHOUSE_ONLY'::character varying::text, 'WAREHOUSE_TYPE_FALLBACK'::character varying::text, 'UNRESOLVED'::character varying::text])` [name: 'chk_mrp_req_warehouse_resolution_source']
+  }
+}
+
+Table mrp_pending_qc_sources {
+  source_id uuid [pk, not null, default: `gen_random_uuid()`]
+  mrp_run_id uuid [not null]
+  requirement_line_id uuid [not null]
+  goods_receipt_id uuid [not null]
+  goods_receipt_line_id uuid [not null]
+  receipt_code varchar(100) [not null]
+  receipt_version bigint [not null]
+  item_id uuid [not null]
+  warehouse_id uuid [not null]
+  uom_code varchar(30) [not null]
+  pending_quantity numeric(19,6) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  indexes {
+    (requirement_line_id, goods_receipt_line_id) [unique, name: 'uk_mrp_pending_qc_sources_line_receipt_line']
+  }
+
+  checks {
+    `pending_quantity > 0::numeric` [name: 'chk_mrp_pending_qc_sources_quantity']
   }
 }
 
@@ -201,17 +309,61 @@ Table supply_suggestions {
   message_codes varchar(200)
   source_routing_code varchar(100)
   source_routing_version varchar(40)
+  output_warehouse_id uuid
+  receiving_warehouse_id uuid
 
   checks {
-    `exception_state::text = ANY (ARRAY['READY'::character varying, 'WARNING'::character varying, 'BLOCKED'::character varying]::text[])` [name: 'chk_supply_suggestions_exception_state']
+    `exception_state::text = ANY (ARRAY['READY'::character varying::text, 'WARNING'::character varying::text, 'BLOCKED'::character varying::text])` [name: 'chk_supply_suggestions_exception_state']
     `suggested_quantity > 0::numeric` [name: 'chk_supply_suggestions_quantity']
-    `status::text = ANY (ARRAY['DRAFT'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CONVERTED'::character varying]::text[])` [name: 'chk_supply_suggestions_status']
-    `suggestion_type::text = ANY (ARRAY['WORK_ORDER'::character varying, 'PURCHASE_REQUISITION'::character varying]::text[])` [name: 'chk_supply_suggestions_type']
+    `status::text = ANY (ARRAY['DRAFT'::character varying::text, 'APPROVED'::character varying::text, 'REJECTED'::character varying::text, 'CONVERTED'::character varying::text])` [name: 'chk_supply_suggestions_status']
+    `suggestion_type::text = ANY (ARRAY['WORK_ORDER'::character varying::text, 'PURCHASE_REQUISITION'::character varying::text])` [name: 'chk_supply_suggestions_type']
+  }
+}
+
+Table supply_suggestion_conversions {
+  conversion_id uuid [pk, not null, default: `gen_random_uuid()`]
+  mrp_run_id uuid [not null]
+  supply_suggestion_id uuid [not null]
+  requirement_line_id uuid [not null]
+  conversion_batch_id uuid [not null]
+  entry_no integer [not null]
+  quantity numeric(19,6) [not null]
+  target_type varchar(30) [not null]
+  target_id uuid [not null]
+  target_line_id uuid
+  target_code varchar(100) [not null]
+  conversion_version integer [not null]
+  idempotency_key varchar(120)
+  payload_hash varchar(64)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+  released_at timestamptz
+  released_by uuid
+  release_reason varchar(500)
+
+  indexes {
+    (mrp_run_id, idempotency_key, entry_no) [unique, name: 'uk_supply_suggestion_conversions_run_key_entry']
+  }
+
+  checks {
+    `quantity > 0::numeric` [name: 'chk_supply_suggestion_conversions_quantity']
+    `target_type::text = ANY (ARRAY['WORK_ORDER'::character varying::text, 'PURCHASE_ORDER'::character varying::text])` [name: 'chk_supply_suggestion_conversions_target_type']
   }
 }
 
 Table companies [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
   company_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table goods_receipt_lines [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  goods_receipt_line_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table goods_receipts [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  goods_receipt_id uuid [pk, not null, default: `gen_random_uuid()`]
 }
 
 Table items [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
@@ -226,6 +378,13 @@ Table warehouses [note: 'External reference table. Only relationship columns are
   warehouse_id uuid [pk, not null, default: `gen_random_uuid()`]
 }
 
+Ref customers_company_id_fkey: customers.company_id > companies.company_id
+Ref mrp_pending_qc_sources_goods_receipt_id_fkey: mrp_pending_qc_sources.goods_receipt_id > goods_receipts.goods_receipt_id
+Ref mrp_pending_qc_sources_goods_receipt_line_id_fkey: mrp_pending_qc_sources.goods_receipt_line_id > goods_receipt_lines.goods_receipt_line_id
+Ref mrp_pending_qc_sources_item_id_fkey: mrp_pending_qc_sources.item_id > items.item_id
+Ref mrp_pending_qc_sources_mrp_run_id_fkey: mrp_pending_qc_sources.mrp_run_id > mrp_runs.mrp_run_id
+Ref mrp_pending_qc_sources_requirement_line_id_fkey: mrp_pending_qc_sources.requirement_line_id > mrp_requirement_lines.mrp_requirement_line_id
+Ref mrp_pending_qc_sources_warehouse_id_fkey: mrp_pending_qc_sources.warehouse_id > warehouses.warehouse_id
 Ref mrp_requirement_lines_item_id_fkey: mrp_requirement_lines.item_id > items.item_id
 Ref mrp_requirement_lines_mrp_run_id_fkey: mrp_requirement_lines.mrp_run_id > mrp_runs.mrp_run_id
 Ref mrp_requirement_lines_parent_requirement_line_id_fkey: mrp_requirement_lines.parent_requirement_line_id > mrp_requirement_lines.mrp_requirement_line_id
@@ -244,22 +403,34 @@ Ref planning_demands_plant_id_fkey: planning_demands.plant_id > plants.plant_id
 Ref planning_demands_warehouse_id_fkey: planning_demands.warehouse_id > warehouses.warehouse_id
 Ref sales_order_lines_item_id_fkey: sales_order_lines.item_id > items.item_id
 Ref sales_order_lines_sales_order_id_fkey: sales_order_lines.sales_order_id > sales_orders.sales_order_id
+Ref sales_order_price_events_sales_order_id_fkey: sales_order_price_events.sales_order_id > sales_orders.sales_order_id
+Ref sales_order_price_events_sales_order_line_id_fkey: sales_order_price_events.sales_order_line_id > sales_order_lines.sales_order_line_id
 Ref sales_orders_company_id_fkey: sales_orders.company_id > companies.company_id
+Ref sales_orders_customer_id_fkey: sales_orders.customer_id > customers.customer_id
 Ref sales_orders_plant_id_fkey: sales_orders.plant_id > plants.plant_id
+Ref supply_suggestion_conversions_mrp_run_id_fkey: supply_suggestion_conversions.mrp_run_id > mrp_runs.mrp_run_id
+Ref supply_suggestion_conversions_requirement_line_id_fkey: supply_suggestion_conversions.requirement_line_id > mrp_requirement_lines.mrp_requirement_line_id
+Ref supply_suggestion_conversions_supply_suggestion_id_fkey: supply_suggestion_conversions.supply_suggestion_id > supply_suggestions.supply_suggestion_id
 Ref supply_suggestions_company_id_fkey: supply_suggestions.company_id > companies.company_id
 Ref supply_suggestions_item_id_fkey: supply_suggestions.item_id > items.item_id
 Ref supply_suggestions_mrp_run_id_fkey: supply_suggestions.mrp_run_id > mrp_runs.mrp_run_id
+Ref supply_suggestions_output_warehouse_id_fkey: supply_suggestions.output_warehouse_id > warehouses.warehouse_id
 Ref supply_suggestions_plant_id_fkey: supply_suggestions.plant_id > plants.plant_id
+Ref supply_suggestions_receiving_warehouse_id_fkey: supply_suggestions.receiving_warehouse_id > warehouses.warehouse_id
 Ref supply_suggestions_requirement_line_id_fkey: supply_suggestions.requirement_line_id > mrp_requirement_lines.mrp_requirement_line_id
 Ref supply_suggestions_warehouse_id_fkey: supply_suggestions.warehouse_id > warehouses.warehouse_id
 
 TableGroup module_03_sales_planning {
+  customers
   sales_orders
   sales_order_lines
+  sales_order_price_events
+  commercial_idempotency_records
   planning_demands
   mrp_runs
   mrp_run_demands
   mrp_requirement_lines
+  mrp_pending_qc_sources
   supply_suggestions
+  supply_suggestion_conversions
 }
-

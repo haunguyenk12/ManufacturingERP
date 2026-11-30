@@ -39,3 +39,28 @@
 - Chưa có ô cho lập phiếu thu: bộ VietWood chưa có hoá đơn để gắn vào.
 - Hai script đều ghi dữ liệu, nên chỉ chạy khi có `ALLOW_WRITES=1`, và từ chối chạy nếu
   `EVAL_DB=manufacturing_erp`.
+
+## Lượt 2 (2026-11-30, cùng ngày) — phần BE còn lại của kế hoạch báo cáo
+
+Tiến độ từng mục được đánh dấu trong `CAPSTONE3_REPORT_FIX_PLAN.md` mục B1. Kết quả: 11/15 xong, 3 còn bước tay, 1 chưa làm (S2.6).
+Bản soạn cho báo cáo nằm ở `docs/reports/capstone3-be/`.
+
+- **S2.3a, S2.4a:** `clean verify` cho 2419 unit + 376 IT, 0 lỗi, 4 phút 51 giây. Độ phủ dòng 75,8 % nếu chỉ tính unit, 84,9 % nếu
+  tính cả IT. Thấp: `billing` 14 % unit, `delivery` 22 % unit. Bằng chứng: `evidence/2026-11-30/tests/`.
+- **S3.5a:** đọc lịch sử CI qua GitHub REST API. 10 lượt: 8 xanh, 2 đỏ do `AuditLogRepositoryIT` phụ thuộc thứ tự lớp; đã sửa ở
+  `a34c2ad`. Bằng chứng: `evidence/2026-11-30/ci/`.
+- **S2.2b:** `regression_fx1129.py` chạy lại TC-03 và TC-25 trên VietWood sạch với hai jar.
+  - Jar `9efe76d` (trước sửa) tái hiện đúng `422` ở TC-03, khoá ngoại `mrp_pending_qc_sources_requirement_line_id_fkey` có trong
+    log. Bộ lọc `EXPIRED` trả rỗng.
+  - Jar `2048cf4` (sau sửa) đạt 17/17 kiểm tra.
+  - TC-03 dùng 40 bàn thay vì 20: trên bản sao sạch, đơn 20 bàn không nổ tới cấp 2.
+- **S4.8:** `scripts/generate-dbml-erd.js` dừng ở V65 nên báo thiếu 32 bảng. Đã thêm `ERD_DB` để đọc database khác, gán 94 bảng vào
+  8 phân hệ (thêm `07-delivery-billing`, `08-production-costing`) và sinh lại toàn bộ `docs/erd/dbml/` từ V101.
+- **S4.3:** đối chiếu công thức với code, phải sửa dàn ý: gross của linh kiện nổ từ *net* của cấp cha (`B179`); giá thành thực tế
+  dùng lượng *tiêu thụ* (`B258`). Ví dụ số RUN-59CB48E9 và WO-0001 khớp từng đơn vị.
+- **S4.4a, S4.5, S1.3a, S2.1a, S5.3a, S5.4a:** soạn và đối chiếu với code. Chỗ phải nói rõ:
+  - `Idempotency-Key` là tuỳ chọn với đa số lệnh;
+  - chỉ bảng audit có trigger chỉ-ghi-thêm (`V68`), sổ biến động kho chỉ-ghi-thêm theo quy tắc ứng dụng (`B1`).
+- Thêm `scripts/report-capstone3/reset-eval-db.sh` để dựng lại database đo.
+- Worktree `C:/Users/hau12/wt-fx1129-before` (detached `9efe76d`) giữ jar trước sửa. Xoá được bằng
+  `git worktree remove C:/Users/hau12/wt-fx1129-before`.

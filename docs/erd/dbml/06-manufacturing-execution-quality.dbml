@@ -1,6 +1,6 @@
 Project manufacturing_erp_06_manufacturing_execution_quality {
   database_type: 'PostgreSQL'
-  Note: 'Manufacturing ERP 06-manufacturing-execution-quality module. Source: live PostgreSQL schema after Flyway V65 (add entity name to audit logs). External tables are relationship-only stubs.'
+  Note: 'Manufacturing ERP 06-manufacturing-execution-quality module. Source: live PostgreSQL schema after Flyway V101 (add stock movement on hand snapshots). External tables are relationship-only stubs.'
 }
 
 Table work_orders {
@@ -41,6 +41,13 @@ Table work_orders {
   planning_run_code varchar(40)
   planning_proposal_id uuid
   closed_at timestamptz
+  schedule_revision integer [not null, default: 0]
+  schedule_calendar_revision varchar(64)
+  schedule_time_zone varchar(64)
+  schedule_captured_at timestamptz
+  operation_tracking boolean [not null, default: true]
+  terminal_shortfall_quantity numeric(19,6)
+  shortfall_reason text
 
   indexes {
     (plant_id, work_order_no) [unique, name: 'uk_work_orders_plant_no']
@@ -53,7 +60,9 @@ Table work_orders {
     `completed_quantity >= 0::numeric AND completed_quantity <= planned_quantity` [name: 'chk_work_orders_completed_quantity']
     `completed_quantity <= actual_good_quantity` [name: 'chk_work_orders_completed_within_good']
     `planned_quantity > 0::numeric` [name: 'chk_work_orders_planned_quantity']
-    `status::text = ANY (ARRAY['DRAFT'::character varying, 'PLANNED'::character varying, 'BLOCKED'::character varying, 'RELEASED'::character varying, 'IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying, 'CLOSED'::character varying]::text[])` [name: 'chk_work_orders_status']
+    `schedule_revision >= 0` [name: 'chk_work_orders_schedule_revision']
+    `status::text = ANY (ARRAY['DRAFT'::character varying::text, 'PLANNED'::character varying::text, 'BLOCKED'::character varying::text, 'RELEASED'::character varying::text, 'IN_PROGRESS'::character varying::text, 'COMPLETED'::character varying::text, 'CANCELLED'::character varying::text, 'CLOSED'::character varying::text])` [name: 'chk_work_orders_status']
+    `terminal_shortfall_quantity IS NULL OR terminal_shortfall_quantity >= 0::numeric` [name: 'chk_work_orders_terminal_shortfall']
   }
 }
 
@@ -72,6 +81,7 @@ Table work_order_component_lines {
   created_by uuid
   updated_by uuid
   version bigint [default: 0]
+  warehouse_id uuid
 
   indexes {
     (work_order_id, component_item_id) [unique, name: 'uk_work_order_component_item']
@@ -104,22 +114,63 @@ Table work_order_operations {
   planned_start_at timestamptz
   planned_end_at timestamptz
   schedule_adjustment_reason text
+  completed_at timestamptz
+  completed_by uuid
+  captured_capacity_units integer
+  required_resource_minutes numeric(19,6)
+  active_elapsed_minutes numeric(19,6)
 
   indexes {
     (work_order_id, sequence) [unique, name: 'uk_work_order_operations_sequence']
   }
 
   checks {
+    `captured_capacity_units IS NULL AND required_resource_minutes IS NULL AND active_elapsed_minutes IS NULL OR captured_capacity_units IS NOT NULL AND required_resource_minutes IS NOT NULL AND active_elapsed_minutes IS NOT NULL AND captured_capacity_units > 0 AND required_resource_minutes >= 0::numeric AND active_elapsed_minutes >= 0::numeric` [name: 'chk_wo_operations_captured_capacity']
     `run_minutes_per_unit >= 0::numeric` [name: 'chk_work_order_operations_run']
     `sequence > 0` [name: 'chk_work_order_operations_sequence']
     `setup_minutes >= 0::numeric` [name: 'chk_work_order_operations_setup']
   }
 }
 
+Table work_order_operation_inputs {
+  input_id uuid [pk, not null]
+  work_order_id uuid [not null]
+  work_order_operation_id uuid [not null]
+  source_operation_id uuid
+  quantity numeric(19,6) [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  created_by uuid
+  updated_by uuid
+  version bigint [not null, default: 0]
+
+  checks {
+    `source_operation_id IS NULL OR source_operation_id <> work_order_operation_id` [name: 'chk_operation_inputs_not_self']
+    `quantity > 0::numeric` [name: 'chk_operation_inputs_quantity']
+  }
+}
+
+Table work_order_idempotency_records {
+  record_id uuid [pk, not null, default: `gen_random_uuid()`]
+  idempotency_key varchar(120) [not null]
+  command varchar(40) [not null]
+  resource_id uuid [not null]
+  payload_hash varchar(64) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  indexes {
+    (idempotency_key, command) [unique, name: 'uk_work_order_idempotency_key_command']
+  }
+}
+
 Table material_reservations {
   reservation_id uuid [pk, not null, default: `gen_random_uuid()`]
-  work_order_id uuid [not null]
-  component_line_id uuid [not null]
+  work_order_id uuid
+  component_line_id uuid
   item_id uuid [not null]
   warehouse_id uuid [not null]
   lot_id uuid
@@ -131,11 +182,14 @@ Table material_reservations {
   created_by uuid
   updated_by uuid
   version bigint [default: 0]
+  sales_order_id uuid
+  sales_order_line_id uuid
 
   checks {
     `consumed_quantity >= 0::numeric AND consumed_quantity <= quantity` [name: 'chk_material_reservations_consumed']
     `quantity > 0::numeric` [name: 'chk_material_reservations_quantity']
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'RELEASED'::character varying, 'CONSUMED'::character varying, 'CANCELLED'::character varying]::text[])` [name: 'chk_material_reservations_status']
+    `work_order_id IS NOT NULL AND component_line_id IS NOT NULL AND sales_order_id IS NULL AND sales_order_line_id IS NULL OR work_order_id IS NULL AND component_line_id IS NULL AND sales_order_id IS NOT NULL AND sales_order_line_id IS NOT NULL` [name: 'chk_material_reservations_single_owner']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'RELEASED'::character varying::text, 'CONSUMED'::character varying::text, 'CANCELLED'::character varying::text])` [name: 'chk_material_reservations_status']
   }
 }
 
@@ -144,7 +198,7 @@ Table material_issues {
   work_order_id uuid [not null]
   status varchar(20) [not null, default: 'POSTED']
   idempotency_key varchar(120) [not null, unique]
-  posted_at timestamptz [not null, default: `now()`]
+  posted_at timestamptz [default: `now()`]
   note text
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
@@ -154,9 +208,15 @@ Table material_issues {
   payload_hash varchar(64)
   trace_id varchar(64)
   code varchar(40) [not null]
+  requested_at timestamptz [not null]
+  decided_at timestamptz
+  decided_by uuid
+  rejection_reason text
+  supplemental boolean [not null, default: false]
+  cancellation_reason text
 
   checks {
-    `status::text = ANY (ARRAY['POSTED'::character varying, 'CANCELLED'::character varying]::text[])` [name: 'chk_material_issues_status']
+    `status::text = ANY (ARRAY['PENDING_APPROVAL'::character varying::text, 'POSTED'::character varying::text, 'REJECTED'::character varying::text, 'CANCELLED'::character varying::text])` [name: 'chk_material_issues_status']
   }
 }
 
@@ -169,7 +229,7 @@ Table material_issue_lines {
   warehouse_id uuid [not null]
   lot_id uuid
   quantity numeric(19,6) [not null]
-  stock_movement_id uuid [not null]
+  stock_movement_id uuid
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
   created_by uuid
@@ -178,9 +238,60 @@ Table material_issue_lines {
   over_issue boolean [not null, default: false]
   override_reason text
   serial_id uuid
+  requested_lot_code varchar(120)
+  requested_lot_id uuid
+  requested_serial_id uuid
+  issue_reason varchar(1000)
+  reason_code varchar(30)
+  source_execution_id uuid
 
   checks {
     `quantity > 0::numeric` [name: 'chk_material_issue_lines_quantity']
+    `reason_code IS NULL OR (reason_code::text = ANY (ARRAY['REWORK'::character varying::text, 'PROCESS_LOSS'::character varying::text, 'DAMAGE'::character varying::text, 'SETUP_LOSS'::character varying::text, 'OTHER'::character varying::text]))` [name: 'chk_material_issue_reason_code']
+  }
+}
+
+Table material_returns {
+  material_return_id uuid [pk, not null]
+  code varchar(40) [not null, unique]
+  work_order_id uuid [not null]
+  status varchar(20) [not null, default: 'POSTED']
+  reason text [not null]
+  posted_at timestamptz [not null]
+  posted_by uuid
+  trace_id varchar(64)
+  idempotency_key varchar(120) [not null, unique]
+  payload_hash varchar(64)
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  created_by uuid
+  updated_by uuid
+  version bigint [not null, default: 0]
+
+  checks {
+    `status::text = 'POSTED'::text` [name: 'chk_material_returns_status']
+  }
+}
+
+Table material_return_lines {
+  material_return_line_id uuid [pk, not null]
+  material_return_id uuid [not null]
+  line_no integer [not null]
+  source_issue_line_id uuid [not null]
+  quantity numeric(19,6) [not null]
+  stock_movement_id uuid [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  created_by uuid
+  updated_by uuid
+  version bigint [not null, default: 0]
+
+  indexes {
+    (material_return_id, line_no) [unique, name: 'uk_material_return_lines_line_no']
+  }
+
+  checks {
+    `quantity > 0::numeric` [name: 'chk_material_return_lines_quantity']
   }
 }
 
@@ -203,7 +314,7 @@ Table wip_transactions {
 
   checks {
     `quantity IS NULL OR quantity > 0::numeric` [name: 'chk_wip_transactions_quantity']
-    `transaction_type::text = ANY (ARRAY['START'::character varying, 'MATERIAL_ISSUED'::character varying, 'OUTPUT_COMPLETED'::character varying, 'OUTPUT_RECEIPTED'::character varying, 'SCRAP_REPORTED'::character varying, 'REWORK_REPORTED'::character varying]::text[])` [name: 'chk_wip_transactions_type']
+    `transaction_type::text = ANY (ARRAY['START'::character varying::text, 'MATERIAL_ISSUED'::character varying::text, 'MATERIAL_RETURNED'::character varying::text, 'OUTPUT_COMPLETED'::character varying::text, 'OUTPUT_RECEIPTED'::character varying::text, 'SCRAP_REPORTED'::character varying::text, 'REWORK_REPORTED'::character varying::text])` [name: 'chk_wip_transactions_type']
   }
 }
 
@@ -227,12 +338,29 @@ Table production_executions {
   updated_by uuid
   version bigint [default: 0]
   code varchar(40) [not null]
+  source_execution_id uuid
 
   checks {
     `good_quantity >= 0::numeric` [name: 'chk_production_executions_good']
     `rework_quantity >= 0::numeric` [name: 'chk_production_executions_rework']
     `scrap_quantity >= 0::numeric` [name: 'chk_production_executions_scrap']
     `(good_quantity + scrap_quantity + rework_quantity) > 0::numeric` [name: 'chk_production_executions_total']
+  }
+}
+
+Table production_execution_consumptions {
+  consumption_id uuid [pk, not null]
+  production_execution_id uuid [not null]
+  issue_line_id uuid [not null]
+  quantity numeric(19,6) [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  created_by uuid
+  updated_by uuid
+  version bigint [not null, default: 0]
+
+  checks {
+    `quantity > 0::numeric` [name: 'chk_execution_consumptions_quantity']
   }
 }
 
@@ -261,10 +389,22 @@ Table production_receipts {
   trace_id varchar(64)
   source_wip_trace_ids text
   code varchar(40)
+  received_on date [not null]
+  expires_on date
+  submitted_by uuid
+  rejected_by uuid [note: 'Logical users.user_id; no physical FK in the current schema.']
+  withdrawn_at timestamptz
+  withdrawn_by uuid
+  withdraw_reason text
+  cancelled_at timestamptz
+  cancelled_by uuid
+  cancel_reason text
 
   checks {
-    `qc_result IS NULL OR (qc_result::text = ANY (ARRAY['AVAILABLE'::character varying, 'REJECTED'::character varying]::text[]))` [name: 'chk_production_receipts_qc_result']
-    `status::text = ANY (ARRAY['DRAFT'::character varying, 'PENDING_APPROVAL'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying]::text[])` [name: 'chk_production_receipts_status']
+    `status::text <> 'CANCELLED'::text OR cancelled_at IS NOT NULL` [name: 'chk_production_receipts_cancelled_has_time']
+    `expires_on IS NULL OR expires_on > received_on` [name: 'chk_production_receipts_expires_after_received']
+    `qc_result IS NULL OR (qc_result::text = ANY (ARRAY['AVAILABLE'::character varying::text, 'REJECTED'::character varying::text]))` [name: 'chk_production_receipts_qc_result']
+    `status::text = ANY (ARRAY['DRAFT'::character varying::text, 'PENDING_APPROVAL'::character varying::text, 'APPROVED'::character varying::text, 'REJECTED'::character varying::text, 'CANCELLED'::character varying::text])` [name: 'chk_production_receipts_status']
   }
 }
 
@@ -285,9 +425,33 @@ Table production_receipt_lines {
   reason text
   serial_id uuid
   requested_serial_code varchar(120)
+  qc_accepted_quantity numeric(19,6) [not null, default: 0]
+  qc_rejected_quantity numeric(19,6) [not null, default: 0]
 
   checks {
+    `qc_accepted_quantity >= 0::numeric AND qc_rejected_quantity >= 0::numeric` [name: 'chk_production_receipt_lines_qc_non_negative']
+    `(qc_accepted_quantity + qc_rejected_quantity) <= quantity` [name: 'chk_production_receipt_lines_qc_within_quantity']
     `quantity > 0::numeric` [name: 'chk_production_receipt_lines_quantity']
+  }
+}
+
+Table production_receipt_contributions {
+  contribution_id uuid [pk, not null, default: `gen_random_uuid()`]
+  receipt_id uuid [not null]
+  production_execution_id uuid [not null]
+  quantity numeric(19,6) [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  created_by uuid
+  updated_by uuid
+  version bigint [not null, default: 0]
+
+  indexes {
+    (receipt_id, production_execution_id) [unique, name: 'uk_production_receipt_contributions_receipt_execution']
+  }
+
+  checks {
+    `quantity > 0::numeric` [name: 'chk_production_receipt_contributions_quantity']
   }
 }
 
@@ -310,7 +474,32 @@ Table quality_dispositions {
   }
 
   checks {
-    `result::text = ANY (ARRAY['AVAILABLE'::character varying, 'REJECTED'::character varying]::text[])` [name: 'chk_quality_dispositions_result']
+    `result::text = ANY (ARRAY['AVAILABLE'::character varying::text, 'REJECTED'::character varying::text])` [name: 'chk_quality_dispositions_result']
+  }
+}
+
+Table production_quality_decisions {
+  decision_id uuid [pk, not null, default: `gen_random_uuid()`]
+  receipt_id uuid [not null]
+  receipt_line_id uuid [not null]
+  accepted_quantity numeric(19,6) [not null]
+  rejected_quantity numeric(19,6) [not null]
+  reason text
+  accepted_lot_id uuid
+  rejected_lot_id uuid
+  accepted_movement_id uuid
+  rejected_movement_id uuid
+  decided_at timestamptz [not null]
+  decided_by uuid
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  created_by uuid
+  updated_by uuid
+  version bigint [not null, default: 0]
+
+  checks {
+    `accepted_quantity >= 0::numeric AND rejected_quantity >= 0::numeric AND (accepted_quantity + rejected_quantity) > 0::numeric` [name: 'chk_production_qc_quantities']
+    `rejected_quantity = 0::numeric OR reason IS NOT NULL AND btrim(reason) <> ''::text` [name: 'chk_production_qc_reject_reason']
   }
 }
 
@@ -333,25 +522,6 @@ Table work_order_demand_allocations {
   checks {
     `allocated_quantity > 0::numeric` [name: 'chk_wo_demand_allocations_allocated']
     `fulfilled_quantity >= 0::numeric AND fulfilled_quantity <= allocated_quantity` [name: 'chk_wo_demand_allocations_fulfilled']
-  }
-}
-
-Table work_order_cost_accumulators {
-  work_order_cost_accumulator_id uuid [pk, not null, default: `gen_random_uuid()`]
-  work_order_id uuid [not null, unique]
-  material_cost_accumulated numeric(19,6) [not null, default: 0]
-  labor_cost_accumulated numeric(19,6) [not null, default: 0]
-  overhead_cost_accumulated numeric(19,6) [not null, default: 0]
-  created_at timestamptz [not null, default: `now()`]
-  updated_at timestamptz [not null, default: `now()`]
-  created_by uuid
-  updated_by uuid
-  version bigint [default: 0]
-
-  checks {
-    `labor_cost_accumulated >= 0::numeric` [name: 'chk_work_order_cost_accumulators_labor']
-    `material_cost_accumulated >= 0::numeric` [name: 'chk_work_order_cost_accumulators_material']
-    `overhead_cost_accumulated >= 0::numeric` [name: 'chk_work_order_cost_accumulators_overhead']
   }
 }
 
@@ -387,6 +557,10 @@ Table sales_order_lines [note: 'External reference table. Only relationship colu
   sales_order_line_id uuid [pk, not null, default: `gen_random_uuid()`]
 }
 
+Table sales_orders [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  sales_order_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
 Table serial_numbers [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
   serial_id uuid [pk, not null, default: `gen_random_uuid()`]
 }
@@ -409,16 +583,34 @@ Ref material_issue_lines_item_id_fkey: material_issue_lines.item_id > items.item
 Ref material_issue_lines_lot_id_fkey: material_issue_lines.lot_id > inventory_lots.lot_id
 Ref material_issue_lines_reservation_id_fkey: material_issue_lines.reservation_id > material_reservations.reservation_id
 Ref material_issue_lines_serial_id_fkey: material_issue_lines.serial_id > serial_numbers.serial_id
+Ref material_issue_lines_source_execution_id_fkey: material_issue_lines.source_execution_id > production_executions.production_execution_id
 Ref material_issue_lines_stock_movement_id_fkey: material_issue_lines.stock_movement_id > stock_movements.movement_id
 Ref material_issue_lines_warehouse_id_fkey: material_issue_lines.warehouse_id > warehouses.warehouse_id
 Ref material_issues_work_order_id_fkey: material_issues.work_order_id > work_orders.work_order_id
 Ref material_reservations_component_line_id_fkey: material_reservations.component_line_id > work_order_component_lines.component_line_id
 Ref material_reservations_item_id_fkey: material_reservations.item_id > items.item_id
 Ref material_reservations_lot_id_fkey: material_reservations.lot_id > inventory_lots.lot_id
+Ref material_reservations_sales_order_id_fkey: material_reservations.sales_order_id > sales_orders.sales_order_id
+Ref material_reservations_sales_order_line_id_fkey: material_reservations.sales_order_line_id > sales_order_lines.sales_order_line_id
 Ref material_reservations_warehouse_id_fkey: material_reservations.warehouse_id > warehouses.warehouse_id
 Ref material_reservations_work_order_id_fkey: material_reservations.work_order_id > work_orders.work_order_id
+Ref material_return_lines_material_return_id_fkey: material_return_lines.material_return_id > material_returns.material_return_id
+Ref material_return_lines_source_issue_line_id_fkey: material_return_lines.source_issue_line_id > material_issue_lines.issue_line_id
+Ref material_return_lines_stock_movement_id_fkey: material_return_lines.stock_movement_id > stock_movements.movement_id
+Ref material_returns_work_order_id_fkey: material_returns.work_order_id > work_orders.work_order_id
+Ref production_execution_consumptions_issue_line_id_fkey: production_execution_consumptions.issue_line_id > material_issue_lines.issue_line_id
+Ref production_execution_consumptions_production_execution_id_fkey: production_execution_consumptions.production_execution_id > production_executions.production_execution_id
+Ref production_executions_source_execution_id_fkey: production_executions.source_execution_id > production_executions.production_execution_id
 Ref production_executions_work_order_id_fkey: production_executions.work_order_id > work_orders.work_order_id
 Ref production_executions_work_order_operation_id_fkey: production_executions.work_order_operation_id > work_order_operations.work_order_operation_id
+Ref production_quality_decisions_accepted_lot_id_fkey: production_quality_decisions.accepted_lot_id > inventory_lots.lot_id
+Ref production_quality_decisions_accepted_movement_id_fkey: production_quality_decisions.accepted_movement_id > stock_movements.movement_id
+Ref production_quality_decisions_receipt_id_fkey: production_quality_decisions.receipt_id > production_receipts.receipt_id
+Ref production_quality_decisions_receipt_line_id_fkey: production_quality_decisions.receipt_line_id > production_receipt_lines.receipt_line_id
+Ref production_quality_decisions_rejected_lot_id_fkey: production_quality_decisions.rejected_lot_id > inventory_lots.lot_id
+Ref production_quality_decisions_rejected_movement_id_fkey: production_quality_decisions.rejected_movement_id > stock_movements.movement_id
+Ref production_receipt_contributions_production_execution_id_fkey: production_receipt_contributions.production_execution_id > production_executions.production_execution_id
+Ref production_receipt_contributions_receipt_id_fkey: production_receipt_contributions.receipt_id > production_receipts.receipt_id
 Ref production_receipt_lines_item_id_fkey: production_receipt_lines.item_id > items.item_id
 Ref production_receipt_lines_lot_id_fkey: production_receipt_lines.lot_id > inventory_lots.lot_id
 Ref production_receipt_lines_receipt_id_fkey: production_receipt_lines.receipt_id > production_receipts.receipt_id [delete: cascade]
@@ -432,10 +624,13 @@ Ref wip_transactions_work_order_id_fkey: wip_transactions.work_order_id > work_o
 Ref wip_transactions_work_order_operation_id_fkey: wip_transactions.work_order_operation_id > work_order_operations.work_order_operation_id
 Ref work_order_component_lines_bom_line_id_fkey: work_order_component_lines.bom_line_id > bom_lines.line_id
 Ref work_order_component_lines_component_item_id_fkey: work_order_component_lines.component_item_id > items.item_id
+Ref work_order_component_lines_warehouse_id_fkey: work_order_component_lines.warehouse_id > warehouses.warehouse_id
 Ref work_order_component_lines_work_order_id_fkey: work_order_component_lines.work_order_id > work_orders.work_order_id [delete: cascade]
-Ref work_order_cost_accumulators_work_order_id_fkey: work_order_cost_accumulators.work_order_id - work_orders.work_order_id
 Ref work_order_demand_allocations_sales_order_line_id_fkey: work_order_demand_allocations.sales_order_line_id > sales_order_lines.sales_order_line_id
 Ref work_order_demand_allocations_work_order_id_fkey: work_order_demand_allocations.work_order_id > work_orders.work_order_id [delete: cascade]
+Ref work_order_operation_inputs_source_operation_id_fkey: work_order_operation_inputs.source_operation_id > work_order_operations.work_order_operation_id
+Ref work_order_operation_inputs_work_order_id_fkey: work_order_operation_inputs.work_order_id > work_orders.work_order_id
+Ref work_order_operation_inputs_work_order_operation_id_fkey: work_order_operation_inputs.work_order_operation_id > work_order_operations.work_order_operation_id
 Ref work_order_operations_work_center_id_fkey: work_order_operations.work_center_id > work_centers.work_center_id
 Ref work_order_operations_work_order_id_fkey: work_order_operations.work_order_id > work_orders.work_order_id [delete: cascade]
 Ref work_orders_bom_id_fkey: work_orders.bom_id > bom_headers.bom_id
@@ -449,15 +644,20 @@ TableGroup module_06_manufacturing_execution_quality {
   work_orders
   work_order_component_lines
   work_order_operations
+  work_order_operation_inputs
+  work_order_idempotency_records
   material_reservations
   material_issues
   material_issue_lines
+  material_returns
+  material_return_lines
   wip_transactions
   production_executions
+  production_execution_consumptions
   production_receipts
   production_receipt_lines
+  production_receipt_contributions
   quality_dispositions
+  production_quality_decisions
   work_order_demand_allocations
-  work_order_cost_accumulators
 }
-

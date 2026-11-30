@@ -1,0 +1,11 @@
+Trích log server của backend TRƯỚC bản sửa FX-1129 (jar build từ commit 9efe76d, cổng 18090), lúc chạy
+regression_fx1129.py, bước TC-03 POST /api/v1/planning-runs/commercial (trace 67499355a1c94fce, user planner).
+Câu INSERT đầy đủ của Hibernate được rút gọn; các dòng dưới đây chép nguyên văn từ log.
+
+2026-11-30 12:25:31,053 [67499355a1c94fce] [planner] ERROR o.h.e.jdbc.spi.SqlExceptionHelper - Batch entry 0 insert into public.mrp_pending_qc_sources (...) was aborted: ERROR: insert or update on table "mrp_pending_qc_sources" violates foreign key constraint "mrp_pending_qc_sources_requirement_line_id_fkey"
+  Detail: Key (requirement_line_id)=(483bc92c-10e2-4928-8a32-3f1bd7a98a51) is not present in table "mrp_requirement_lines".
+2026-11-30 12:25:31,065 [67499355a1c94fce] [planner] ERROR c.e.m.c.e.GlobalExceptionHandler - [BUSINESS_RULE_VIOLATION] Data integrity violation at /api/v1/planning-runs/commercial (constraint=mrp_pending_qc_sources_requirement_line_id_fkey): ERROR: insert or update on table "mrp_pending_qc_sources" violates foreign key constraint "mrp_pending_qc_sources_requirement_line_id_fkey"
+  Detail: Key (requirement_line_id)=(483bc92c-10e2-4928-8a32-3f1bd7a98a51) is not present in table "mrp_requirement_lines".
+
+Đọc: Hibernate ghi dòng "nguồn chờ QC" (5 tấm ván của phiếu GR-000001) trước dòng nhu cầu cấp 2 mà nó trỏ tới. Đúng nguyên nhân
+ghi ở docs/phases/FX-1129.md §1. Bản sửa (commit 2048cf4) flush mọi dòng nhu cầu trước rồi mới ghi nguồn chờ QC.

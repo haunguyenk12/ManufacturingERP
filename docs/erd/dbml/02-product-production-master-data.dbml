@@ -1,6 +1,6 @@
 Project manufacturing_erp_02_product_production_master_data {
   database_type: 'PostgreSQL'
-  Note: 'Manufacturing ERP 02-product-production-master-data module. Source: live PostgreSQL schema after Flyway V65 (add entity name to audit logs). External tables are relationship-only stubs.'
+  Note: 'Manufacturing ERP 02-product-production-master-data module. Source: live PostgreSQL schema after Flyway V101 (add stock movement on hand snapshots). External tables are relationship-only stubs.'
 }
 
 Table uoms {
@@ -14,9 +14,11 @@ Table uoms {
   created_by uuid
   updated_by uuid
   version bigint [default: 0]
+  name_vi varchar(100)
+  name_en varchar(100)
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_uoms_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_uoms_status']
   }
 }
 
@@ -41,9 +43,9 @@ Table items {
   }
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_items_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_items_status']
     `NOT (lot_tracked AND serial_tracked)` [name: 'chk_items_tracking_exclusive']
-    `type::text = ANY (ARRAY['RAW_MATERIAL'::character varying, 'WIP'::character varying, 'FINISHED_GOOD'::character varying, 'CONSUMABLE'::character varying, 'SERVICE'::character varying]::text[])` [name: 'chk_items_type']
+    `type::text = ANY (ARRAY['RAW_MATERIAL'::character varying::text, 'WIP'::character varying::text, 'FINISHED_GOOD'::character varying::text, 'CONSUMABLE'::character varying::text, 'SERVICE'::character varying::text])` [name: 'chk_items_type']
   }
 }
 
@@ -59,13 +61,20 @@ Table bom_headers {
   created_by uuid
   updated_by uuid
   version bigint [default: 0]
+  bom_code varchar(160) [not null]
+  version_number integer [not null]
+  output_quantity numeric(19,6) [not null, default: 1]
+  effective_from timestamptz
 
   indexes {
     (company_id, parent_item_id, revision) [unique, name: 'uk_bom_headers_company_parent_revision']
+    (company_id, parent_item_id, version_number) [unique, name: 'uk_bom_headers_company_parent_version_number']
   }
 
   checks {
-    `status::text = ANY (ARRAY['DRAFT'::character varying, 'ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_bom_headers_status']
+    `output_quantity > 0::numeric` [name: 'chk_bom_headers_output_quantity']
+    `status::text = ANY (ARRAY['DRAFT'::character varying::text, 'ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_bom_headers_status']
+    `version_number > 0` [name: 'chk_bom_headers_version_number']
   }
 }
 
@@ -106,13 +115,18 @@ Table routings {
   created_by uuid
   updated_by uuid
   version bigint [default: 0]
+  version_number integer [not null]
+  name varchar(255)
+  effective_from timestamptz
 
   indexes {
     (company_id, code, routing_version) [unique, name: 'uk_routings_company_code_version']
+    (company_id, item_id, version_number) [unique, name: 'uk_routings_company_item_version_number']
   }
 
   checks {
-    `status::text = ANY (ARRAY['DRAFT'::character varying, 'ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_routings_status']
+    `status::text = ANY (ARRAY['DRAFT'::character varying::text, 'ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_routings_status']
+    `version_number > 0` [name: 'chk_routings_version_number']
   }
 }
 
@@ -142,6 +156,19 @@ Table routing_operations {
   }
 }
 
+Table routing_operation_predecessors {
+  routing_operation_id uuid [not null]
+  predecessor_operation_id uuid [not null]
+
+  indexes {
+    (routing_operation_id, predecessor_operation_id) [pk, name: 'pk_routing_operation_predecessors']
+  }
+
+  checks {
+    `routing_operation_id <> predecessor_operation_id` [name: 'chk_routing_operation_predecessors_not_self']
+  }
+}
+
 Table work_centers {
   work_center_id uuid [pk, not null, default: `gen_random_uuid()`]
   plant_id uuid [not null]
@@ -163,9 +190,9 @@ Table work_centers {
   }
 
   checks {
-    `capacity_unit_type::text = ANY (ARRAY['MACHINE'::character varying, 'LINE'::character varying, 'LABOR_TEAM'::character varying]::text[])` [name: 'chk_work_centers_capacity_unit_type']
+    `capacity_unit_type::text = ANY (ARRAY['MACHINE'::character varying::text, 'LINE'::character varying::text, 'LABOR_TEAM'::character varying::text])` [name: 'chk_work_centers_capacity_unit_type']
     `capacity_units > 0` [name: 'chk_work_centers_capacity_units']
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_work_centers_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_work_centers_status']
   }
 }
 
@@ -188,7 +215,7 @@ Table shifts {
   }
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_shifts_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_shifts_status']
   }
 }
 
@@ -223,7 +250,7 @@ Table work_calendars {
   }
 
   checks {
-    `status::text = ANY (ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying]::text[])` [name: 'chk_work_calendars_status']
+    `status::text = ANY (ARRAY['ACTIVE'::character varying::text, 'INACTIVE'::character varying::text])` [name: 'chk_work_calendars_status']
   }
 }
 
@@ -243,7 +270,7 @@ Table work_calendar_weekly_shifts {
   }
 
   checks {
-    `weekday::text = ANY (ARRAY['MONDAY'::character varying, 'TUESDAY'::character varying, 'WEDNESDAY'::character varying, 'THURSDAY'::character varying, 'FRIDAY'::character varying, 'SATURDAY'::character varying, 'SUNDAY'::character varying]::text[])` [name: 'chk_work_calendar_weekly_shifts_weekday']
+    `weekday::text = ANY (ARRAY['MONDAY'::character varying::text, 'TUESDAY'::character varying::text, 'WEDNESDAY'::character varying::text, 'THURSDAY'::character varying::text, 'FRIDAY'::character varying::text, 'SATURDAY'::character varying::text, 'SUNDAY'::character varying::text])` [name: 'chk_work_calendar_weekly_shifts_weekday']
   }
 }
 
@@ -298,6 +325,8 @@ Ref bom_lines_component_item_id_fkey: bom_lines.component_item_id > items.item_i
 Ref item_standard_costs_company_id_fkey: item_standard_costs.company_id > companies.company_id
 Ref item_standard_costs_item_id_fkey: item_standard_costs.item_id - items.item_id
 Ref items_company_id_fkey: items.company_id > companies.company_id
+Ref routing_operation_predecessors_predecessor_operation_id_fkey: routing_operation_predecessors.predecessor_operation_id > routing_operations.routing_operation_id [delete: cascade]
+Ref routing_operation_predecessors_routing_operation_id_fkey: routing_operation_predecessors.routing_operation_id > routing_operations.routing_operation_id [delete: cascade]
 Ref routing_operations_routing_id_fkey: routing_operations.routing_id > routings.routing_id
 Ref routing_operations_work_center_id_fkey: routing_operations.work_center_id > work_centers.work_center_id
 Ref routings_company_id_fkey: routings.company_id > companies.company_id
@@ -318,6 +347,7 @@ TableGroup module_02_product_production_master_data {
   bom_lines
   routings
   routing_operations
+  routing_operation_predecessors
   work_centers
   shifts
   shift_breaks
@@ -326,4 +356,3 @@ TableGroup module_02_product_production_master_data {
   work_calendar_exceptions
   item_standard_costs
 }
-

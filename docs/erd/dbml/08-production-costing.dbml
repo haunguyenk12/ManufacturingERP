@@ -1,0 +1,277 @@
+Project manufacturing_erp_08_production_costing {
+  database_type: 'PostgreSQL'
+  Note: 'Manufacturing ERP 08-production-costing module. Source: live PostgreSQL schema after Flyway V101 (add stock movement on hand snapshots). External tables are relationship-only stubs.'
+}
+
+Table production_cost_rates {
+  rate_id uuid [pk, not null, default: `gen_random_uuid()`]
+  work_center_id uuid [not null]
+  plant_id uuid [not null]
+  rate_version integer [not null]
+  labor_rate numeric(19,6) [not null]
+  overhead_rate numeric(19,6) [not null]
+  currency varchar(3) [not null, default: 'VND']
+  reason text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  indexes {
+    (work_center_id, rate_version) [unique, name: 'uk_production_cost_rates_center_version']
+  }
+
+  checks {
+    `currency::text = 'VND'::text` [name: 'chk_production_cost_rates_currency']
+    `labor_rate >= 0::numeric AND labor_rate <= 999999999::numeric` [name: 'chk_production_cost_rates_labor']
+    `overhead_rate >= 0::numeric AND overhead_rate <= 999999999::numeric` [name: 'chk_production_cost_rates_overhead']
+    `rate_version > 0` [name: 'chk_production_cost_rates_version']
+  }
+}
+
+Table production_cost_baselines {
+  baseline_id uuid [pk, not null, default: `gen_random_uuid()`]
+  work_order_id uuid [not null, unique]
+  plant_id uuid [not null]
+  output_item_id uuid [not null]
+  output_warehouse_id uuid [not null]
+  output_opening_quantity numeric(19,6) [not null]
+  planned_quantity numeric(19,6) [not null]
+  captured_at timestamptz [not null]
+  captured_by uuid
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+}
+
+Table production_cost_baseline_materials {
+  baseline_material_id uuid [pk, not null, default: `gen_random_uuid()`]
+  baseline_id uuid [not null]
+  line_no integer [not null]
+  component_line_id uuid [not null]
+  item_id uuid [not null]
+  warehouse_id uuid
+  uom varchar(50) [not null]
+  planned_quantity numeric(19,6) [not null]
+  unit_cost numeric(25,12)
+  planned_amount numeric(19,6)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  indexes {
+    (baseline_id, line_no) [unique, name: 'uk_production_cost_baseline_materials_line']
+  }
+
+  checks {
+    `(unit_cost IS NULL) = (planned_amount IS NULL)` [name: 'chk_production_cost_baseline_materials_known']
+  }
+}
+
+Table production_cost_baseline_operations {
+  baseline_operation_id uuid [pk, not null, default: `gen_random_uuid()`]
+  baseline_id uuid [not null]
+  work_order_operation_id uuid [not null]
+  sequence integer [not null]
+  name varchar(255) [not null]
+  work_center_id uuid
+  capacity_units integer
+  planned_minutes numeric(25,12)
+  rate_id uuid
+  rate_version integer
+  labor_rate numeric(19,6)
+  overhead_rate numeric(19,6)
+  planned_labor numeric(19,6)
+  planned_overhead numeric(19,6)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  indexes {
+    (baseline_id, work_order_operation_id) [unique, name: 'uk_production_cost_baseline_operations_operation']
+  }
+
+  checks {
+    `(rate_id IS NULL) = (labor_rate IS NULL)` [name: 'chk_production_cost_baseline_operations_rate']
+  }
+}
+
+Table production_cost_runs {
+  run_id uuid [pk, not null, default: `gen_random_uuid()`]
+  run_no varchar(40) [not null, unique]
+  work_order_id uuid [not null]
+  plant_id uuid [not null]
+  state varchar(20) [not null, default: 'PREVIEW']
+  run_version integer [not null, default: 1]
+  source_version varchar(80) [not null]
+  work_order_version bigint [not null]
+  planned_total numeric(19,6)
+  actual_total numeric(19,6)
+  snapshot jsonb [not null]
+  finalized_at timestamptz
+  finalized_by uuid
+  close_reason text
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  checks {
+    `state::text <> 'FINALIZED'::text OR finalized_at IS NOT NULL AND close_reason IS NOT NULL` [name: 'chk_production_cost_runs_finalized']
+    `run_version > 0` [name: 'chk_production_cost_runs_run_version']
+    `state::text = ANY (ARRAY['PREVIEW'::character varying::text, 'FINALIZED'::character varying::text])` [name: 'chk_production_cost_runs_state']
+  }
+}
+
+Table production_cost_adjustments {
+  adjustment_id uuid [pk, not null, default: `gen_random_uuid()`]
+  run_id uuid [not null]
+  work_order_id uuid [not null]
+  company_id uuid [not null]
+  plant_id uuid [not null]
+  item_id uuid [not null]
+  warehouse_id uuid [not null]
+  line_no integer [not null]
+  receipt_id uuid [not null]
+  decision_id uuid
+  quality varchar(20) [not null]
+  lot_id uuid
+  delivery_id uuid
+  delivery_line_id uuid
+  adjusted_movement_id uuid
+  quantity numeric(19,6) [not null, default: 0]
+  covered_quantity numeric(19,6) [not null]
+  stock_value_delta numeric(19,6) [not null]
+  allocated_amount numeric(19,6) [not null]
+  stock_value_before numeric(19,6)
+  stock_value_after numeric(19,6)
+  reason text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  indexes {
+    (run_id, line_no) [unique, name: 'uk_production_cost_adjustments_run_line']
+  }
+
+  checks {
+    `delivery_line_id IS NULL AND stock_value_delta = allocated_amount OR delivery_line_id IS NOT NULL AND stock_value_delta = 0::numeric` [name: 'chk_production_cost_adjustments_kind']
+    `quality::text = ANY (ARRAY['ACCEPTED'::character varying::text, 'REJECTED'::character varying::text, 'PENDING'::character varying::text])` [name: 'chk_production_cost_adjustments_quality']
+    `quantity = 0::numeric` [name: 'chk_production_cost_adjustments_quantity']
+  }
+}
+
+Table work_order_cost_accumulators {
+  work_order_cost_accumulator_id uuid [pk, not null, default: `gen_random_uuid()`]
+  work_order_id uuid [not null, unique]
+  material_cost_accumulated numeric(19,6) [not null, default: 0]
+  labor_cost_accumulated numeric(19,6) [not null, default: 0]
+  overhead_cost_accumulated numeric(19,6) [not null, default: 0]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  created_by uuid
+  updated_by uuid
+  version bigint [default: 0]
+
+  checks {
+    `labor_cost_accumulated >= 0::numeric` [name: 'chk_work_order_cost_accumulators_labor']
+    `material_cost_accumulated >= 0::numeric` [name: 'chk_work_order_cost_accumulators_material']
+    `overhead_cost_accumulated >= 0::numeric` [name: 'chk_work_order_cost_accumulators_overhead']
+  }
+}
+
+Table companies [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  company_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table inventory_lots [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  lot_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table items [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  item_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table plants [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  plant_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table production_quality_decisions [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  decision_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table production_receipts [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  receipt_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table stock_movements [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  movement_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table warehouses [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  warehouse_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table work_centers [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  work_center_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table work_order_component_lines [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  component_line_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table work_order_operations [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  work_order_operation_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Table work_orders [note: 'External reference table. Only relationship columns are shown; see its owning module for the full definition.'] {
+  work_order_id uuid [pk, not null, default: `gen_random_uuid()`]
+}
+
+Ref production_cost_adjustments_adjusted_movement_id_fkey: production_cost_adjustments.adjusted_movement_id > stock_movements.movement_id
+Ref production_cost_adjustments_company_id_fkey: production_cost_adjustments.company_id > companies.company_id
+Ref production_cost_adjustments_decision_id_fkey: production_cost_adjustments.decision_id > production_quality_decisions.decision_id
+Ref production_cost_adjustments_item_id_fkey: production_cost_adjustments.item_id > items.item_id
+Ref production_cost_adjustments_lot_id_fkey: production_cost_adjustments.lot_id > inventory_lots.lot_id
+Ref production_cost_adjustments_plant_id_fkey: production_cost_adjustments.plant_id > plants.plant_id
+Ref production_cost_adjustments_receipt_id_fkey: production_cost_adjustments.receipt_id > production_receipts.receipt_id
+Ref production_cost_adjustments_run_id_fkey: production_cost_adjustments.run_id > production_cost_runs.run_id
+Ref production_cost_adjustments_warehouse_id_fkey: production_cost_adjustments.warehouse_id > warehouses.warehouse_id
+Ref production_cost_adjustments_work_order_id_fkey: production_cost_adjustments.work_order_id > work_orders.work_order_id
+Ref production_cost_baseline_materials_baseline_id_fkey: production_cost_baseline_materials.baseline_id > production_cost_baselines.baseline_id
+Ref production_cost_baseline_materials_component_line_id_fkey: production_cost_baseline_materials.component_line_id > work_order_component_lines.component_line_id
+Ref production_cost_baseline_materials_item_id_fkey: production_cost_baseline_materials.item_id > items.item_id
+Ref production_cost_baseline_materials_warehouse_id_fkey: production_cost_baseline_materials.warehouse_id > warehouses.warehouse_id
+Ref production_cost_baseline_operation_work_order_operation_id_fkey: production_cost_baseline_operations.work_order_operation_id > work_order_operations.work_order_operation_id
+Ref production_cost_baseline_operations_baseline_id_fkey: production_cost_baseline_operations.baseline_id > production_cost_baselines.baseline_id
+Ref production_cost_baseline_operations_rate_id_fkey: production_cost_baseline_operations.rate_id > production_cost_rates.rate_id
+Ref production_cost_baseline_operations_work_center_id_fkey: production_cost_baseline_operations.work_center_id > work_centers.work_center_id
+Ref production_cost_baselines_output_item_id_fkey: production_cost_baselines.output_item_id > items.item_id
+Ref production_cost_baselines_output_warehouse_id_fkey: production_cost_baselines.output_warehouse_id > warehouses.warehouse_id
+Ref production_cost_baselines_plant_id_fkey: production_cost_baselines.plant_id > plants.plant_id
+Ref production_cost_baselines_work_order_id_fkey: production_cost_baselines.work_order_id - work_orders.work_order_id
+Ref production_cost_rates_plant_id_fkey: production_cost_rates.plant_id > plants.plant_id
+Ref production_cost_rates_work_center_id_fkey: production_cost_rates.work_center_id > work_centers.work_center_id
+Ref production_cost_runs_plant_id_fkey: production_cost_runs.plant_id > plants.plant_id
+Ref production_cost_runs_work_order_id_fkey: production_cost_runs.work_order_id > work_orders.work_order_id
+Ref work_order_cost_accumulators_work_order_id_fkey: work_order_cost_accumulators.work_order_id - work_orders.work_order_id
+
+TableGroup module_08_production_costing {
+  production_cost_rates
+  production_cost_baselines
+  production_cost_baseline_materials
+  production_cost_baseline_operations
+  production_cost_runs
+  production_cost_adjustments
+  work_order_cost_accumulators
+}

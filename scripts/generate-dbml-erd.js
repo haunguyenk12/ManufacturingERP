@@ -1,6 +1,7 @@
 const { execFileSync } = require('node:child_process');
 
-const DB = 'manufacturing_erp';
+// ERD_DB lets the generator read a copy of the schema (e.g. manufacturing_erp_eval) instead of the demo database.
+const DB = process.env.ERD_DB || 'manufacturing_erp';
 const USER = 'postgres';
 const CONTAINER = 'erp-postgres';
 
@@ -9,33 +10,52 @@ const modules = {
     'users', 'companies', 'plants', 'warehouses', 'permissions', 'roles',
     'role_permissions', 'access_scopes', 'access_scope_resources',
     'user_role_assignments', 'user_roles', 'audit_logs', 'audit_log_changes',
+    'audit_log_entities', 'audit_outbox', 'password_challenges',
     'import_profiles', 'import_runs', 'import_rows'
   ],
   '02-product-production-master-data': [
     'uoms', 'items', 'bom_headers', 'bom_lines', 'routings',
-    'routing_operations', 'work_centers', 'shifts', 'shift_breaks',
+    'routing_operations', 'routing_operation_predecessors', 'work_centers', 'shifts', 'shift_breaks',
     'work_calendars', 'work_calendar_weekly_shifts',
     'work_calendar_exceptions', 'item_standard_costs'
   ],
   '03-sales-planning': [
-    'sales_orders', 'sales_order_lines', 'planning_demands', 'mrp_runs',
-    'mrp_run_demands', 'mrp_requirement_lines', 'supply_suggestions'
+    'customers', 'sales_orders', 'sales_order_lines', 'sales_order_price_events',
+    'commercial_idempotency_records', 'planning_demands', 'mrp_runs',
+    'mrp_run_demands', 'mrp_requirement_lines', 'mrp_pending_qc_sources',
+    'supply_suggestions', 'supply_suggestion_conversions'
   ],
+  // Purchasing and incoming quality (G7): goods are received on HOLD and released by purchase QC decisions.
   '04-purchasing': [
     'suppliers', 'item_suppliers', 'purchase_requisitions',
     'purchase_requisition_lines', 'purchase_orders', 'purchase_order_lines',
-    'goods_receipts', 'goods_receipt_lines'
+    'goods_receipts', 'goods_receipt_lines', 'purchase_quality_decisions',
+    'purchasing_idempotency_records'
   ],
   '05-inventory-warehouse': [
     'inventory_lots', 'serial_numbers', 'item_warehouse_settings',
-    'stock_balances', 'stock_movements'
+    'stock_balances', 'stock_movements', 'stock_transfers', 'stock_transfer_lines'
   ],
   '06-manufacturing-execution-quality': [
     'work_orders', 'work_order_component_lines', 'work_order_operations',
+    'work_order_operation_inputs', 'work_order_idempotency_records',
     'material_reservations', 'material_issues', 'material_issue_lines',
-    'wip_transactions', 'production_executions', 'production_receipts',
-    'production_receipt_lines', 'quality_dispositions',
-    'work_order_demand_allocations', 'work_order_cost_accumulators'
+    'material_returns', 'material_return_lines',
+    'wip_transactions', 'production_executions', 'production_execution_consumptions',
+    'production_receipts', 'production_receipt_lines', 'production_receipt_contributions',
+    'quality_dispositions', 'production_quality_decisions',
+    'work_order_demand_allocations'
+  ],
+  // Delivery (G10b), sales invoices and customer payments (G10c/G10d).
+  '07-delivery-billing': [
+    'deliveries', 'delivery_lines', 'sales_invoices', 'sales_invoice_lines',
+    'customer_payments', 'customer_payment_allocations'
+  ],
+  // Production costing (G11): rates, the baseline frozen at release, cost runs and value-only adjustments.
+  '08-production-costing': [
+    'production_cost_rates', 'production_cost_baselines', 'production_cost_baseline_materials',
+    'production_cost_baseline_operations', 'production_cost_runs', 'production_cost_adjustments',
+    'work_order_cost_accumulators'
   ]
 };
 
