@@ -32,19 +32,24 @@ PY=python; command -v "$PY" >/dev/null 2>&1 || PY=python3
 # shellcheck source=catalogue.sh
 . "$DEMO_DIR/catalogue.sh"
 
-QA_PLANT_CODE="PLANT-DONGNAI"
-QA_PLANT_NAME="Dong Nai Plant"
-QA_WH_CODE="WH-DN-FG"
-QA_WH_NAME="Dong Nai Finished Goods Warehouse"
-QA_SCOPE_CODE="SCOPE-PLANT-DONGNAI"
-QA_SCOPE_NAME="Entire Dong Nai Plant"
-QA_USER="sales.dongnai"
-QA_EMAIL="sales.dongnai@vietwood.example"
-QA_ROLE="SALES_OFFICER"
-SO_IN_SCOPE="SO-XPLANT-DN"
-SO_OUT_OF_SCOPE="SO-XPLANT-BD"
-QA_CUSTOMER="CUS-BLUE-SEA"
-QA_ITEM="FG-DINING-CHAIR"
+# Mặc định cho VietWood. Bộ khác (vd GOVIET) thì ghi đè bằng biến môi trường cùng tên, xem
+# docs/handoff/BE_RESPONSE_CROSS_PLANT_QA_2026-11-30.md §5.
+CO_CODE="${QA_COMPANY_CODE:-$CO_CODE}"
+PLANT_CODE="${QA_SOURCE_PLANT_CODE:-$PLANT_CODE}"
+DEMO_PASSWORD="${QA_USER_PASSWORD:-$DEMO_PASSWORD}"
+QA_PLANT_CODE="${QA_PLANT_CODE:-PLANT-DONGNAI}"
+QA_PLANT_NAME="${QA_PLANT_NAME:-Dong Nai Plant}"
+QA_WH_CODE="${QA_WH_CODE:-WH-DN-FG}"
+QA_WH_NAME="${QA_WH_NAME:-Dong Nai Finished Goods Warehouse}"
+QA_SCOPE_CODE="${QA_SCOPE_CODE:-SCOPE-PLANT-DONGNAI}"
+QA_SCOPE_NAME="${QA_SCOPE_NAME:-Entire Dong Nai Plant}"
+QA_USER="${QA_USER:-sales.dongnai}"
+QA_EMAIL="${QA_EMAIL:-sales.dongnai@vietwood.example}"
+QA_ROLE="${QA_ROLE:-SALES_OFFICER}"
+SO_IN_SCOPE="${SO_IN_SCOPE:-SO-XPLANT-DN}"
+SO_OUT_OF_SCOPE="${SO_OUT_OF_SCOPE:-SO-XPLANT-BD}"
+QA_CUSTOMER="${QA_CUSTOMER:-CUS-BLUE-SEA}"
+QA_ITEM="${QA_ITEM:-FG-DINING-CHAIR}"
 
 log "Đăng nhập $ADMIN_USERNAME tại $BASE_URL"
 TOKEN=$(curl -sS -X POST "$BASE_URL/auth/v1/login" -H "Content-Type: application/json" \
@@ -117,7 +122,7 @@ ensure_so() {  # ensure_so ORDER_NO PLANT_ID
     id=$(so_id "$1" "$2")
     if [ -z "$id" ]; then
         id=$(call POST /sales-orders/v1 \
-            "{\"companyId\":\"$CO\",\"plantId\":\"$2\",\"orderNo\":\"$1\",\"customerId\":\"$CUS\",\"customerName\":\"Blue Sea Hotel\",\"orderDate\":\"$(date -u +%F)\",\"note\":\"QA cross-plant check (TC-24)\",\"lines\":[{\"itemId\":\"$ITEM\",\"orderedQuantity\":2,\"dueDate\":\"$DUE\"}]}" \
+            "{\"companyId\":\"$CO\",\"plantId\":\"$2\",\"orderNo\":\"$1\",\"customerId\":\"$CUS\",\"customerName\":\"$QA_CUSTOMER\",\"orderDate\":\"$(date -u +%F)\",\"note\":\"QA cross-plant check (TC-24)\",\"lines\":[{\"itemId\":\"$ITEM\",\"orderedQuantity\":2,\"dueDate\":\"$DUE\"}]}" \
             | rid salesOrderId)
         info "tạo $1"
     else
