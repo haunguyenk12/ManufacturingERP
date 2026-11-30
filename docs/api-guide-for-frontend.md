@@ -1408,6 +1408,11 @@ Mọi path dưới đây nằm dưới context `/api` (ví dụ `/api/v1/compani
 > 🔴 **PATCH:** bỏ field hoặc gửi `null` = **giữ nguyên**; gửi chuỗi rỗng `""` = **xoá** field tuỳ chọn. Đây
 > **không** phải quy ước "null = xoá" mà tài liệu FE giai đoạn 2 đề xuất. `name` không xoá được (rỗng ⇒ 400).
 > Kích hoạt khi công ty đang ngừng ⇒ `422 RESOURCE_INACTIVE`.
+>
+> **Phạm vi quyền (FX-1130):** **đọc** (danh sách và chi tiết) nhận `PERM_CUSTOMER_READ` được gán ở **Company hoặc một Plant
+> của Company đó** (hoặc GLOBAL), giống danh mục vật tư. Nhờ vậy nhân viên bán hàng gán theo nhà máy chọn được khách khi lập
+> đơn. **Tạo / sửa / kích hoạt / ngừng** vẫn đòi `PERM_CUSTOMER_MANAGE` ở **Company** (hoặc GLOBAL). Company khác ⇒ `403
+> PERMISSION_DENIED`. Quyền trên đơn bán không đổi (theo Plant).
 
 **Nhà cung cấp** — đường mới **song song**, đường cũ (`/v1/suppliers?companyId=&keyword=`, `PATCH .../deactivate`) vẫn chạy:
 

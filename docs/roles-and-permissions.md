@@ -138,7 +138,7 @@ MANAGER **xem** master data nhưng **không cấu hình** hệ thống.
 | `PERM_ITEM_MANAGE` | Tạo / sửa / activate / vô hiệu Item; không cấp cho OPERATOR |
 | `BOM_READ` | Xem BOM và cây BOM |
 | `SUPPLIER_READ` | Xem danh sách nhà cung cấp |
-| `PERM_CUSTOMER_READ` | Xem danh mục khách hàng của Company (`G2-1`, `V70`, sao chép grant từ `PERM_SUPPLIER_READ`) |
+| `PERM_CUSTOMER_READ` | Xem danh mục khách hàng của Company (`G2-1`, `V70`, sao chép grant từ `PERM_SUPPLIER_READ`). **FX-1130:** gán ở Company **hoặc một Plant của Company** đều đọc được (như `PERM_ITEM_READ`) |
 | `PERM_CUSTOMER_MANAGE` | Tạo / sửa / activate / deactivate khách hàng (`G2-1`, `V70`, sao chép grant từ `PERM_SUPPLIER_MANAGE`) |
 | `ORG_READ` | Xem cấu trúc tổ chức (Company / Plant / Warehouse) |
 | `PERM_UOM_READ` | Xem danh mục đơn vị tính |

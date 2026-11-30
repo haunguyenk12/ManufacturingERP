@@ -80,6 +80,29 @@ class SalesPermissionGuardTest {
         verifyNoInteractions(customerRepository, permissionGuard);
     }
 
+    /** FX-1130: reads resolve the customer to its company and accept the company OR one of its plants. */
+    @Test
+    void hasCustomerReadAccess_acceptsTheCompanyOrOneOfItsPlants_notTheCompanyOnlyRule() {
+        Customer customer = customer();
+        UUID companyId = customer.getCompany().getCompanyId();
+        when(customerRepository.findWithCompanyByCustomerId(customer.getCustomerId())).thenReturn(Optional.of(customer));
+        when(permissionGuard.hasCompanyOrPlantAccess(authentication, "PERM_CUSTOMER_READ", companyId)).thenReturn(true);
+
+        assertThat(guard.hasCustomerReadAccess(authentication, "PERM_CUSTOMER_READ", customer.getCustomerId())).isTrue();
+        verify(permissionGuard).hasCompanyOrPlantAccess(authentication, "PERM_CUSTOMER_READ", companyId);
+        verify(permissionGuard, never()).hasResourceAccess(any(), any(), any(), any());
+    }
+
+    @Test
+    void hasCustomerReadAccess_unknownOrNullCustomerIsDenied() {
+        UUID customerId = UUID.randomUUID();
+        when(customerRepository.findWithCompanyByCustomerId(customerId)).thenReturn(Optional.empty());
+
+        assertThat(guard.hasCustomerReadAccess(authentication, "PERM_CUSTOMER_READ", customerId)).isFalse();
+        assertThat(guard.hasCustomerReadAccess(authentication, "PERM_CUSTOMER_READ", null)).isFalse();
+        verifyNoInteractions(permissionGuard);
+    }
+
     private static Customer customer() {
         Company company = Company.builder().companyId(UUID.randomUUID()).code("ACME").name("ACME")
                 .status(OrganizationStatus.ACTIVE).build();

@@ -70,7 +70,8 @@ public class CustomerService {
      * catalogue of a deactivated company is legitimate, writing to it is not (see {@link #create}).
      */
     @Transactional(readOnly = true)
-    @PreAuthorize("@permissionGuard.hasResourceAccess(authentication, 'PERM_CUSTOMER_READ', 'COMPANY', #companyId)")
+    // FX-1130: company OR one of its plants (like the item master, B110); create/update stay company-only.
+    @PreAuthorize("@permissionGuard.hasCompanyOrPlantAccess(authentication, 'PERM_CUSTOMER_READ', #companyId)")
     public PageResult<CustomerResponse> list(UUID companyId, CustomerStatus status, String search, Pageable pageable) {
         ensureCompanyExists(companyId);
         return PageResult.from(customerRepository.search(companyId, status, trimToNull(search), pageable)
@@ -78,7 +79,7 @@ public class CustomerService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@salesPermissionGuard.hasCustomerAccess(authentication, 'PERM_CUSTOMER_READ', #customerId)")
+    @PreAuthorize("@salesPermissionGuard.hasCustomerReadAccess(authentication, 'PERM_CUSTOMER_READ', #customerId)")
     public CustomerResponse get(UUID customerId) {
         return mapper.toResponse(findCustomer(customerId));
     }

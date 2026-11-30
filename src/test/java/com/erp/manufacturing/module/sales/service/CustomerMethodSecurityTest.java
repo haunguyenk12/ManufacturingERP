@@ -87,23 +87,24 @@ class CustomerMethodSecurityTest {
                 .doesNotThrowAnyException();
     }
 
+    /** FX-1130: reading the catalogue asks for the company OR one of its plants (like the item master, B110). */
     @Test
-    void list_deniedWhenCustomerReadMissingOnTheCompany() {
+    void list_deniedWhenCustomerReadMissingOnTheCompanyAndItsPlants() {
         UUID companyId = UUID.randomUUID();
-        when(permissionGuard.hasResourceAccess(any(), eq("PERM_CUSTOMER_READ"), eq("COMPANY"), eq(companyId)))
+        when(permissionGuard.hasCompanyOrPlantAccess(any(), eq("PERM_CUSTOMER_READ"), eq(companyId)))
                 .thenReturn(false);
 
         assertThatThrownBy(() -> customerService.list(companyId, null, null, PageRequest.of(0, 20)))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(customerRepository, organizationLookupService);
-        verify(permissionGuard).hasResourceAccess(any(), eq("PERM_CUSTOMER_READ"), eq("COMPANY"), eq(companyId));
+        verify(permissionGuard).hasCompanyOrPlantAccess(any(), eq("PERM_CUSTOMER_READ"), eq(companyId));
     }
 
     @Test
-    void list_allowedWhenCustomerReadPresentOnTheCompany() {
+    void list_allowedForAPlantScopedReader_ofTheCompany() {
         UUID companyId = UUID.randomUUID();
-        when(permissionGuard.hasResourceAccess(any(), eq("PERM_CUSTOMER_READ"), eq("COMPANY"), eq(companyId)))
+        when(permissionGuard.hasCompanyOrPlantAccess(any(), eq("PERM_CUSTOMER_READ"), eq(companyId)))
                 .thenReturn(true);
         when(organizationLookupService.companyExists(companyId)).thenReturn(true);
         when(customerRepository.search(eq(companyId), isNull(), isNull(), any())).thenReturn(Page.empty());
@@ -115,20 +116,20 @@ class CustomerMethodSecurityTest {
     @Test
     void get_deniedWhenCustomerReadMissingOnTheRecord() {
         UUID customerId = UUID.randomUUID();
-        when(salesPermissionGuard.hasCustomerAccess(any(), eq("PERM_CUSTOMER_READ"), eq(customerId)))
+        when(salesPermissionGuard.hasCustomerReadAccess(any(), eq("PERM_CUSTOMER_READ"), eq(customerId)))
                 .thenReturn(false);
 
         assertThatThrownBy(() -> customerService.get(customerId))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(customerRepository);
-        verify(salesPermissionGuard).hasCustomerAccess(any(), eq("PERM_CUSTOMER_READ"), eq(customerId));
+        verify(salesPermissionGuard).hasCustomerReadAccess(any(), eq("PERM_CUSTOMER_READ"), eq(customerId));
     }
 
     @Test
     void get_allowedWhenCustomerReadPresentOnTheRecord() {
         Customer customer = customer();
-        when(salesPermissionGuard.hasCustomerAccess(any(), eq("PERM_CUSTOMER_READ"), eq(customer.getCustomerId())))
+        when(salesPermissionGuard.hasCustomerReadAccess(any(), eq("PERM_CUSTOMER_READ"), eq(customer.getCustomerId())))
                 .thenReturn(true);
         when(customerRepository.findWithCompanyByCustomerId(customer.getCustomerId())).thenReturn(Optional.of(customer));
 

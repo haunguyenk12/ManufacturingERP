@@ -40,4 +40,20 @@ public class SalesPermissionGuard {
                         authentication, permissionCode, "COMPANY", customer.getCompany().getCompanyId()))
                 .orElse(false);
     }
+
+    /**
+     * FX-1130: READING a customer is allowed to a user assigned to the customer's company <em>or to one of its
+     * plants</em> — a plant sales officer must pick the company's customers to draft an order, the same reason the
+     * item master is read this way (B110). Writes keep {@link #hasCustomerAccess} (company scope only).
+     */
+    @Transactional(readOnly = true)
+    public boolean hasCustomerReadAccess(Authentication authentication, String permissionCode, UUID customerId) {
+        if (customerId == null) {
+            return false;
+        }
+        return customerRepository.findWithCompanyByCustomerId(customerId)
+                .map(customer -> permissionGuard.hasCompanyOrPlantAccess(
+                        authentication, permissionCode, customer.getCompany().getCompanyId()))
+                .orElse(false);
+    }
 }
