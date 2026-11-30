@@ -17,6 +17,22 @@ These DBML files reflect the PostgreSQL `public` schema after Flyway V101 (`add 
 
 The three modules added in Capstone 3 are covered by `04-purchasing.dbml` (purchasing and incoming quality), `07-delivery-billing.dbml`, and `08-production-costing.dbml`.
 
+## Rendered diagrams for the report
+
+`docs/erd/png/` holds SVG + PNG renderings of the three Capstone 3 modules (`04-purchasing`, `07-delivery-billing`,
+`08-production-costing`), drawn by `scripts/report-capstone3/render_erd.py` from the DBML files above. No external service is used:
+the script builds the SVG itself, then takes the PNG with headless Chrome/Edge.
+
+- Only the module's own tables are drawn.
+- A foreign key to another module's table appears as a `→ table` label next to the column, not as a line.
+- The five audit columns of each table are collapsed into one note.
+
+Re-render after regenerating the DBML:
+
+```bash
+python scripts/report-capstone3/render_erd.py 04-purchasing 07-delivery-billing 08-production-costing
+```
+
 ## Using the files on dbdiagram.io
 
 1. Open [dbdiagram.io](https://dbdiagram.io/).

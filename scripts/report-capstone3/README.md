@@ -5,6 +5,8 @@
 | `authz_matrix.py` | S2.9a — kiểm phân quyền ở tầng API | `docs/reports/evidence/<ngày>/authz/`: `matrix.md`, `results.csv`, `responses.jsonl`, `environment.md` |
 | `perf.py` | S2.5a — đo thời gian phản hồi phía server | `docs/reports/evidence/<ngày>/perf/`: `summary.md`, `raw.csv`, `environment.md` |
 | `regression_fx1129.py` | S2.2b — chạy lại TC-03 (MRP nhiều cấp + hàng chờ QC) và TC-25 (lô hết hạn) | `docs/reports/evidence/<ngày>/regression-fx1129/` (hoặc thư mục theo `EVIDENCE_KIND`): `report.md`, `transcript.jsonl`, `environment.md` |
+| `scale_mrp.py` | S2.6 — sinh 100 / 500 / 1.000 vật tư qua API (BOM 3 cấp) và đo MRP | `docs/reports/evidence/<ngày>/scale-mrp/`: `summary.md`, `raw.csv`, `environment.md` |
+| `render_erd.py` | S4.8 — vẽ ERD (SVG + PNG) từ `docs/erd/dbml/*.dbml` bằng Chrome/Edge headless | `docs/erd/png/` |
 | `reset-eval-db.sh` | Dựng lại database đo từ `vietwood-seeded.dump` | — |
 
 `evalkit.py` là phần dùng chung: đăng nhập, gọi API, đo giờ, tra id bằng SQL chỉ đọc, ghi `environment.md`
@@ -16,6 +18,8 @@ Cần: Docker (container `erp-postgres`), Java 17+, Python 3, jar đã build (`m
 
 Các script đều ghi dữ liệu:
 - `perf.py` tạo lượt MRP và ghi sổ phiếu giao, làm trừ tồn.
+- `scale_mrp.py` tạo khoảng 1.600 vật tư, BOM, đơn bán và lượt MRP; đăng nhập `admin` bằng `APP_BOOTSTRAP_ADMIN_PASSWORD`
+  trong `.env`. Chạy trên database vừa dựng lại (mã vật tư `S<N>-…` sẽ trùng nếu chạy hai lần).
 - `regression_fx1129.py` tạo phiếu nhận, đơn bán, lượt MRP, và đặt hạn dùng cho lô `CHAIR-L001` bằng SQL. Script từ chối chạy
   nếu database đã có lượt MRP.
 - `authz_matrix.py` chỉ gửi lời gọi ghi tới chứng từ đã ở trạng thái cuối, rồi tự so số dòng trước và sau.

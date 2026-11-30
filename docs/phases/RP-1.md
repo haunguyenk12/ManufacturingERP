@@ -64,3 +64,19 @@ Bản soạn cho báo cáo nằm ở `docs/reports/capstone3-be/`.
 - Thêm `scripts/report-capstone3/reset-eval-db.sh` để dựng lại database đo.
 - Worktree `C:/Users/hau12/wt-fx1129-before` (detached `9efe76d`) giữ jar trước sửa. Xoá được bằng
   `git worktree remove C:/Users/hau12/wt-fx1129-before`.
+
+## Lượt 3 (2026-11-30) — ba mục còn lại
+
+Kết quả: 14/15 mục BE xong. S1.3a chỉ còn chờ nhóm chốt ngưỡng hiệu năng.
+
+- **S3.5a:** chụp trang tóm tắt run 46275894256 và danh sách 10 lượt chạy bằng Chrome headless (repo công khai, không đăng nhập):
+  `evidence/2026-11-30/ci/*.png`. Trang có 2 cảnh báo: `actions/checkout@v4` và `setup-java@v4` còn chạy trên Node 20.
+- **S4.8:** `scripts/report-capstone3/render_erd.py` vẽ SVG + PNG từ DBML, không dùng dịch vụ ngoài, ra `docs/erd/png/`. Mỗi ảnh chỉ
+  gồm bảng của phân hệ; khoá ngoại sang phân hệ khác ghi thành nhãn `→ bảng`.
+- **S2.6:** `scripts/report-capstone3/scale_mrp.py` sinh dữ liệu qua API thật (BOM 3 cấp; FG = N/20, SFG = 3 × FG). Trung vị MRP:
+  - 100 vật tư: 512 ms;
+  - 500 vật tư: 2.340 ms;
+  - 1.000 vật tư (1.000 dòng nhu cầu): 6.035 ms, tức khoảng 6 ms/dòng, gần tuyến tính.
+
+  Đã cập nhật NFR-04 (thêm ngưỡng ≤ 10 s ở 1.000 vật tư) và hệ quả của quyết định "MRP đồng bộ" ở S4.4a. Bằng chứng:
+  `evidence/2026-11-30/scale-mrp/`.

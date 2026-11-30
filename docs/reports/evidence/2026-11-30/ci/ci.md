@@ -49,7 +49,17 @@ Lượt mới nhất trên `main`: https://github.com/haunguyenk12/Manufacturing
 
 Nên dùng ví dụ này trong báo cáo: CI bắt được một lỗi kiểm thử mà máy dev không thấy.
 
-## Còn phải làm bằng tay
+## Ảnh chụp
 
-- Ảnh chụp trang run 46275894256 cho báo cáo. API chỉ cho dữ liệu JSON, không cho ảnh.
-- Trang không cần đăng nhập nếu repo công khai. Repo này đọc được qua API không cần token.
+Chụp ngày 30/11/2026 bằng Chrome chế độ headless, không đăng nhập (repo công khai):
+
+- `ci-run-46275894256.png`: trang tóm tắt lượt mới nhất trên `main`, commit `2048cf4`. Status `Success`, total duration `4m 1s`,
+  job `verify` xanh.
+- `ci-actions-list.png`: danh sách cả 10 lượt chạy, cùng thông tin với bảng ở trên.
+
+Trang tóm tắt có 2 cảnh báo (annotation), không ảnh hưởng kết quả:
+
+- `actions/checkout@v4` và `actions/setup-java@v4` chạy trên Node.js 20, phiên bản GitHub đã ngừng hỗ trợ.
+- `setup-java@v4` sẽ không còn được cập nhật.
+
+Nâng lên `setup-java@v5` là việc bảo trì nhỏ, có thể ghi ở hướng phát triển.
