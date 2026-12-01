@@ -80,3 +80,17 @@ Kết quả: 14/15 mục BE xong. S1.3a chỉ còn chờ nhóm chốt ngưỡng 
 
   Đã cập nhật NFR-04 (thêm ngưỡng ≤ 10 s ở 1.000 vật tư) và hệ quả của quyết định "MRP đồng bộ" ở S4.4a. Bằng chứng:
   `evidence/2026-11-30/scale-mrp/`.
+
+## Lượt 4 (2026-12-01) — dựng bản Word của báo cáo
+
+Nhóm chốt 16 quyết định (ghi ở `CAPSTONE3_REPORT_OUTLINE.md`, khối "Quyết định của nhóm ngày 01/12/2026"). Không đổi code ứng dụng.
+
+- **Nguồn báo cáo:** `report/cp3/src/00-front.md` … `05-conclusion.md` (tiếng Anh, khung theo outline, dùng lại văn của FE).
+- **Dựng Word:** `scripts/report-capstone3/build_report_docx.py` lấy file `.docx` Capstone 2 ở thư mục gốc làm mẫu (style, bìa,
+  đánh số chương), ra `report/cp3/OmniPlant_Capstone_3_Report.docx`. Tham chiếu được đánh số lại theo thứ tự xuất hiện (IEEE).
+- **Cập nhật mục lục và xuất PDF:** `scripts/report-capstone3/update_fields_pdf.ps1` (Word COM). Kết quả: 88 trang, 40 hình, 42 bảng,
+  40 tài liệu tham khảo.
+- **Sơ đồ:** `render_mermaid.py` vẽ 15 khối Mermaid trong outline ra `docs/reports/diagrams/`, chạy cục bộ, không dùng dịch vụ ngoài.
+- **Chỗ chưa có bằng chứng:** đoạn tô vàng "[NHÓM BỔ SUNG]" trong bản Word, chờ nhóm điền.
+- **Mục bỏ theo quyết định:** S2.7, S2.8, S5.5 (4c, 5b, 6b).
+- **FX-1130:** đã có trên `origin/main` (`765b0c8`). Còn chờ deploy, sau đó FE thử lại tạo đơn bằng tài khoản Sales.

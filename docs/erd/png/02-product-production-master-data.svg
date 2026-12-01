@@ -1,0 +1,322 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2050" height="1502" viewBox="0 0 2050 1502" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+<rect width="2050" height="1502" fill="#ffffff"/>
+<text x="40" y="40" font-size="18" font-weight="600" fill="#1f2937">ERD — 02-product-production-master-data (PostgreSQL, Flyway V101)</text>
+<path d="M570,145.0 C500,145.0 490,317.0 420,317.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="142.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="314.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,127.0 C1030,127.0 1020,109.0 950,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="124.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,145.0 C1030,145.0 490,317.0 420,317.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="142.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="314.0" font-size="10" fill="#475569">1</text>
+<path d="M570,669.0 C500,669.0 490,317.0 420,317.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="666.0" font-size="10" fill="#475569">1</text>
+<text x="426" y="314.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,127.0 C1560,127.0 1550,299.0 1480,299.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="124.0" font-size="10" fill="#475569">N</text>
+<text x="1486" y="296.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,109.0 C1560,109.0 1550,299.0 1480,299.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="106.0" font-size="10" fill="#475569">N</text>
+<text x="1486" y="296.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,317.0 C1030,317.0 1020,371.0 950,371.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="314.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="368.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,425.0 C1030,425.0 1020,1131.0 950,1131.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="422.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="1128.0" font-size="10" fill="#475569">1</text>
+<path d="M570,407.0 C500,407.0 490,317.0 420,317.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="404.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="314.0" font-size="10" fill="#475569">1</text>
+<path d="M570,841.0 C500,841.0 490,561.0 420,561.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="838.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="558.0" font-size="10" fill="#475569">1</text>
+<path d="M570,1393.0 C500,1393.0 490,769.0 420,769.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="1390.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="766.0" font-size="10" fill="#475569">1</text>
+<path d="M570,1031.0 C500,1031.0 490,561.0 420,561.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="1028.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="558.0" font-size="10" fill="#475569">1</text>
+<path d="M570,995.0 C500,995.0 490,769.0 420,769.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="992.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="766.0" font-size="10" fill="#475569">1</text>
+<path d="M570,1275.0 C500,1275.0 490,769.0 420,769.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="1272.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="766.0" font-size="10" fill="#475569">1</text>
+<rect x="40" y="70" width="380" height="180" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="40" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="50" y="89" font-weight="600" font-size="13" fill="#ffffff">uoms</text>
+<text x="48" y="112" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="70" y="112" font-weight="600" fill="#111827">uom_id</text>
+<text x="412" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="130" font-weight="600" fill="#111827">code</text>
+<text x="412" y="130" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="70" y="148" font-weight="600" fill="#111827">name</text>
+<text x="412" y="148" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="70" y="166" fill="#111827">description</text>
+<text x="412" y="166" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="70" y="184" font-weight="600" fill="#111827">status</text>
+<text x="412" y="184" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="70" y="202" fill="#111827">name_vi</text>
+<text x="412" y="202" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="70" y="220" fill="#111827">name_en</text>
+<text x="412" y="220" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="70" y="238" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="40" y="278" width="380" height="216" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="40" y="278" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="50" y="297" font-weight="600" font-size="13" fill="#ffffff">items</text>
+<text x="48" y="320" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="70" y="320" font-weight="600" fill="#111827">item_id</text>
+<text x="412" y="320" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="48" y="338" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="338" font-weight="600" fill="#111827">company_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → companies</tspan></text>
+<text x="412" y="338" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="356" font-weight="600" fill="#111827">code</text>
+<text x="412" y="356" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="70" y="374" font-weight="600" fill="#111827">name</text>
+<text x="412" y="374" text-anchor="end" fill="#6b7280" font-size="11">varchar(255)</text>
+<text x="70" y="392" font-weight="600" fill="#111827">type</text>
+<text x="412" y="392" text-anchor="end" fill="#6b7280" font-size="11">varchar(50)</text>
+<text x="70" y="410" font-weight="600" fill="#111827">unit</text>
+<text x="412" y="410" text-anchor="end" fill="#6b7280" font-size="11">varchar(30)</text>
+<text x="70" y="428" font-weight="600" fill="#111827">lot_tracked</text>
+<text x="412" y="428" text-anchor="end" fill="#6b7280" font-size="11">boolean</text>
+<text x="70" y="446" font-weight="600" fill="#111827">status</text>
+<text x="412" y="446" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="70" y="464" font-weight="600" fill="#111827">serial_tracked</text>
+<text x="412" y="464" text-anchor="end" fill="#6b7280" font-size="11">boolean</text>
+<text x="70" y="482" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="40" y="522" width="380" height="180" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="40" y="522" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="50" y="541" font-weight="600" font-size="13" fill="#ffffff">shifts</text>
+<text x="48" y="564" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="70" y="564" font-weight="600" fill="#111827">shift_id</text>
+<text x="412" y="564" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="48" y="582" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="582" font-weight="600" fill="#111827">plant_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → plants</tspan></text>
+<text x="412" y="582" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="600" font-weight="600" fill="#111827">code</text>
+<text x="412" y="600" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="70" y="618" font-weight="600" fill="#111827">name</text>
+<text x="412" y="618" text-anchor="end" fill="#6b7280" font-size="11">varchar(255)</text>
+<text x="70" y="636" font-weight="600" fill="#111827">start_time</text>
+<text x="412" y="636" text-anchor="end" fill="#6b7280" font-size="11">time</text>
+<text x="70" y="654" font-weight="600" fill="#111827">end_time</text>
+<text x="412" y="654" text-anchor="end" fill="#6b7280" font-size="11">time</text>
+<text x="70" y="672" font-weight="600" fill="#111827">status</text>
+<text x="412" y="672" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="70" y="690" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="40" y="730" width="380" height="180" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="40" y="730" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="50" y="749" font-weight="600" font-size="13" fill="#ffffff">work_calendars</text>
+<text x="48" y="772" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="70" y="772" font-weight="600" fill="#111827">work_calendar_id</text>
+<text x="412" y="772" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="48" y="790" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="790" font-weight="600" fill="#111827">plant_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → plants</tspan></text>
+<text x="412" y="790" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="808" font-weight="600" fill="#111827">code</text>
+<text x="412" y="808" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="70" y="826" font-weight="600" fill="#111827">name</text>
+<text x="412" y="826" text-anchor="end" fill="#6b7280" font-size="11">varchar(255)</text>
+<text x="70" y="844" font-weight="600" fill="#111827">effective_from</text>
+<text x="412" y="844" text-anchor="end" fill="#6b7280" font-size="11">date</text>
+<text x="70" y="862" fill="#111827">effective_to</text>
+<text x="412" y="862" text-anchor="end" fill="#6b7280" font-size="11">date</text>
+<text x="70" y="880" font-weight="600" fill="#111827">status</text>
+<text x="412" y="880" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="70" y="898" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="70" width="380" height="234" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="89" font-weight="600" font-size="13" fill="#ffffff">bom_headers</text>
+<text x="578" y="112" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="112" font-weight="600" fill="#111827">bom_id</text>
+<text x="942" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="130" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="130" font-weight="600" fill="#111827">company_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → companies</tspan></text>
+<text x="942" y="130" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="148" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="148" font-weight="600" fill="#111827">parent_item_id</text>
+<text x="942" y="148" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="166" font-weight="600" fill="#111827">revision</text>
+<text x="942" y="166" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="600" y="184" font-weight="600" fill="#111827">status</text>
+<text x="942" y="184" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="600" y="202" fill="#111827">description</text>
+<text x="942" y="202" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="220" font-weight="600" fill="#111827">bom_code</text>
+<text x="942" y="220" text-anchor="end" fill="#6b7280" font-size="11">varchar(160)</text>
+<text x="600" y="238" font-weight="600" fill="#111827">version_number</text>
+<text x="942" y="238" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="600" y="256" font-weight="600" fill="#111827">output_quantity</text>
+<text x="942" y="256" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="274" fill="#111827">effective_from</text>
+<text x="942" y="274" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="292" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="332" width="380" height="234" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="332" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="351" font-weight="600" font-size="13" fill="#ffffff">routings</text>
+<text x="578" y="374" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="374" font-weight="600" fill="#111827">routing_id</text>
+<text x="942" y="374" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="392" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="392" font-weight="600" fill="#111827">company_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → companies</tspan></text>
+<text x="942" y="392" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="410" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="410" font-weight="600" fill="#111827">item_id</text>
+<text x="942" y="410" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="428" font-weight="600" fill="#111827">code</text>
+<text x="942" y="428" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="600" y="446" font-weight="600" fill="#111827">routing_version</text>
+<text x="942" y="446" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="600" y="464" font-weight="600" fill="#111827">status</text>
+<text x="942" y="464" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="600" y="482" fill="#111827">note</text>
+<text x="942" y="482" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="500" font-weight="600" fill="#111827">version_number</text>
+<text x="942" y="500" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="600" y="518" fill="#111827">name</text>
+<text x="942" y="518" text-anchor="end" fill="#6b7280" font-size="11">varchar(255)</text>
+<text x="600" y="536" fill="#111827">effective_from</text>
+<text x="942" y="536" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="554" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="594" width="380" height="162" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="594" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="613" font-weight="600" font-size="13" fill="#ffffff">item_standard_costs</text>
+<text x="578" y="636" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="636" font-weight="600" fill="#111827">item_standard_cost_id</text>
+<text x="942" y="636" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="654" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="654" font-weight="600" fill="#111827">company_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → companies</tspan></text>
+<text x="942" y="654" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="672" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="672" font-weight="600" fill="#111827">item_id</text>
+<text x="942" y="672" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="690" font-weight="600" fill="#111827">material_cost</text>
+<text x="942" y="690" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="708" font-weight="600" fill="#111827">labor_cost</text>
+<text x="942" y="708" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="726" font-weight="600" fill="#111827">overhead_cost</text>
+<text x="942" y="726" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="744" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="784" width="380" height="126" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="784" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="803" font-weight="600" font-size="13" fill="#ffffff">shift_breaks</text>
+<text x="578" y="826" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="826" font-weight="600" fill="#111827">shift_break_id</text>
+<text x="942" y="826" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="844" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="844" font-weight="600" fill="#111827">shift_id</text>
+<text x="942" y="844" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="862" font-weight="600" fill="#111827">start_time</text>
+<text x="942" y="862" text-anchor="end" fill="#6b7280" font-size="11">time</text>
+<text x="600" y="880" font-weight="600" fill="#111827">end_time</text>
+<text x="942" y="880" text-anchor="end" fill="#6b7280" font-size="11">time</text>
+<text x="600" y="898" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="938" width="380" height="126" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="938" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="957" font-weight="600" font-size="13" fill="#ffffff">work_calendar_weekly_shifts</text>
+<text x="578" y="980" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="980" font-weight="600" fill="#111827">work_calendar_weekly_shift_id</text>
+<text x="942" y="980" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="998" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="998" font-weight="600" fill="#111827">work_calendar_id</text>
+<text x="942" y="998" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1016" font-weight="600" fill="#111827">weekday</text>
+<text x="942" y="1016" text-anchor="end" fill="#6b7280" font-size="11">varchar(10)</text>
+<text x="578" y="1034" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="1034" font-weight="600" fill="#111827">shift_id</text>
+<text x="942" y="1034" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1052" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="1092" width="380" height="216" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="1092" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="1111" font-weight="600" font-size="13" fill="#ffffff">work_centers</text>
+<text x="578" y="1134" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="1134" font-weight="600" fill="#111827">work_center_id</text>
+<text x="942" y="1134" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="1152" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="1152" font-weight="600" fill="#111827">plant_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → plants</tspan></text>
+<text x="942" y="1152" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1170" font-weight="600" fill="#111827">code</text>
+<text x="942" y="1170" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="600" y="1188" font-weight="600" fill="#111827">name</text>
+<text x="942" y="1188" text-anchor="end" fill="#6b7280" font-size="11">varchar(255)</text>
+<text x="600" y="1206" fill="#111827">description</text>
+<text x="942" y="1206" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1224" font-weight="600" fill="#111827">capacity_unit_type</text>
+<text x="942" y="1224" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="600" y="1242" font-weight="600" fill="#111827">capacity_units</text>
+<text x="942" y="1242" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="600" y="1260" font-weight="600" fill="#111827">status</text>
+<text x="942" y="1260" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="578" y="1278" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="1278" fill="#111827">work_calendar_id</text>
+<text x="942" y="1278" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1296" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="1336" width="380" height="126" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="1336" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="1355" font-weight="600" font-size="13" fill="#ffffff">work_calendar_exceptions</text>
+<text x="578" y="1378" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="1378" font-weight="600" fill="#111827">work_calendar_exception_id</text>
+<text x="942" y="1378" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="1396" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="1396" font-weight="600" fill="#111827">work_calendar_id</text>
+<text x="942" y="1396" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1414" font-weight="600" fill="#111827">exception_date</text>
+<text x="942" y="1414" text-anchor="end" fill="#6b7280" font-size="11">date</text>
+<text x="600" y="1432" fill="#111827">reason</text>
+<text x="942" y="1432" text-anchor="end" fill="#6b7280" font-size="11">varchar(255)</text>
+<text x="600" y="1450" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1100" y="70" width="380" height="162" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1100" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1110" y="89" font-weight="600" font-size="13" fill="#ffffff">bom_lines</text>
+<text x="1108" y="112" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1130" y="112" font-weight="600" fill="#111827">line_id</text>
+<text x="1472" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="130" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="130" font-weight="600" fill="#111827">bom_id</text>
+<text x="1472" y="130" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="148" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="148" font-weight="600" fill="#111827">component_item_id</text>
+<text x="1472" y="148" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="166" font-weight="600" fill="#111827">line_no</text>
+<text x="1472" y="166" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="1130" y="184" font-weight="600" fill="#111827">quantity_per</text>
+<text x="1472" y="184" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="202" font-weight="600" fill="#111827">scrap_rate</text>
+<text x="1472" y="202" text-anchor="end" fill="#6b7280" font-size="11">numeric(9,6)</text>
+<text x="1130" y="220" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1100" y="260" width="380" height="198" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1100" y="260" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1110" y="279" font-weight="600" font-size="13" fill="#ffffff">routing_operations</text>
+<text x="1108" y="302" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1130" y="302" font-weight="600" fill="#111827">routing_operation_id</text>
+<text x="1472" y="302" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="320" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="320" font-weight="600" fill="#111827">routing_id</text>
+<text x="1472" y="320" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="338" font-weight="600" fill="#111827">sequence</text>
+<text x="1472" y="338" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="1130" y="356" font-weight="600" fill="#111827">name</text>
+<text x="1472" y="356" text-anchor="end" fill="#6b7280" font-size="11">varchar(255)</text>
+<text x="1130" y="374" fill="#111827">work_center_code</text>
+<text x="1472" y="374" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="1130" y="392" font-weight="600" fill="#111827">setup_minutes</text>
+<text x="1472" y="392" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="410" font-weight="600" fill="#111827">run_minutes_per_unit</text>
+<text x="1472" y="410" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1108" y="428" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="428" fill="#111827">work_center_id</text>
+<text x="1472" y="428" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="446" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1630" y="70" width="380" height="72" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1630" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1640" y="89" font-weight="600" font-size="13" fill="#ffffff">routing_operation_predecessors</text>
+<text x="1638" y="112" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="112" font-weight="600" fill="#111827">routing_operation_id</text>
+<text x="2002" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="130" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="130" font-weight="600" fill="#111827">predecessor_operation_id</text>
+<text x="2002" y="130" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="40" y="1488" font-size="11" fill="#6b7280">Bold = NOT NULL · PK = primary key · FK = physical foreign key · "→ table" = foreign key to a table of another module · lines = foreign keys inside this module, N/1 = cardinality</text>
+</svg>

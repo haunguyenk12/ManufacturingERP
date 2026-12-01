@@ -1,0 +1,722 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2580" height="2122" viewBox="0 0 2580 2122" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+<rect width="2580" height="2122" fill="#ffffff"/>
+<text x="40" y="40" font-size="18" font-weight="600" fill="#1f2937">ERD — 06-manufacturing-execution-quality (PostgreSQL, Flyway V101)</text>
+<path d="M1630,145.0 C1560,145.0 1020,109.0 950,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="142.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,127.0 C1560,127.0 1020,759.0 950,759.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="124.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="756.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,163.0 C1560,163.0 1550,109.0 1480,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="160.0" font-size="10" fill="#475569">N</text>
+<text x="1486" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,415.0 C1560,415.0 1550,651.0 1480,651.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="412.0" font-size="10" fill="#475569">N</text>
+<text x="1486" y="648.0" font-size="10" fill="#475569">1</text>
+<path d="M570,777.0 C500,777.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="774.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,145.0 C1030,145.0 1020,109.0 950,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="142.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,127.0 C1030,127.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="124.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M2160,281.0 C2090,281.0 1020,1111.0 950,1111.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="2146" y="278.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="1108.0" font-size="10" fill="#475569">1</text>
+<path d="M2160,317.0 C2090,317.0 2080,109.0 2010,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="2146" y="314.0" font-size="10" fill="#475569">N</text>
+<text x="2016" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M570,1147.0 C500,1147.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="1144.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M2160,145.0 C2090,145.0 2080,109.0 2010,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="2146" y="142.0" font-size="10" fill="#475569">N</text>
+<text x="2016" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M2160,127.0 C2090,127.0 1550,651.0 1480,651.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="2146" y="124.0" font-size="10" fill="#475569">N</text>
+<text x="1486" y="648.0" font-size="10" fill="#475569">1</text>
+<path d="M1480,903.0 C1540,903.0 1540,651.0 1480,651.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1486" y="900.0" font-size="10" fill="#475569">N</text>
+<text x="1486" y="648.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,669.0 C1030,669.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="666.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,687.0 C1030,687.0 1020,371.0 950,371.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="684.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="368.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,687.0 C1560,687.0 1020,1373.0 950,1373.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="684.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="1370.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,705.0 C1560,705.0 1550,1175.0 1480,1175.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="702.0" font-size="10" fill="#475569">N</text>
+<text x="1486" y="1172.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,551.0 C1560,551.0 1550,651.0 1480,651.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="548.0" font-size="10" fill="#475569">N</text>
+<text x="1486" y="648.0" font-size="10" fill="#475569">1</text>
+<path d="M1630,533.0 C1560,533.0 1020,1373.0 950,1373.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1616" y="530.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="1370.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,1193.0 C1030,1193.0 1020,1373.0 950,1373.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="1190.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="1370.0" font-size="10" fill="#475569">1</text>
+<path d="M570,1391.0 C500,1391.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="1388.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,1509.0 C1030,1509.0 1020,1373.0 950,1373.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="1506.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="1370.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,407.0 C1030,407.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="404.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,551.0 C1030,551.0 1020,371.0 950,371.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="548.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="368.0" font-size="10" fill="#475569">1</text>
+<path d="M570,127.0 C500,127.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="124.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M570,1995.0 C500,1995.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="1992.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,1057.0 C1030,1057.0 1020,371.0 950,371.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="1054.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="368.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,1021.0 C1030,1021.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="1018.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<path d="M1100,1039.0 C1030,1039.0 1020,371.0 950,371.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="1086" y="1036.0" font-size="10" fill="#475569">N</text>
+<text x="956" y="368.0" font-size="10" fill="#475569">1</text>
+<path d="M570,389.0 C500,389.0 490,109.0 420,109.0" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>
+<text x="556" y="386.0" font-size="10" fill="#475569">N</text>
+<text x="426" y="106.0" font-size="10" fill="#475569">1</text>
+<rect x="40" y="70" width="380" height="756" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="40" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="50" y="89" font-weight="600" font-size="13" fill="#ffffff">work_orders</text>
+<text x="48" y="112" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="70" y="112" font-weight="600" fill="#111827">work_order_id</text>
+<text x="412" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="48" y="130" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="130" font-weight="600" fill="#111827">company_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → companies</tspan></text>
+<text x="412" y="130" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="48" y="148" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="148" font-weight="600" fill="#111827">plant_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → plants</tspan></text>
+<text x="412" y="148" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="166" font-weight="600" fill="#111827">work_order_no</text>
+<text x="412" y="166" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="48" y="184" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="184" font-weight="600" fill="#111827">product_item_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → items</tspan></text>
+<text x="412" y="184" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="48" y="202" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="202" font-weight="600" fill="#111827">bom_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → bom_headers</tspan></text>
+<text x="412" y="202" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="220" font-weight="600" fill="#111827">bom_revision</text>
+<text x="412" y="220" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="48" y="238" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="238" font-weight="600" fill="#111827">output_warehouse_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → warehouses</tspan></text>
+<text x="412" y="238" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="256" font-weight="600" fill="#111827">planned_quantity</text>
+<text x="412" y="256" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="70" y="274" font-weight="600" fill="#111827">completed_quantity</text>
+<text x="412" y="274" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="70" y="292" font-weight="600" fill="#111827">status</text>
+<text x="412" y="292" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="70" y="310" fill="#111827">planned_start_at</text>
+<text x="412" y="310" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="328" fill="#111827">planned_end_at</text>
+<text x="412" y="328" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="346" fill="#111827">released_at</text>
+<text x="412" y="346" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="364" fill="#111827">completed_at</text>
+<text x="412" y="364" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="382" fill="#111827">cancelled_at</text>
+<text x="412" y="382" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="400" fill="#111827">notes</text>
+<text x="412" y="400" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="70" y="418" fill="#111827">blocked_at</text>
+<text x="412" y="418" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="436" fill="#111827">block_reason</text>
+<text x="412" y="436" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="48" y="454" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="70" y="454" fill="#111827">source_routing_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → routings</tspan></text>
+<text x="412" y="454" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="472" fill="#111827">source_routing_code</text>
+<text x="412" y="472" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="70" y="490" fill="#111827">source_routing_version</text>
+<text x="412" y="490" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="70" y="508" fill="#111827">routing_captured_at</text>
+<text x="412" y="508" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="526" font-weight="600" fill="#111827">actual_good_quantity</text>
+<text x="412" y="526" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="70" y="544" font-weight="600" fill="#111827">actual_scrap_quantity</text>
+<text x="412" y="544" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="70" y="562" font-weight="600" fill="#111827">actual_rework_quantity</text>
+<text x="412" y="562" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="70" y="580" fill="#111827">cancel_reason</text>
+<text x="412" y="580" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="70" y="598" fill="#111827">execution_started_at</text>
+<text x="412" y="598" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="616" fill="#111827">planning_run_id</text>
+<text x="412" y="616" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="634" fill="#111827">planning_run_code</text>
+<text x="412" y="634" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="70" y="652" fill="#111827">planning_proposal_id</text>
+<text x="412" y="652" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="670" fill="#111827">closed_at</text>
+<text x="412" y="670" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="688" font-weight="600" fill="#111827">schedule_revision</text>
+<text x="412" y="688" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="70" y="706" fill="#111827">schedule_calendar_revision</text>
+<text x="412" y="706" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="70" y="724" fill="#111827">schedule_time_zone</text>
+<text x="412" y="724" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="70" y="742" fill="#111827">schedule_captured_at</text>
+<text x="412" y="742" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="70" y="760" font-weight="600" fill="#111827">operation_tracking</text>
+<text x="412" y="760" text-anchor="end" fill="#6b7280" font-size="11">boolean</text>
+<text x="70" y="778" fill="#111827">terminal_shortfall_quantity</text>
+<text x="412" y="778" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="70" y="796" fill="#111827">shortfall_reason</text>
+<text x="412" y="796" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="70" y="814" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="40" y="854" width="380" height="144" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="40" y="854" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="50" y="873" font-weight="600" font-size="13" fill="#ffffff">work_order_idempotency_records</text>
+<text x="48" y="896" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="70" y="896" font-weight="600" fill="#111827">record_id</text>
+<text x="412" y="896" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="914" font-weight="600" fill="#111827">idempotency_key</text>
+<text x="412" y="914" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="70" y="932" font-weight="600" fill="#111827">command</text>
+<text x="412" y="932" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="70" y="950" font-weight="600" fill="#111827">resource_id</text>
+<text x="412" y="950" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="70" y="968" font-weight="600" fill="#111827">payload_hash</text>
+<text x="412" y="968" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="70" y="986" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="70" width="380" height="234" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="89" font-weight="600" font-size="13" fill="#ffffff">work_order_component_lines</text>
+<text x="578" y="112" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="112" font-weight="600" fill="#111827">component_line_id</text>
+<text x="942" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="130" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="130" font-weight="600" fill="#111827">work_order_id</text>
+<text x="942" y="130" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="148" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="148" font-weight="600" fill="#111827">bom_line_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → bom_lines</tspan></text>
+<text x="942" y="148" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="166" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="166" font-weight="600" fill="#111827">component_item_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → items</tspan></text>
+<text x="942" y="166" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="184" font-weight="600" fill="#111827">line_no</text>
+<text x="942" y="184" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="600" y="202" font-weight="600" fill="#111827">quantity_per</text>
+<text x="942" y="202" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="220" font-weight="600" fill="#111827">scrap_rate</text>
+<text x="942" y="220" text-anchor="end" fill="#6b7280" font-size="11">numeric(9,6)</text>
+<text x="600" y="238" font-weight="600" fill="#111827">required_quantity</text>
+<text x="942" y="238" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="256" font-weight="600" fill="#111827">issued_quantity</text>
+<text x="942" y="256" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="578" y="274" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="274" fill="#111827">warehouse_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → warehouses</tspan></text>
+<text x="942" y="274" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="292" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="332" width="380" height="360" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="332" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="351" font-weight="600" font-size="13" fill="#ffffff">work_order_operations</text>
+<text x="578" y="374" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="374" font-weight="600" fill="#111827">work_order_operation_id</text>
+<text x="942" y="374" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="392" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="392" font-weight="600" fill="#111827">work_order_id</text>
+<text x="942" y="392" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="410" fill="#111827">source_routing_operation_id</text>
+<text x="942" y="410" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="428" font-weight="600" fill="#111827">sequence</text>
+<text x="942" y="428" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="600" y="446" font-weight="600" fill="#111827">name</text>
+<text x="942" y="446" text-anchor="end" fill="#6b7280" font-size="11">varchar(255)</text>
+<text x="600" y="464" font-weight="600" fill="#111827">work_center_code</text>
+<text x="942" y="464" text-anchor="end" fill="#6b7280" font-size="11">varchar(100)</text>
+<text x="600" y="482" font-weight="600" fill="#111827">setup_minutes</text>
+<text x="942" y="482" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="500" font-weight="600" fill="#111827">run_minutes_per_unit</text>
+<text x="942" y="500" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="578" y="518" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="518" fill="#111827">work_center_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → work_centers</tspan></text>
+<text x="942" y="518" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="536" fill="#111827">planned_start_at</text>
+<text x="942" y="536" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="554" fill="#111827">planned_end_at</text>
+<text x="942" y="554" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="572" fill="#111827">schedule_adjustment_reason</text>
+<text x="942" y="572" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="590" fill="#111827">completed_at</text>
+<text x="942" y="590" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="608" fill="#111827">completed_by</text>
+<text x="942" y="608" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="626" fill="#111827">captured_capacity_units</text>
+<text x="942" y="626" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="600" y="644" fill="#111827">required_resource_minutes</text>
+<text x="942" y="644" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="662" fill="#111827">active_elapsed_minutes</text>
+<text x="942" y="662" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="680" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="720" width="380" height="324" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="720" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="739" font-weight="600" font-size="13" fill="#ffffff">material_issues</text>
+<text x="578" y="762" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="762" font-weight="600" fill="#111827">issue_id</text>
+<text x="942" y="762" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="780" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="780" font-weight="600" fill="#111827">work_order_id</text>
+<text x="942" y="780" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="798" font-weight="600" fill="#111827">status</text>
+<text x="942" y="798" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="600" y="816" font-weight="600" fill="#111827">idempotency_key</text>
+<text x="942" y="816" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="600" y="834" fill="#111827">posted_at</text>
+<text x="942" y="834" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="852" fill="#111827">note</text>
+<text x="942" y="852" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="870" fill="#111827">payload_hash</text>
+<text x="942" y="870" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="600" y="888" fill="#111827">trace_id</text>
+<text x="942" y="888" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="600" y="906" font-weight="600" fill="#111827">code</text>
+<text x="942" y="906" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="600" y="924" font-weight="600" fill="#111827">requested_at</text>
+<text x="942" y="924" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="942" fill="#111827">decided_at</text>
+<text x="942" y="942" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="960" fill="#111827">decided_by</text>
+<text x="942" y="960" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="978" fill="#111827">rejection_reason</text>
+<text x="942" y="978" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="996" font-weight="600" fill="#111827">supplemental</text>
+<text x="942" y="996" text-anchor="end" fill="#6b7280" font-size="11">boolean</text>
+<text x="600" y="1014" fill="#111827">cancellation_reason</text>
+<text x="942" y="1014" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1032" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="1072" width="380" height="234" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="1072" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="1091" font-weight="600" font-size="13" fill="#ffffff">material_returns</text>
+<text x="578" y="1114" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="1114" font-weight="600" fill="#111827">material_return_id</text>
+<text x="942" y="1114" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1132" font-weight="600" fill="#111827">code</text>
+<text x="942" y="1132" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="578" y="1150" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="1150" font-weight="600" fill="#111827">work_order_id</text>
+<text x="942" y="1150" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1168" font-weight="600" fill="#111827">status</text>
+<text x="942" y="1168" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="600" y="1186" font-weight="600" fill="#111827">reason</text>
+<text x="942" y="1186" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1204" font-weight="600" fill="#111827">posted_at</text>
+<text x="942" y="1204" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="1222" fill="#111827">posted_by</text>
+<text x="942" y="1222" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1240" fill="#111827">trace_id</text>
+<text x="942" y="1240" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="600" y="1258" font-weight="600" fill="#111827">idempotency_key</text>
+<text x="942" y="1258" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="600" y="1276" fill="#111827">payload_hash</text>
+<text x="942" y="1276" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="600" y="1294" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="1334" width="380" height="576" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="1334" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="1353" font-weight="600" font-size="13" fill="#ffffff">production_receipts</text>
+<text x="578" y="1376" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="1376" font-weight="600" fill="#111827">receipt_id</text>
+<text x="942" y="1376" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="1394" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="1394" font-weight="600" fill="#111827">work_order_id</text>
+<text x="942" y="1394" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1412" font-weight="600" fill="#111827">status</text>
+<text x="942" y="1412" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="600" y="1430" font-weight="600" fill="#111827">idempotency_key</text>
+<text x="942" y="1430" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="600" y="1448" font-weight="600" fill="#111827">posted_at</text>
+<text x="942" y="1448" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="1466" fill="#111827">note</text>
+<text x="942" y="1466" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1484" fill="#111827">approved_at</text>
+<text x="942" y="1484" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="1502" fill="#111827">approved_by</text>
+<text x="942" y="1502" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1520" fill="#111827">rejected_at</text>
+<text x="942" y="1520" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="1538" fill="#111827">reject_reason</text>
+<text x="942" y="1538" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1556" fill="#111827">payload_hash</text>
+<text x="942" y="1556" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="600" y="1574" fill="#111827">submitted_at</text>
+<text x="942" y="1574" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="1592" fill="#111827">qc_result</text>
+<text x="942" y="1592" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="600" y="1610" fill="#111827">qc_reason</text>
+<text x="942" y="1610" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1628" fill="#111827">qc_at</text>
+<text x="942" y="1628" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="1646" fill="#111827">qc_by</text>
+<text x="942" y="1646" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1664" fill="#111827">trace_id</text>
+<text x="942" y="1664" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="600" y="1682" fill="#111827">source_wip_trace_ids</text>
+<text x="942" y="1682" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1700" fill="#111827">code</text>
+<text x="942" y="1700" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="600" y="1718" font-weight="600" fill="#111827">received_on</text>
+<text x="942" y="1718" text-anchor="end" fill="#6b7280" font-size="11">date</text>
+<text x="600" y="1736" fill="#111827">expires_on</text>
+<text x="942" y="1736" text-anchor="end" fill="#6b7280" font-size="11">date</text>
+<text x="600" y="1754" fill="#111827">submitted_by</text>
+<text x="942" y="1754" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1772" fill="#111827">rejected_by</text>
+<text x="942" y="1772" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1790" fill="#111827">withdrawn_at</text>
+<text x="942" y="1790" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="1808" fill="#111827">withdrawn_by</text>
+<text x="942" y="1808" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1826" fill="#111827">withdraw_reason</text>
+<text x="942" y="1826" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1844" fill="#111827">cancelled_at</text>
+<text x="942" y="1844" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="600" y="1862" fill="#111827">cancelled_by</text>
+<text x="942" y="1862" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="1880" fill="#111827">cancel_reason</text>
+<text x="942" y="1880" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="600" y="1898" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="570" y="1938" width="380" height="144" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="570" y="1938" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="580" y="1957" font-weight="600" font-size="13" fill="#ffffff">work_order_demand_allocations</text>
+<text x="578" y="1980" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="600" y="1980" font-weight="600" fill="#111827">allocation_id</text>
+<text x="942" y="1980" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="1998" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="1998" font-weight="600" fill="#111827">work_order_id</text>
+<text x="942" y="1998" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="578" y="2016" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="600" y="2016" font-weight="600" fill="#111827">sales_order_line_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → sales_order_lines</tspan></text>
+<text x="942" y="2016" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="600" y="2034" font-weight="600" fill="#111827">allocated_quantity</text>
+<text x="942" y="2034" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="2052" font-weight="600" fill="#111827">fulfilled_quantity</text>
+<text x="942" y="2052" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="600" y="2070" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1100" y="70" width="380" height="252" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1100" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1110" y="89" font-weight="600" font-size="13" fill="#ffffff">material_reservations</text>
+<text x="1108" y="112" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1130" y="112" font-weight="600" fill="#111827">reservation_id</text>
+<text x="1472" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="130" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="130" fill="#111827">work_order_id</text>
+<text x="1472" y="130" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="148" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="148" fill="#111827">component_line_id</text>
+<text x="1472" y="148" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="166" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="166" font-weight="600" fill="#111827">item_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → items</tspan></text>
+<text x="1472" y="166" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="184" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="184" font-weight="600" fill="#111827">warehouse_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → warehouses</tspan></text>
+<text x="1472" y="184" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="202" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="202" fill="#111827">lot_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → inventory_lots</tspan></text>
+<text x="1472" y="202" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="220" font-weight="600" fill="#111827">quantity</text>
+<text x="1472" y="220" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="238" font-weight="600" fill="#111827">consumed_quantity</text>
+<text x="1472" y="238" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="256" font-weight="600" fill="#111827">status</text>
+<text x="1472" y="256" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="1108" y="274" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="274" fill="#111827">sales_order_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → sales_orders</tspan></text>
+<text x="1472" y="274" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="292" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="292" fill="#111827">sales_order_line_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → sales_order_lines</tspan></text>
+<text x="1472" y="292" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="310" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1100" y="350" width="380" height="234" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1100" y="350" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1110" y="369" font-weight="600" font-size="13" fill="#ffffff">wip_transactions</text>
+<text x="1108" y="392" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1130" y="392" font-weight="600" fill="#111827">wip_transaction_id</text>
+<text x="1472" y="392" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="410" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="410" font-weight="600" fill="#111827">work_order_id</text>
+<text x="1472" y="410" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="428" font-weight="600" fill="#111827">transaction_type</text>
+<text x="1472" y="428" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="1130" y="446" fill="#111827">stage_code</text>
+<text x="1472" y="446" text-anchor="end" fill="#6b7280" font-size="11">varchar(80)</text>
+<text x="1130" y="464" fill="#111827">quantity</text>
+<text x="1472" y="464" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="482" fill="#111827">reference_type</text>
+<text x="1472" y="482" text-anchor="end" fill="#6b7280" font-size="11">varchar(80)</text>
+<text x="1130" y="500" fill="#111827">reference_id</text>
+<text x="1472" y="500" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="1130" y="518" font-weight="600" fill="#111827">occurred_at</text>
+<text x="1472" y="518" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="1130" y="536" fill="#111827">note</text>
+<text x="1472" y="536" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="1108" y="554" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="554" fill="#111827">work_order_operation_id</text>
+<text x="1472" y="554" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="572" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1100" y="612" width="380" height="324" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1100" y="612" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1110" y="631" font-weight="600" font-size="13" fill="#ffffff">production_executions</text>
+<text x="1108" y="654" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1130" y="654" font-weight="600" fill="#111827">production_execution_id</text>
+<text x="1472" y="654" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="672" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="672" font-weight="600" fill="#111827">work_order_id</text>
+<text x="1472" y="672" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="690" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="690" fill="#111827">work_order_operation_id</text>
+<text x="1472" y="690" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="708" font-weight="600" fill="#111827">good_quantity</text>
+<text x="1472" y="708" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="726" font-weight="600" fill="#111827">scrap_quantity</text>
+<text x="1472" y="726" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="744" font-weight="600" fill="#111827">rework_quantity</text>
+<text x="1472" y="744" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="762" fill="#111827">actual_started_at</text>
+<text x="1472" y="762" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="1130" y="780" fill="#111827">actual_ended_at</text>
+<text x="1472" y="780" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="1130" y="798" fill="#111827">operator_user_id</text>
+<text x="1472" y="798" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="816" fill="#111827">trace_id</text>
+<text x="1472" y="816" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="1130" y="834" font-weight="600" fill="#111827">idempotency_key</text>
+<text x="1472" y="834" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="1130" y="852" fill="#111827">payload_hash</text>
+<text x="1472" y="852" text-anchor="end" fill="#6b7280" font-size="11">varchar(64)</text>
+<text x="1130" y="870" fill="#111827">notes</text>
+<text x="1472" y="870" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="1130" y="888" font-weight="600" fill="#111827">code</text>
+<text x="1472" y="888" text-anchor="end" fill="#6b7280" font-size="11">varchar(40)</text>
+<text x="1108" y="906" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="906" fill="#111827">source_execution_id</text>
+<text x="1472" y="906" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="924" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1100" y="964" width="380" height="144" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1100" y="964" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1110" y="983" font-weight="600" font-size="13" fill="#ffffff">work_order_operation_inputs</text>
+<text x="1108" y="1006" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1130" y="1006" font-weight="600" fill="#111827">input_id</text>
+<text x="1472" y="1006" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1024" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1024" font-weight="600" fill="#111827">work_order_id</text>
+<text x="1472" y="1024" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1042" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1042" font-weight="600" fill="#111827">work_order_operation_id</text>
+<text x="1472" y="1042" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1060" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1060" fill="#111827">source_operation_id</text>
+<text x="1472" y="1060" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="1078" font-weight="600" fill="#111827">quantity</text>
+<text x="1472" y="1078" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="1096" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1100" y="1136" width="380" height="288" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1100" y="1136" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1110" y="1155" font-weight="600" font-size="13" fill="#ffffff">production_receipt_lines</text>
+<text x="1108" y="1178" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1130" y="1178" font-weight="600" fill="#111827">receipt_line_id</text>
+<text x="1472" y="1178" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1196" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1196" font-weight="600" fill="#111827">receipt_id</text>
+<text x="1472" y="1196" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1214" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1214" font-weight="600" fill="#111827">item_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → items</tspan></text>
+<text x="1472" y="1214" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1232" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1232" font-weight="600" fill="#111827">warehouse_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → warehouses</tspan></text>
+<text x="1472" y="1232" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1250" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1250" fill="#111827">lot_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → inventory_lots</tspan></text>
+<text x="1472" y="1250" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="1268" font-weight="600" fill="#111827">quantity</text>
+<text x="1472" y="1268" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1108" y="1286" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1286" fill="#111827">stock_movement_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → stock_movements</tspan></text>
+<text x="1472" y="1286" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="1304" fill="#111827">requested_lot_code</text>
+<text x="1472" y="1304" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="1130" y="1322" fill="#111827">reason</text>
+<text x="1472" y="1322" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="1108" y="1340" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1340" fill="#111827">serial_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → serial_numbers</tspan></text>
+<text x="1472" y="1340" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="1358" fill="#111827">requested_serial_code</text>
+<text x="1472" y="1358" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="1130" y="1376" font-weight="600" fill="#111827">qc_accepted_quantity</text>
+<text x="1472" y="1376" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="1394" font-weight="600" fill="#111827">qc_rejected_quantity</text>
+<text x="1472" y="1394" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1130" y="1412" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1100" y="1452" width="380" height="180" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1100" y="1452" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1110" y="1471" font-weight="600" font-size="13" fill="#ffffff">quality_dispositions</text>
+<text x="1108" y="1494" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1130" y="1494" font-weight="600" fill="#111827">disposition_id</text>
+<text x="1472" y="1494" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1512" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1512" font-weight="600" fill="#111827">receipt_id</text>
+<text x="1472" y="1512" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1108" y="1530" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1130" y="1530" font-weight="600" fill="#111827">lot_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → inventory_lots</tspan></text>
+<text x="1472" y="1530" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="1548" font-weight="600" fill="#111827">result</text>
+<text x="1472" y="1548" text-anchor="end" fill="#6b7280" font-size="11">varchar(20)</text>
+<text x="1130" y="1566" font-weight="600" fill="#111827">reason</text>
+<text x="1472" y="1566" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="1130" y="1584" fill="#111827">decided_by</text>
+<text x="1472" y="1584" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1130" y="1602" font-weight="600" fill="#111827">decided_at</text>
+<text x="1472" y="1602" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="1130" y="1620" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1630" y="70" width="380" height="378" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1630" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1640" y="89" font-weight="600" font-size="13" fill="#ffffff">material_issue_lines</text>
+<text x="1638" y="112" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1660" y="112" font-weight="600" fill="#111827">issue_line_id</text>
+<text x="2002" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="130" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="130" font-weight="600" fill="#111827">issue_id</text>
+<text x="2002" y="130" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="148" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="148" font-weight="600" fill="#111827">component_line_id</text>
+<text x="2002" y="148" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="166" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="166" fill="#111827">reservation_id</text>
+<text x="2002" y="166" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="184" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="184" font-weight="600" fill="#111827">item_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → items</tspan></text>
+<text x="2002" y="184" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="202" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="202" font-weight="600" fill="#111827">warehouse_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → warehouses</tspan></text>
+<text x="2002" y="202" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="220" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="220" fill="#111827">lot_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → inventory_lots</tspan></text>
+<text x="2002" y="220" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="238" font-weight="600" fill="#111827">quantity</text>
+<text x="2002" y="238" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1638" y="256" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="256" fill="#111827">stock_movement_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → stock_movements</tspan></text>
+<text x="2002" y="256" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="274" font-weight="600" fill="#111827">over_issue</text>
+<text x="2002" y="274" text-anchor="end" fill="#6b7280" font-size="11">boolean</text>
+<text x="1660" y="292" fill="#111827">override_reason</text>
+<text x="2002" y="292" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="1638" y="310" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="310" fill="#111827">serial_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → serial_numbers</tspan></text>
+<text x="2002" y="310" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="328" fill="#111827">requested_lot_code</text>
+<text x="2002" y="328" text-anchor="end" fill="#6b7280" font-size="11">varchar(120)</text>
+<text x="1660" y="346" fill="#111827">requested_lot_id</text>
+<text x="2002" y="346" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="364" fill="#111827">requested_serial_id</text>
+<text x="2002" y="364" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="382" fill="#111827">issue_reason</text>
+<text x="2002" y="382" text-anchor="end" fill="#6b7280" font-size="11">varchar(1000)</text>
+<text x="1660" y="400" fill="#111827">reason_code</text>
+<text x="2002" y="400" text-anchor="end" fill="#6b7280" font-size="11">varchar(30)</text>
+<text x="1638" y="418" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="418" fill="#111827">source_execution_id</text>
+<text x="2002" y="418" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="436" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1630" y="476" width="380" height="126" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1630" y="476" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1640" y="495" font-weight="600" font-size="13" fill="#ffffff">production_receipt_contributions</text>
+<text x="1638" y="518" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1660" y="518" font-weight="600" fill="#111827">contribution_id</text>
+<text x="2002" y="518" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="536" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="536" font-weight="600" fill="#111827">receipt_id</text>
+<text x="2002" y="536" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="554" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="554" font-weight="600" fill="#111827">production_execution_id</text>
+<text x="2002" y="554" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="572" font-weight="600" fill="#111827">quantity</text>
+<text x="2002" y="572" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1660" y="590" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="1630" y="630" width="380" height="270" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="1630" y="630" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="1640" y="649" font-weight="600" font-size="13" fill="#ffffff">production_quality_decisions</text>
+<text x="1638" y="672" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="1660" y="672" font-weight="600" fill="#111827">decision_id</text>
+<text x="2002" y="672" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="690" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="690" font-weight="600" fill="#111827">receipt_id</text>
+<text x="2002" y="690" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="708" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="708" font-weight="600" fill="#111827">receipt_line_id</text>
+<text x="2002" y="708" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="726" font-weight="600" fill="#111827">accepted_quantity</text>
+<text x="2002" y="726" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1660" y="744" font-weight="600" fill="#111827">rejected_quantity</text>
+<text x="2002" y="744" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="1660" y="762" fill="#111827">reason</text>
+<text x="2002" y="762" text-anchor="end" fill="#6b7280" font-size="11">text</text>
+<text x="1638" y="780" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="780" fill="#111827">accepted_lot_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → inventory_lots</tspan></text>
+<text x="2002" y="780" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="798" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="798" fill="#111827">rejected_lot_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → inventory_lots</tspan></text>
+<text x="2002" y="798" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="816" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="816" fill="#111827">accepted_movement_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → stock_movements</tspan></text>
+<text x="2002" y="816" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1638" y="834" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="1660" y="834" fill="#111827">rejected_movement_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → stock_movements</tspan></text>
+<text x="2002" y="834" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="852" font-weight="600" fill="#111827">decided_at</text>
+<text x="2002" y="852" text-anchor="end" fill="#6b7280" font-size="11">timestamptz</text>
+<text x="1660" y="870" fill="#111827">decided_by</text>
+<text x="2002" y="870" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="1660" y="888" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="2160" y="70" width="380" height="126" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="2160" y="70" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="2170" y="89" font-weight="600" font-size="13" fill="#ffffff">production_execution_consumptions</text>
+<text x="2168" y="112" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="2190" y="112" font-weight="600" fill="#111827">consumption_id</text>
+<text x="2532" y="112" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="2168" y="130" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="2190" y="130" font-weight="600" fill="#111827">production_execution_id</text>
+<text x="2532" y="130" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="2168" y="148" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="2190" y="148" font-weight="600" fill="#111827">issue_line_id</text>
+<text x="2532" y="148" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="2190" y="166" font-weight="600" fill="#111827">quantity</text>
+<text x="2532" y="166" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="2190" y="184" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<rect x="2160" y="224" width="380" height="162" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+<rect x="2160" y="224" width="380" height="28" rx="6" fill="#1e3a8a"/>
+<text x="2170" y="243" font-weight="600" font-size="13" fill="#ffffff">material_return_lines</text>
+<text x="2168" y="266" font-size="9" font-weight="700" fill="#b45309">PK</text>
+<text x="2190" y="266" font-weight="600" fill="#111827">material_return_line_id</text>
+<text x="2532" y="266" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="2168" y="284" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="2190" y="284" font-weight="600" fill="#111827">material_return_id</text>
+<text x="2532" y="284" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="2190" y="302" font-weight="600" fill="#111827">line_no</text>
+<text x="2532" y="302" text-anchor="end" fill="#6b7280" font-size="11">integer</text>
+<text x="2168" y="320" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="2190" y="320" font-weight="600" fill="#111827">source_issue_line_id</text>
+<text x="2532" y="320" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="2190" y="338" font-weight="600" fill="#111827">quantity</text>
+<text x="2532" y="338" text-anchor="end" fill="#6b7280" font-size="11">numeric(19,6)</text>
+<text x="2168" y="356" font-size="9" font-weight="700" fill="#0f766e">FK</text>
+<text x="2190" y="356" font-weight="600" fill="#111827">stock_movement_id<tspan fill="#0f766e" font-weight="400" font-size="10"> → stock_movements</tspan></text>
+<text x="2532" y="356" text-anchor="end" fill="#6b7280" font-size="11">uuid</text>
+<text x="2190" y="374" font-style="italic" fill="#9ca3af" font-size="11">+ 5 audit columns</text>
+<text x="40" y="2108" font-size="11" fill="#6b7280">Bold = NOT NULL · PK = primary key · FK = physical foreign key · "→ table" = foreign key to a table of another module · lines = foreign keys inside this module, N/1 = cardinality</text>
+</svg>
