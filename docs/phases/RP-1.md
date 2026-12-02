@@ -94,3 +94,21 @@ Nhóm chốt 16 quyết định (ghi ở `CAPSTONE3_REPORT_OUTLINE.md`, khối "
 - **Chỗ chưa có bằng chứng:** đoạn tô vàng "[NHÓM BỔ SUNG]" trong bản Word, chờ nhóm điền.
 - **Mục bỏ theo quyết định:** S2.7, S2.8, S5.5 (4c, 5b, 6b).
 - **FX-1130:** đã có trên `origin/main` (`765b0c8`). Còn chờ deploy, sau đó FE thử lại tạo đơn bằng tài khoản Sales.
+
+## Lượt 5 (2026-12-01 → 2026-12-02) — sửa báo cáo theo góp ý và ghép bản FE
+
+Chỉ đổi tài liệu, script và ảnh; không đổi code ứng dụng.
+
+- **Sơ đồ vẽ lại:** `scripts/report-capstone3/draw_uml.py` (mới) dựng ra `docs/reports/diagrams/uml-*.png/svg`: use case UML, activity
+  swimlane, 3 sequence (không icon), 8 state machine (Production Receipt tách 2 hình), deployment. Toạ độ đặt tay, chữ ~7–8 pt khi in.
+- **ERD rút gọn:** `render_erd.py --main` vẽ 9 hình chỉ gồm bảng chính (`docs/erd/png/main-*`); bảng phụ bị lược được liệt kê dưới hình.
+- **Nội dung:** bỏ ngày test/deploy và số lượng unit test theo yêu cầu nhóm; môi trường hosted ghi Vercel + Render; ví dụ
+  nước ngoài thay bằng nguồn Việt Nam đã kiểm (Cục Thống kê, VnExpress/Atradius, TheLEADER). Lacey Act và EUDR giữ lại vì là quy định thị trường.
+- **Checklist `OmniPlant_Capstone3_Report_Fix_Checklist.md`:** đối chiếu từng mục với code. Một số mục dẫn tới sửa báo cáo:
+  làm tròn tiền (`InvoicePricing` đồng nguyên, `CostMath` 6 chữ số), nguồn cung lệnh mở (kế hoạch − đã nhập, chỉ RELEASED/IN_PROGRESS),
+  quyền thật của các vai trò VietWood (Plant Director không tự chạy bản tính xem trước). Kết quả từng mục ghi ở mục 5b của checklist,
+  việc còn lại cho FE/BE ở mục 5c.
+- **Ghép bản FE:** chương 4 và Phụ lục A.7 của `report/OmniPlant_Capstone_3_Report_Sales_Checked.docx` được chuyển về
+  `report/cp3/src/04-results.md`, `05-conclusion.md`, ảnh ở `report/cp3/assets/fe-2026-12-02/`. Bản kết quả:
+  `report/OmniPlant_Capstone_3_Report_Merged.docx` (110 trang, 64 hình, 43 bảng, 39 tài liệu tham khảo).
+- **Còn chờ:** BE deploy `FX-1130` lên Render; sau đó FE kiểm lại tạo Sales Order (khung vàng 12a trong báo cáo).

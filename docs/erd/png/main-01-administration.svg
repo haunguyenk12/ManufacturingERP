@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1386" viewBox="0 0 1140 1386" font-family="Segoe UI, Arial, sans-serif" font-size="19">
+<rect width="1140" height="1386" fill="#ffffff"/>
+<path d="M630,1105.5 C570,1105.5 570,831.5 510,831.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="608" y="1100.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="518" y="826.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M70,862.5 C19.75,862.5 19.75,619.5 70,619.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="44" y="857.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="44" y="614.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M630,164.5 C570,164.5 570,133.5 510,133.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="608" y="159.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="518" y="128.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M630,133.5 C570,133.5 570,345.5 510,345.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="608" y="128.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="518" y="340.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M70,376.5 C19.75,376.5 19.75,619.5 70,619.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="44" y="371.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="44" y="614.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M630,345.5 C570,345.5 570,345.5 510,345.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="608" y="340.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="518" y="340.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M1070,376.5 C1134,376.5 1134,800.5 1070,800.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="1078" y="371.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="1078" y="795.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M1070,314.5 C1120.25,314.5 1120.25,557.5 1070,557.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="1078" y="309.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="1078" y="552.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M70,1136.5 C14.583333333333329,1136.5 14.583333333333329,831.5 70,831.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="44" y="1131.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="44" y="826.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<rect x="70" y="70" width="440" height="178" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="70" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="99" font-weight="700" font-size="21" fill="#ffffff">permissions</text>
+<text x="80" y="136" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="136" fill="#111827">permission_id</text>
+<text x="500" y="136" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="116" y="167" fill="#111827">code</text>
+<text x="500" y="167" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="198" fill="#111827">status</text>
+<text x="500" y="198" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="229" font-style="italic" fill="#6b7280" font-size="16">+ 3 more columns</text>
+<rect x="70" y="282" width="440" height="240" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="282" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="311" font-weight="700" font-size="21" fill="#ffffff">roles</text>
+<text x="80" y="348" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="348" fill="#111827">role_id</text>
+<text x="500" y="348" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="379" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="379" fill="#111827">company_id</text>
+<text x="500" y="379" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="116" y="410" fill="#111827">name</text>
+<text x="500" y="410" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="441" fill="#111827">code</text>
+<text x="500" y="441" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="472" fill="#111827">status</text>
+<text x="500" y="472" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="503" font-style="italic" fill="#6b7280" font-size="16">+ 2 more columns</text>
+<rect x="70" y="556" width="440" height="178" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="556" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="585" font-weight="700" font-size="21" fill="#ffffff">companies</text>
+<text x="80" y="622" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="622" fill="#111827">company_id</text>
+<text x="500" y="622" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="116" y="653" fill="#111827">code</text>
+<text x="500" y="653" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="684" fill="#111827">name</text>
+<text x="500" y="684" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="715" fill="#111827">status</text>
+<text x="500" y="715" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<rect x="70" y="768" width="440" height="240" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="768" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="797" font-weight="700" font-size="21" fill="#ffffff">plants</text>
+<text x="80" y="834" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="834" fill="#111827">plant_id</text>
+<text x="500" y="834" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="865" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="865" fill="#111827">company_id</text>
+<text x="500" y="865" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="116" y="896" fill="#111827">code</text>
+<text x="500" y="896" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="927" fill="#111827">name</text>
+<text x="500" y="927" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="958" fill="#111827">status</text>
+<text x="500" y="958" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="989" font-style="italic" fill="#6b7280" font-size="16">+ 1 more columns</text>
+<rect x="70" y="1042" width="440" height="240" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="1042" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="1071" font-weight="700" font-size="21" fill="#ffffff">warehouses</text>
+<text x="80" y="1108" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="1108" fill="#111827">warehouse_id</text>
+<text x="500" y="1108" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="1139" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="1139" fill="#111827">plant_id</text>
+<text x="500" y="1139" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="116" y="1170" fill="#111827">code</text>
+<text x="500" y="1170" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="1201" fill="#111827">name</text>
+<text x="500" y="1201" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="1232" fill="#111827">type</text>
+<text x="500" y="1232" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="1263" fill="#111827">status</text>
+<text x="500" y="1263" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<rect x="630" y="70" width="440" height="116" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="70" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="99" font-weight="700" font-size="21" fill="#ffffff">role_permissions</text>
+<text x="640" y="136" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="136" fill="#111827">role_id</text>
+<text x="1060" y="136" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="167" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="167" fill="#111827">permission_id</text>
+<text x="1060" y="167" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<rect x="630" y="220" width="440" height="240" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="220" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="249" font-weight="700" font-size="21" fill="#ffffff">user_role_assignments</text>
+<text x="640" y="286" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="676" y="286" fill="#111827">assignment_id</text>
+<text x="1060" y="286" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="317" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="317" fill="#111827">user_id</text>
+<text x="1060" y="317" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="348" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="348" fill="#111827">role_id</text>
+<text x="1060" y="348" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="379" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="379" fill="#111827">scope_id</text>
+<text x="1060" y="379" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="676" y="410" fill="#111827">status</text>
+<text x="1060" y="410" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="441" font-style="italic" fill="#6b7280" font-size="16">+ 1 more columns</text>
+<rect x="630" y="494" width="440" height="209" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="494" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="523" font-weight="700" font-size="21" fill="#ffffff">users</text>
+<text x="640" y="560" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="676" y="560" fill="#111827">user_id</text>
+<text x="1060" y="560" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="676" y="591" fill="#111827">username</text>
+<text x="1060" y="591" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="622" fill="#111827">email</text>
+<text x="1060" y="622" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="653" fill="#111827">status</text>
+<text x="1060" y="653" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="684" font-style="italic" fill="#6b7280" font-size="16">+ 2 more columns</text>
+<rect x="630" y="737" width="440" height="240" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="737" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="766" font-weight="700" font-size="21" fill="#ffffff">access_scopes</text>
+<text x="640" y="803" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="676" y="803" fill="#111827">scope_id</text>
+<text x="1060" y="803" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="676" y="834" fill="#111827">code</text>
+<text x="1060" y="834" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="865" fill="#111827">name</text>
+<text x="1060" y="865" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="896" fill="#111827">scope_type</text>
+<text x="1060" y="896" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="927" fill="#111827">status</text>
+<text x="1060" y="927" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="958" font-style="italic" fill="#6b7280" font-size="16">+ 1 more columns</text>
+<rect x="630" y="1011" width="440" height="271" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="1011" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="1040" font-weight="700" font-size="21" fill="#ffffff">audit_logs</text>
+<text x="640" y="1077" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="676" y="1077" fill="#111827">audit_id</text>
+<text x="1060" y="1077" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="1108" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="1108" fill="#111827">plant_id</text>
+<text x="1060" y="1108" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="676" y="1139" fill="#111827">username</text>
+<text x="1060" y="1139" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="1170" fill="#111827">entity_type</text>
+<text x="1060" y="1170" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="1201" fill="#111827">status</text>
+<text x="1060" y="1201" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="1232" fill="#111827">reason_code</text>
+<text x="1060" y="1232" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="1263" font-style="italic" fill="#6b7280" font-size="16">+ 17 more columns</text>
+<text x="70" y="1370" font-size="16" fill="#4b5563">PK = primary key · FK = foreign key · "→ table" = foreign key to a table not shown · N/1 = cardinality</text>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="812" viewBox="0 0 1140 812" font-family="Segoe UI, Arial, sans-serif" font-size="19">
+<rect width="1140" height="812" fill="#ffffff"/>
+<path d="M70,164.5 C36,164.5 36,133.5 70,133.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="44" y="159.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="44" y="128.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M630,164.5 C570,164.5 570,133.5 510,133.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="608" y="159.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="518" y="128.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<path d="M630,469.5 C570,469.5 570,133.5 510,133.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="608" y="464.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="518" y="128.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<rect x="70" y="70" width="440" height="271" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="70" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="99" font-weight="700" font-size="21" fill="#ffffff">inventory_lots</text>
+<text x="80" y="136" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="136" fill="#111827">lot_id</text>
+<text x="500" y="136" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="167" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="167" fill="#111827">parent_lot_id</text>
+<text x="500" y="167" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="198" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="198" fill="#111827">item_id<tspan fill="#0f766e" font-size="16"> → items</tspan></text>
+<text x="116" y="229" fill="#111827">lot_code</text>
+<text x="500" y="229" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="260" fill="#111827">status</text>
+<text x="500" y="260" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="291" fill="#111827">source_reference_type</text>
+<text x="500" y="291" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="322" font-style="italic" fill="#6b7280" font-size="16">+ 3 more columns</text>
+<rect x="70" y="375" width="440" height="209" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="375" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="404" font-weight="700" font-size="21" fill="#ffffff">item_warehouse_settings</text>
+<text x="80" y="441" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="441" fill="#111827">setting_id</text>
+<text x="500" y="441" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="472" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="472" fill="#111827">item_id<tspan fill="#0f766e" font-size="16"> → items</tspan></text>
+<text x="80" y="503" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="503" fill="#111827">warehouse_id<tspan fill="#0f766e" font-size="16"> → warehouses</tspan></text>
+<text x="116" y="534" fill="#111827">status</text>
+<text x="500" y="534" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="116" y="565" font-style="italic" fill="#6b7280" font-size="16">+ 5 more columns</text>
+<rect x="630" y="70" width="440" height="271" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="70" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="99" font-weight="700" font-size="21" fill="#ffffff">stock_balances</text>
+<text x="640" y="136" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="676" y="136" fill="#111827">balance_id</text>
+<text x="1060" y="136" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="167" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="167" fill="#111827">lot_id</text>
+<text x="1060" y="167" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="198" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="198" fill="#111827">item_id<tspan fill="#0f766e" font-size="16"> → items</tspan></text>
+<text x="640" y="229" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="229" fill="#111827">warehouse_id<tspan fill="#0f766e" font-size="16"> → warehouses</tspan></text>
+<text x="676" y="260" fill="#111827">quantity</text>
+<text x="1060" y="260" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="676" y="291" fill="#111827">reserved_quantity</text>
+<text x="1060" y="291" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="676" y="322" fill="#111827">quality_hold_quantity</text>
+<text x="1060" y="322" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<rect x="630" y="375" width="440" height="333" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="375" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="404" font-weight="700" font-size="21" fill="#ffffff">stock_movements</text>
+<text x="640" y="441" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="676" y="441" fill="#111827">movement_id</text>
+<text x="1060" y="441" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="472" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="472" fill="#111827">lot_id</text>
+<text x="1060" y="472" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="503" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="503" fill="#111827">item_id<tspan fill="#0f766e" font-size="16"> → items</tspan></text>
+<text x="640" y="534" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="534" fill="#111827">warehouse_id<tspan fill="#0f766e" font-size="16"> → warehouses</tspan></text>
+<text x="676" y="565" fill="#111827">movement_type</text>
+<text x="1060" y="565" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="676" y="596" fill="#111827">quantity</text>
+<text x="1060" y="596" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="676" y="627" fill="#111827">reference_type</text>
+<text x="1060" y="627" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="640" y="658" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="658" fill="#111827">serial_id<tspan fill="#0f766e" font-size="16"> → serial_numbers</tspan></text>
+<text x="676" y="689" font-style="italic" fill="#6b7280" font-size="16">+ 8 more columns</text>
+<text x="70" y="796" font-size="16" fill="#4b5563">PK = primary key · FK = foreign key · "→ table" = foreign key to a table not shown · N/1 = cardinality</text>
+</svg>

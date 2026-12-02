@@ -133,6 +133,8 @@ class Builder:
 
     def c(self, text):
         text = text.replace("✍", "TBD")
+        text = re.sub(r"(?:Figure )?\b(FE-\d+[A-Z]?)\b",
+                      lambda m: f"Figure {self.labels[m.group(1)]}" if m.group(1) in self.labels else m.group(0), text)
         return re.sub(r"\[(\d+)\](?:\s*[–-]\s*\[(\d+)\])?", self.cite, text)
 
     def para(self, text, style="Normal"):
@@ -233,7 +235,7 @@ class Builder:
         p.paragraph_format.line_spacing = 1.0
         p.add_run().add_picture(path, width=Cm(width))
         self.fig += 1
-        self.caption("Figure", caption)
+        self.caption("Figure", LABEL_RE.sub("", caption))
 
     def code(self, lines):
         for ln in lines:
@@ -441,6 +443,19 @@ def parse_front(text):
     return out
 
 
+LABEL_RE = re.compile(r"^(FE-\d+[A-Z]?) — ")
+
+
+def figure_labels(text):
+    """Source captions may start with a label ("FE-07 — ..."); map each label to its figure number."""
+    labels = {}
+    for k, m in enumerate(re.finditer(r"^!\[(.+)\]\(", text, re.M), start=1):
+        lm = LABEL_RE.match(m.group(1))
+        if lm:
+            labels[lm.group(1)] = k
+    return labels
+
+
 def main():
     files = sorted(SRC.glob("*.md"))
     front = parse_front((SRC / "00-front.md").read_text(encoding="utf-8"))
@@ -464,6 +479,7 @@ def main():
     rebuild_front(doc, front)
 
     b = Builder(doc, sub)
+    b.labels = figure_labels(body_text + "\n" + appendix)
     b.body(body_text)
     references_block(doc, refs, mapping)
     for t in todo_after_refs:
@@ -471,9 +487,10 @@ def main():
     b.body("@@APPENDIX" + appendix)
 
     # move the final sectPr to the end (python-docx appends before it already; keep as is)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(str(OUT))
-    print(f"saved {OUT}")
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT  # optional output path, e.g. while the report is open in Word
+    out.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(str(out))
+    print(f"saved {out}")
     print(f"figures {b.fig}, tables {b.tab}, references {len(mapping)} (dropped uncited: {dropped}; unknown cited: {unknown})")
     if missing_images:
         print("MISSING IMAGES:", missing_images)

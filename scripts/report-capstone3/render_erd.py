@@ -182,5 +182,157 @@ def main(modules):
               f"{svg_path.name}, {module}.png ({w}x{h})")
 
 
+# ---------------------------------------------------------------- ERD rút gọn cho báo cáo: chỉ bảng chính, chữ to
+# Mỗi hình: (tên file, module DBML, [cột trái, cột phải] — mỗi cột là danh sách bảng từ trên xuống). Hai cột để khung chỉ
+# ~1130 px: chèn rộng 16 cm thì chữ ~7 pt. Mỗi bảng chỉ hiện khoá chính, khoá ngoại có nghĩa nghiệp vụ, mã/số chứng từ, trạng
+# thái và các cột số lượng, giá, tiền; các cột còn lại gộp thành "+ n more columns". Khoá ngoại tới bảng không có trong hình
+# ghi "→ bảng" cạnh cột.
+MAIN_FIGURES = [
+    ("main-01-administration", "01-system-administration-integration",
+     [["permissions", "roles", "companies", "plants", "warehouses"],
+      ["role_permissions", "user_role_assignments", "users", "access_scopes", "audit_logs"]]),
+    ("main-02-master-data", "02-product-production-master-data",
+     [["items", "item_standard_costs", "uoms", "work_centers"], ["bom_headers", "bom_lines", "routings", "routing_operations"]]),
+    ("main-03-sales-planning", "03-sales-planning",
+     [["customers", "sales_orders", "sales_order_lines", "planning_demands"],
+      ["mrp_runs", "mrp_requirement_lines", "supply_suggestions"]]),
+    ("main-04-purchasing", "04-purchasing",
+     [["suppliers", "purchase_orders", "purchase_order_lines"],
+      ["goods_receipts", "goods_receipt_lines", "purchase_quality_decisions"]]),
+    ("main-05-inventory", "05-inventory-warehouse",
+     [["inventory_lots", "item_warehouse_settings"], ["stock_balances", "stock_movements"]]),
+    ("main-06a-work-order-material", "06-manufacturing-execution-quality",
+     [["work_orders", "work_order_operations", "material_reservations"],
+      ["material_issues", "material_issue_lines", "material_returns", "material_return_lines"]]),
+    ("main-06b-output-quality", "06-manufacturing-execution-quality",
+     [["work_orders", "work_order_operations", "production_executions"],
+      ["production_receipts", "production_receipt_lines", "production_quality_decisions"]]),
+    ("main-07-delivery-billing", "07-delivery-billing",
+     [["deliveries", "delivery_lines", "customer_payments"],
+      ["sales_invoices", "sales_invoice_lines", "customer_payment_allocations"]]),
+    ("main-08-costing", "08-production-costing",
+     [["production_cost_rates", "production_cost_baselines", "work_order_cost_accumulators"],
+      ["production_cost_runs", "production_cost_adjustments"]]),
+]
+M_COL_W, M_ROW_H, M_HEAD_H, M_GAP_X, M_GAP_Y, M_PAD, M_FONT, M_MAX_ROWS = 440, 31, 44, 120, 34, 70, 19, 8
+NOISE_TARGETS = {"companies", "plants", "users", "uoms"}      # khoá ngoại tới các bảng này lặp ở mọi bảng: không hiện
+KEY_COL = re.compile(r"(_no$|_code$|^code$|^name$|^username$|^email$|^status$|quantity|amount|price|cost|rate|^revision$|type$)")
+
+
+def short_type(t):
+    return re.sub(r"\(.*\)", "", t).replace("timestamptz", "timestamp")
+
+
+def main_columns(t, tables, refs, shown_tables):
+    fks = {r["ccol"]: r["parent"] for r in refs if r["child"] == t}
+    rows = []
+    for c in tables[t]["cols"]:
+        n = c["name"]
+        if n in AUDIT:
+            continue
+        if c["pk"]:
+            rows.append((0, c, "PK", None))
+        elif n in fks and fks[n] in shown_tables:
+            rows.append((1, c, "FK", None))
+        elif n in fks and fks[n] not in NOISE_TARGETS:
+            rows.append((2, c, "FK", fks[n]))
+        elif KEY_COL.search(n):
+            rows.append((3, c, "", None))
+    rows.sort(key=lambda r: r[0])
+    kept = rows[:M_MAX_ROWS]
+    order = {c["name"]: i for i, c in enumerate(tables[t]["cols"])}
+    kept.sort(key=lambda r: (r[0] > 1, order[r[1]["name"]]))      # khoá trước, rồi theo thứ tự cột trong schema
+    hidden = len([c for c in tables[t]["cols"] if c["name"] not in AUDIT]) - len(kept)
+    return kept, hidden
+
+
+def main_svg(columns, tables, refs):
+    shown_tables = {t for col in columns for t in col}
+    pos, heights, rows = {}, {}, {}
+    for i, col in enumerate(columns):
+        y = M_PAD
+        for t in col:
+            kept, hidden = main_columns(t, tables, refs, shown_tables)
+            rows[t] = (kept, hidden)
+            heights[t] = M_HEAD_H + M_ROW_H * (len(kept) + (1 if hidden else 0)) + 10
+            pos[t] = (M_PAD + i * (M_COL_W + M_GAP_X), y)
+            y += heights[t] + M_GAP_Y
+    W = M_PAD * 2 + len(columns) * M_COL_W + (len(columns) - 1) * M_GAP_X
+    H = max(pos[t][1] + heights[t] for t in pos) + M_PAD + 34
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+           f'font-family="Segoe UI, Arial, sans-serif" font-size="{M_FONT}">', f'<rect width="{W}" height="{H}" fill="#ffffff"/>']
+
+    def ry(t, col):
+        names = [r[1]["name"] for r in rows[t][0]]
+        i = names.index(col) if col in names else 0
+        return pos[t][1] + M_HEAD_H + M_ROW_H * i + M_ROW_H / 2 + 4
+
+    for r in refs:
+        c, p = r["child"], r["parent"]
+        if c not in pos or p not in pos:
+            continue
+        (cx, _), (px, _) = pos[c], pos[p]
+        y1, y2 = ry(c, r["ccol"]), ry(p, r["pcol"])
+        if c == p or cx == px:                       # cùng cột: vòng ra mép ngoài
+            left = cx == M_PAD
+            x = cx if left else cx + M_COL_W
+            k = (30 + min(34, abs(y2 - y1) / 12)) * (-1 if left else 1)   # vòng xa hơn khi hai bảng cách xa
+            k = k if c != p else (-34 if left else 34)
+            d = f"M{x},{y1} C{x + k},{y1} {x + k},{y2} {x},{y2}"
+            l1 = (x + (-26 if left else 8), y1 - 5)
+            l2 = (x + (-26 if left else 8), y2 - 5)
+        elif px < cx:
+            x1, x2 = cx, px + M_COL_W
+            d = f"M{x1},{y1} C{x1 - 60},{y1} {x2 + 60},{y2} {x2},{y2}"
+            l1, l2 = (x1 - 22, y1 - 5), (x2 + 8, y2 - 5)
+        else:
+            x1, x2 = cx + M_COL_W, px
+            d = f"M{x1},{y1} C{x1 + 60},{y1} {x2 - 60},{y2} {x2},{y2}"
+            l1, l2 = (x1 + 8, y1 - 5), (x2 - 22, y2 - 5)
+        out.append(f'<path d="{d}" fill="none" stroke="#475569" stroke-width="2"/>')
+        out.append(f'<text x="{l1[0]}" y="{l1[1]}" font-size="17" font-weight="700" fill="#334155">{"1" if r["rel"] == "-" else "N"}</text>')
+        out.append(f'<text x="{l2[0]}" y="{l2[1]}" font-size="17" font-weight="700" fill="#334155">1</text>')
+    for t, (x, y) in pos.items():
+        kept, hidden = rows[t]
+        out.append(f'<rect x="{x}" y="{y}" width="{M_COL_W}" height="{heights[t]}" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>')
+        out.append(f'<rect x="{x}" y="{y}" width="{M_COL_W}" height="{M_HEAD_H}" rx="8" fill="#1e3a8a"/>')
+        out.append(f'<text x="{x + 12}" y="{y + 29}" font-weight="700" font-size="{M_FONT + 2}" fill="#ffffff">{html.escape(t)}</text>')
+        for i, (_, c, tag, target) in enumerate(kept):
+            yy = y + M_HEAD_H + M_ROW_H * i + 22
+            if tag:
+                out.append(f'<text x="{x + 10}" y="{yy}" font-size="15" font-weight="700" fill="{"#b45309" if tag == "PK" else "#0f766e"}">{tag}</text>')
+            if target and len(c["name"]) * 10.4 + len(target) * 8.8 + 80 > M_COL_W:
+                target = None                         # không vừa hộp: chỉ giữ nhãn FK, bỏ tên bảng đích
+            label = html.escape(c["name"]) + (f'<tspan fill="#0f766e" font-size="16"> → {html.escape(target)}</tspan>' if target else "")
+            out.append(f'<text x="{x + 46}" y="{yy}" fill="#111827">{label}</text>')
+            if not target:
+                out.append(f'<text x="{x + M_COL_W - 10}" y="{yy}" text-anchor="end" fill="#6b7280" font-size="16">{html.escape(short_type(c["type"]))}</text>')
+        if hidden:
+            yy = y + M_HEAD_H + M_ROW_H * len(kept) + 22
+            out.append(f'<text x="{x + 46}" y="{yy}" font-style="italic" fill="#6b7280" font-size="16">+ {hidden} more columns</text>')
+    out.append(f'<text x="{M_PAD}" y="{H - 16}" font-size="16" fill="#4b5563">PK = primary key · FK = foreign key · '
+               '"→ table" = foreign key to a table not shown · N/1 = cardinality</text>')
+    out.append("</svg>")
+    return "\n".join(out), W, H
+
+
+def main_figures(names):
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for fig, module, columns in MAIN_FIGURES:
+        if names and not any(n in fig for n in names):
+            continue
+        tables, refs = parse(DBML_DIR / f"{module}.dbml")
+        text, w, h = main_svg(columns, tables, refs)
+        svg_path = OUT_DIR / f"{fig}.svg"
+        svg_path.write_text(text, encoding="utf-8")
+        to_png(svg_path, OUT_DIR / f"{fig}.png", w, h)
+        shown = {t for col in columns for t in col}
+        omitted = [t for t, v in tables.items() if not v["external"] and t not in shown]
+        print(f"{fig}: {w}x{h}; omitted: {', '.join(omitted)}")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["04-purchasing", "07-delivery-billing", "08-production-costing"])
+    if sys.argv[1:2] == ["--main"]:
+        main_figures(sys.argv[2:])
+    else:
+        main(sys.argv[1:] or ["04-purchasing", "07-delivery-billing", "08-production-costing"])

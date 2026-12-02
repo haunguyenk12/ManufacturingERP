@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="962" viewBox="0 0 1140 962" font-family="Segoe UI, Arial, sans-serif" font-size="19">
+<rect width="1140" height="962" fill="#ffffff"/>
+<path d="M1070,376.5 C1120.25,376.5 1120.25,133.5 1070,133.5" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="1078" y="371.5" font-size="17" font-weight="700" fill="#334155">N</text>
+<text x="1078" y="128.5" font-size="17" font-weight="700" fill="#334155">1</text>
+<rect x="70" y="70" width="440" height="240" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="70" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="99" font-weight="700" font-size="21" fill="#ffffff">production_cost_rates</text>
+<text x="80" y="136" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="136" fill="#111827">rate_id</text>
+<text x="500" y="136" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="167" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="167" fill="#111827">work_center_id<tspan fill="#0f766e" font-size="16"> → work_centers</tspan></text>
+<text x="116" y="198" fill="#111827">rate_version</text>
+<text x="500" y="198" text-anchor="end" fill="#6b7280" font-size="16">integer</text>
+<text x="116" y="229" fill="#111827">labor_rate</text>
+<text x="500" y="229" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="116" y="260" fill="#111827">overhead_rate</text>
+<text x="500" y="260" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="116" y="291" font-style="italic" fill="#6b7280" font-size="16">+ 3 more columns</text>
+<rect x="70" y="344" width="440" height="271" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="344" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="373" font-weight="700" font-size="21" fill="#ffffff">production_cost_baselines</text>
+<text x="80" y="410" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="410" fill="#111827">baseline_id</text>
+<text x="500" y="410" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="441" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="441" fill="#111827">work_order_id<tspan fill="#0f766e" font-size="16"> → work_orders</tspan></text>
+<text x="80" y="472" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="472" fill="#111827">output_item_id<tspan fill="#0f766e" font-size="16"> → items</tspan></text>
+<text x="80" y="503" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="503" fill="#111827">output_warehouse_id<tspan fill="#0f766e" font-size="16"> → warehouses</tspan></text>
+<text x="116" y="534" fill="#111827">output_opening_quantity</text>
+<text x="500" y="534" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="116" y="565" fill="#111827">planned_quantity</text>
+<text x="500" y="565" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="116" y="596" font-style="italic" fill="#6b7280" font-size="16">+ 3 more columns</text>
+<rect x="70" y="649" width="440" height="209" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="70" y="649" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="82" y="678" font-weight="700" font-size="21" fill="#ffffff">work_order_cost_accumulators</text>
+<text x="80" y="715" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="116" y="715" fill="#111827">work_order_cost_accumulator_id</text>
+<text x="500" y="715" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="80" y="746" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="116" y="746" fill="#111827">work_order_id<tspan fill="#0f766e" font-size="16"> → work_orders</tspan></text>
+<text x="116" y="777" fill="#111827">material_cost_accumulated</text>
+<text x="500" y="777" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="116" y="808" fill="#111827">labor_cost_accumulated</text>
+<text x="500" y="808" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<text x="116" y="839" fill="#111827">overhead_cost_accumulated</text>
+<text x="500" y="839" text-anchor="end" fill="#6b7280" font-size="16">numeric</text>
+<rect x="630" y="70" width="440" height="178" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="70" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="99" font-weight="700" font-size="21" fill="#ffffff">production_cost_runs</text>
+<text x="640" y="136" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="676" y="136" fill="#111827">run_id</text>
+<text x="1060" y="136" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="676" y="167" fill="#111827">run_no</text>
+<text x="1060" y="167" text-anchor="end" fill="#6b7280" font-size="16">varchar</text>
+<text x="640" y="198" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="198" fill="#111827">work_order_id<tspan fill="#0f766e" font-size="16"> → work_orders</tspan></text>
+<text x="676" y="229" font-style="italic" fill="#6b7280" font-size="16">+ 11 more columns</text>
+<rect x="630" y="282" width="440" height="333" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+<rect x="630" y="282" width="440" height="44" rx="8" fill="#1e3a8a"/>
+<text x="642" y="311" font-weight="700" font-size="21" fill="#ffffff">production_cost_adjustments</text>
+<text x="640" y="348" font-size="15" font-weight="700" fill="#b45309">PK</text>
+<text x="676" y="348" fill="#111827">adjustment_id</text>
+<text x="1060" y="348" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="379" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="379" fill="#111827">run_id</text>
+<text x="1060" y="379" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="410" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="410" fill="#111827">work_order_id<tspan fill="#0f766e" font-size="16"> → work_orders</tspan></text>
+<text x="640" y="441" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="441" fill="#111827">item_id<tspan fill="#0f766e" font-size="16"> → items</tspan></text>
+<text x="640" y="472" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="472" fill="#111827">warehouse_id<tspan fill="#0f766e" font-size="16"> → warehouses</tspan></text>
+<text x="640" y="503" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="503" fill="#111827">receipt_id<tspan fill="#0f766e" font-size="16"> → production_receipts</tspan></text>
+<text x="640" y="534" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="534" fill="#111827">decision_id</text>
+<text x="1060" y="534" text-anchor="end" fill="#6b7280" font-size="16">uuid</text>
+<text x="640" y="565" font-size="15" font-weight="700" fill="#0f766e">FK</text>
+<text x="676" y="565" fill="#111827">lot_id<tspan fill="#0f766e" font-size="16"> → inventory_lots</tspan></text>
+<text x="676" y="596" font-style="italic" fill="#6b7280" font-size="16">+ 14 more columns</text>
+<text x="70" y="946" font-size="16" fill="#4b5563">PK = primary key · FK = foreign key · "→ table" = foreign key to a table not shown · N/1 = cardinality</text>
+</svg>
