@@ -84,7 +84,8 @@ public class SupplierService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@permissionGuard.hasResourceAccess(authentication, 'PERM_SUPPLIER_READ', 'COMPANY', #companyId)")
+    // FX-1207: company OR one of its plants (like items B110, customers B288); writes stay company-only.
+    @PreAuthorize("@permissionGuard.hasCompanyOrPlantAccess(authentication, 'PERM_SUPPLIER_READ', #companyId)")
     public PageResult<SupplierResponse> list(UUID companyId, SupplierStatus status, String keyword, Pageable pageable) {
         organizationLookupService.getActiveCompany(companyId);
         return PageResult.from(supplierRepository.search(companyId, status, trimToNull(keyword), pageable)
@@ -92,7 +93,7 @@ public class SupplierService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@purchasingPermissionGuard.hasSupplierAccess(authentication, 'PERM_SUPPLIER_READ', #supplierId)")
+    @PreAuthorize("@purchasingPermissionGuard.hasSupplierReadAccess(authentication, 'PERM_SUPPLIER_READ', #supplierId)")
     public SupplierResponse get(UUID supplierId) {
         return mapper.toResponse(findSupplier(supplierId));
     }
@@ -186,7 +187,7 @@ public class SupplierService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@purchasingPermissionGuard.hasItemAccess(authentication, 'PERM_SUPPLIER_READ', #itemId)")
+    @PreAuthorize("@purchasingPermissionGuard.hasItemSuppliersReadAccess(authentication, 'PERM_SUPPLIER_READ', #itemId)")
     public PageResult<ItemSupplierResponse> listItemSuppliers(UUID itemId, Pageable pageable) {
         itemLookupService.getItem(itemId);
         return PageResult.from(itemSupplierRepository.findByItemItemId(itemId, pageable).map(mapper::toResponse));

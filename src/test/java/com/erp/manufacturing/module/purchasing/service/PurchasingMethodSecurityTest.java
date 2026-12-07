@@ -18,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -40,10 +42,12 @@ class PurchasingMethodSecurityTest {
     @Autowired SupplierRepository supplierRepository;
     @Autowired OrganizationLookupService organizationLookupService;
     @Autowired PurchasingPermissionGuard purchasingPermissionGuard;
+    @Autowired ItemSupplierRepository itemSupplierRepository;
 
     @BeforeEach
     void setUp() {
-        reset(permissionGuard, supplierRepository, organizationLookupService, purchasingPermissionGuard);
+        reset(permissionGuard, supplierRepository, organizationLookupService, purchasingPermissionGuard,
+                itemSupplierRepository);
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("user", null, java.util.List.of()));
     }
@@ -67,17 +71,87 @@ class PurchasingMethodSecurityTest {
         verify(permissionGuard).hasResourceAccess(any(), eq("PERM_SUPPLIER_MANAGE"), eq("COMPANY"), eq(companyId));
     }
 
+    /** FX-1207: reading one supplier goes through the company-or-plant read guard, not the company-only one. */
     @Test
     void getSupplier_deniedWhenSupplierReadMissing() {
         UUID supplierId = UUID.randomUUID();
-        when(purchasingPermissionGuard.hasSupplierAccess(any(), eq("PERM_SUPPLIER_READ"), eq(supplierId)))
+        when(purchasingPermissionGuard.hasSupplierReadAccess(any(), eq("PERM_SUPPLIER_READ"), eq(supplierId)))
                 .thenReturn(false);
 
         assertThatThrownBy(() -> supplierService.get(supplierId))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(supplierRepository);
-        verify(purchasingPermissionGuard).hasSupplierAccess(any(), eq("PERM_SUPPLIER_READ"), eq(supplierId));
+        verify(purchasingPermissionGuard).hasSupplierReadAccess(any(), eq("PERM_SUPPLIER_READ"), eq(supplierId));
+        verify(purchasingPermissionGuard, never()).hasSupplierAccess(any(), any(), any());
+    }
+
+    @Test
+    void getSupplier_allowedForAPlantScopedReader() {
+        Supplier supplier = supplier();
+        UUID supplierId = supplier.getSupplierId();
+        when(purchasingPermissionGuard.hasSupplierReadAccess(any(), eq("PERM_SUPPLIER_READ"), eq(supplierId)))
+                .thenReturn(true);
+        when(supplierRepository.findWithCompanyBySupplierId(supplierId)).thenReturn(java.util.Optional.of(supplier));
+
+        assertThatCode(() -> supplierService.get(supplierId)).doesNotThrowAnyException();
+    }
+
+    /** FX-1207: the catalogue asks for the company OR one of its plants (like items B110, customers B288). */
+    @Test
+    void listSuppliers_deniedWhenSupplierReadMissingOnTheCompanyAndItsPlants() {
+        UUID companyId = UUID.randomUUID();
+        when(permissionGuard.hasCompanyOrPlantAccess(any(), eq("PERM_SUPPLIER_READ"), eq(companyId)))
+                .thenReturn(false);
+
+        assertThatThrownBy(() -> supplierService.list(companyId, null, null, PageRequest.of(0, 20)))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verifyNoInteractions(supplierRepository, organizationLookupService);
+        verify(permissionGuard).hasCompanyOrPlantAccess(any(), eq("PERM_SUPPLIER_READ"), eq(companyId));
+        verify(permissionGuard, never()).hasResourceAccess(any(), any(), any(), any());
+    }
+
+    @Test
+    void listSuppliers_allowedForAPlantScopedReader_ofTheCompany() {
+        UUID companyId = UUID.randomUUID();
+        when(permissionGuard.hasCompanyOrPlantAccess(any(), eq("PERM_SUPPLIER_READ"), eq(companyId)))
+                .thenReturn(true);
+        when(supplierRepository.search(eq(companyId), isNull(), isNull(), any())).thenReturn(Page.empty());
+
+        assertThatCode(() -> supplierService.list(companyId, null, null, PageRequest.of(0, 20)))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void listItemSuppliers_deniedWhenSupplierReadMissingOnTheItemsCompanyAndItsPlants() {
+        UUID itemId = UUID.randomUUID();
+        when(purchasingPermissionGuard.hasItemSuppliersReadAccess(any(), eq("PERM_SUPPLIER_READ"), eq(itemId)))
+                .thenReturn(false);
+
+        assertThatThrownBy(() -> supplierService.listItemSuppliers(itemId, PageRequest.of(0, 20)))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verifyNoInteractions(itemSupplierRepository);
+        verify(purchasingPermissionGuard).hasItemSuppliersReadAccess(any(), eq("PERM_SUPPLIER_READ"), eq(itemId));
+        verify(purchasingPermissionGuard, never()).hasItemAccess(any(), any(), any());
+    }
+
+    @Test
+    void listItemSuppliers_allowedForAPlantScopedReader() {
+        UUID itemId = UUID.randomUUID();
+        when(purchasingPermissionGuard.hasItemSuppliersReadAccess(any(), eq("PERM_SUPPLIER_READ"), eq(itemId)))
+                .thenReturn(true);
+        when(itemSupplierRepository.findByItemItemId(eq(itemId), any())).thenReturn(Page.empty());
+
+        assertThatCode(() -> supplierService.listItemSuppliers(itemId, PageRequest.of(0, 20)))
+                .doesNotThrowAnyException();
+    }
+
+    private static Supplier supplier() {
+        Company company = Company.builder().companyId(UUID.randomUUID()).code("ACME").name("ACME")
+                .status(OrganizationStatus.ACTIVE).build();
+        return Supplier.builder().supplierId(UUID.randomUUID()).company(company).code("SUP").name("Supplier").build();
     }
 
     @Test

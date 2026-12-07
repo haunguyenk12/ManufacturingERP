@@ -48,6 +48,32 @@ public class PurchasingPermissionGuard {
                 .orElse(false);
     }
 
+    /**
+     * FX-1207: READING a supplier is allowed to a user assigned to the supplier's company <em>or to one of its
+     * plants</em> — a plant buyer must pick the company's suppliers to draft a PO or convert a BUY suggestion, the
+     * same rule as the item master (B110) and customers (B288). Writes keep {@link #hasSupplierAccess}.
+     */
+    @Transactional(readOnly = true)
+    public boolean hasSupplierReadAccess(Authentication authentication, String permissionCode, UUID supplierId) {
+        if (supplierId == null) {
+            return false;
+        }
+        return supplierRepository.findWithCompanyBySupplierId(supplierId)
+                .map(supplier -> permissionGuard.hasCompanyOrPlantAccess(
+                        authentication, permissionCode, supplier.getCompany().getCompanyId()))
+                .orElse(false);
+    }
+
+    /** FX-1207: reading an item's supplier list, same company-or-plant rule as {@link #hasSupplierReadAccess}. */
+    @Transactional(readOnly = true)
+    public boolean hasItemSuppliersReadAccess(Authentication authentication, String permissionCode, UUID itemId) {
+        if (itemId == null) {
+            return false;
+        }
+        return permissionGuard.hasCompanyOrPlantAccess(
+                authentication, permissionCode, itemLookupService.getItem(itemId).getCompany().getCompanyId());
+    }
+
     @Transactional(readOnly = true)
     public boolean hasItemSupplierAccess(Authentication authentication, String permissionCode, UUID itemSupplierId) {
         if (itemSupplierId == null) {

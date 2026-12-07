@@ -1423,6 +1423,13 @@ Mọi path dưới đây nằm dưới context `/api` (ví dụ `/api/v1/compani
 | Kích hoạt / ngừng | `POST /v1/suppliers/{supplierId}/activate` · `POST /v1/suppliers/{supplierId}/deactivate` |
 
 > Response Supplier có thêm `contactName`, `notes` (cuối object). PATCH dùng cùng quy ước rỗng-là-xoá.
+>
+> **Phạm vi quyền (FX-1207):** **đọc** nhà cung cấp — danh sách (`GET /v1/companies/{companyId}/suppliers` và đường cũ
+> `GET /v1/suppliers?companyId=`), chi tiết `GET /v1/suppliers/{supplierId}`, nhà cung cấp của vật tư
+> `GET /v1/items/{itemId}/suppliers` — nhận `PERM_SUPPLIER_READ` được gán ở **Company hoặc một Plant của Company đó** (hoặc
+> GLOBAL), giống vật tư và khách hàng. Nhờ vậy Buyer gán theo nhà máy chọn được nhà cung cấp khi lập PO và chuyển BUY.
+> **Tạo / sửa / kích hoạt / ngừng** nhà cung cấp và gán vật tư–nhà cung cấp vẫn đòi `PERM_SUPPLIER_MANAGE` ở **Company** (hoặc
+> GLOBAL). Company khác ⇒ `403 PERMISSION_DENIED`. Quyền trên PO và chuyển BUY không đổi (theo Plant).
 
 **Thiết lập kho của vật tư** (`PERM_INVENTORY_READ` / `PERM_INVENTORY_MANAGE` — **không** phải `PERM_ITEM_*`):
 

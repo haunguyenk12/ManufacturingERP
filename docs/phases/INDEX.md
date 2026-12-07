@@ -84,6 +84,7 @@
 | [FX-1126](FX-1126.md) | FX-1126 Ba yêu cầu FE 26/11: ROP = 0 tắt cảnh báo đặt hàng, tên UOM VI/EN (`V100`), snapshot tồn trước/sau trên movement (`V101`) (2026-11-26) | 3.6 |
 | [FX-1129](FX-1129.md) | FX-1129 Hai lỗi FE nghiệm thu CP3: MRP nhiều cấp 422 do thứ tự ghi nguồn chờ QC, bộ lọc lô `EXPIRED` theo trạng thái hiệu lực (2026-11-29) | 3.4 |
 | [FX-1130](FX-1130.md) | FX-1130 Đọc danh mục khách hàng theo Company hoặc Plant (như vật tư), để sales theo nhà máy lập được đơn (2026-11-30) | 1.2 |
+| [FX-1207](FX-1207.md) | FX-1207 Đọc nhà cung cấp theo Company hoặc Plant (như vật tư, khách hàng), để Buyer theo nhà máy lập được PO / chuyển BUY (2026-12-07) | 1.3 |
 | [NEXT_PHASE_PLAN-G2-G11](NEXT_PHASE_PLAN-G2-G11.md) | Roadmap `G2`–`G11` nguyên văn (file `NEXT_PHASE_PLAN.md` cũ ở gốc repo, chuyển 2026-11-12). Tham chiếu "`NEXT_PHASE_PLAN.md §9`…`§18`" trỏ vào đây | 284 |
 | [RA-1](RA-1.md) | RA-1 Rà soát toàn dự án và dọn dẹp: sửa self-access user, quyền `PERM_ACCESS_MANAGE`, rút gọn rules, sắp xếp tài liệu (2026-11-13) | 5.6 |
 | [RP-1](RP-1.md) | RP-1 Bằng chứng báo cáo CP3 phần BE: ma trận phân quyền API (192/192), hiệu năng, test + JaCoCo, CI, hồi quy TC-03/TC-25 trước/sau FX-1129, MRP ở 1.000 vật tư (6,0 s), ERD V101 8 phân hệ + PNG, bản soạn `docs/reports/capstone3-be/` (2026-11-30); bản Word báo cáo, sơ đồ UML/ERD vẽ lại, ghép bản FE (2026-12-02); bản Word báo cáo `report/cp3/` (2026-12-01) | 5.1 |
