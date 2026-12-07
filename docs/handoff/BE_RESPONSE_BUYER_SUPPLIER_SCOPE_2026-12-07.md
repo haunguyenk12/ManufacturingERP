@@ -44,8 +44,8 @@ nào của nó, vẫn nhận `403 PERMISSION_DENIED`.
 ## Kiểm chứng
 
 Test đơn vị và test bảo mật phương thức cho cả ba thao tác đọc, cả nhánh được phép lẫn nhánh từ chối, và một test khẳng định thao
-tác ghi vẫn chỉ theo Company. Kiểm thử đột biến: trả ba chỗ đọc về quy tắc "chỉ Company" ⇒ 6 test đỏ. Toàn bộ 2430 test đơn vị
-xanh; bộ test tích hợp sẽ chạy lại trước khi merge.
+tác ghi vẫn chỉ theo Company. Kiểm thử đột biến: trả ba chỗ đọc về quy tắc "chỉ Company" ⇒ 6 test đỏ. `clean verify` xanh:
+2430 test đơn vị và 376 test tích hợp.
 
 ## Chưa làm
 
