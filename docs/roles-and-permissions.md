@@ -136,7 +136,7 @@ MANAGER **xem** master data nhưng **không cấu hình** hệ thống.
 |-------|-------|
 | `PERM_ITEM_READ` | Xem danh mục Item của Company |
 | `PERM_ITEM_MANAGE` | Tạo / sửa / activate / vô hiệu Item; không cấp cho OPERATOR |
-| `BOM_READ` | Xem BOM và cây BOM |
+| `BOM_READ` | Xem BOM và cây BOM. **FX-1211:** gán ở Company **hoặc một Plant của Company** đều đọc được; `BOM_MANAGE` vẫn chỉ Company |
 | `SUPPLIER_READ` | Xem danh sách nhà cung cấp. **FX-1207:** gán ở Company **hoặc một Plant của Company** đều đọc được (như `PERM_ITEM_READ`, `PERM_CUSTOMER_READ`); `SUPPLIER_MANAGE` vẫn chỉ Company |
 | `PERM_CUSTOMER_READ` | Xem danh mục khách hàng của Company (`G2-1`, `V70`, sao chép grant từ `PERM_SUPPLIER_READ`). **FX-1130:** gán ở Company **hoặc một Plant của Company** đều đọc được (như `PERM_ITEM_READ`) |
 | `PERM_CUSTOMER_MANAGE` | Tạo / sửa / activate / deactivate khách hàng (`G2-1`, `V70`, sao chép grant từ `PERM_SUPPLIER_MANAGE`) |
@@ -153,7 +153,7 @@ MANAGER **xem** master data nhưng **không cấu hình** hệ thống.
 ### Routing
 | Quyền | Mô tả |
 |-------|-------|
-| `PERM_ROUTING_READ` | Xem routing và danh sách công đoạn (`F4`, `V31`) |
+| `PERM_ROUTING_READ` | Xem routing và danh sách công đoạn (`F4`, `V31`). **FX-1211:** gán ở Company **hoặc một Plant của Company** đều đọc được; `PERM_ROUTING_MANAGE` vẫn chỉ Company |
 | `PERM_ROUTING_MANAGE` | Tạo / Activate / Deactivate routing. **Activate deactivate bản `ACTIVE` cũ của cùng item**; routing `ACTIVE` là điều kiện bắt buộc để convert proposal MAKE thành Work Order (`F4`, `V31`) |
 
 ### Work Center

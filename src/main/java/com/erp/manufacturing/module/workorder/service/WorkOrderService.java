@@ -452,7 +452,8 @@ public class WorkOrderService {
     }
 
     @Transactional
-    @PreAuthorize("@workOrderPermissionGuard.hasWorkOrderAccess(authentication, 'PERM_WORK_ORDER_EXECUTE', #workOrderId)")
+    // FX-1211: takes material out of stock, so it needs the same authority as POST .../material-issues.
+    @PreAuthorize("@workOrderPermissionGuard.hasWorkOrderAccess(authentication, 'PERM_MATERIAL_ISSUE_MANAGE', #workOrderId)")
     @Auditable(action = AuditAction.WORK_ORDER_COMPONENT_ISSUED, entityType = "WorkOrder", entityIdExpression = "workOrderId.toString()",
                companyId = "#result?.companyId()",
                plantId = "#result?.plantId()")

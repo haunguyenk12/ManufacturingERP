@@ -1008,6 +1008,7 @@ rút hàng ra khỏi tồn khả dụng thay vì đóng một lot lại. Vì m�
 | Huỷ reservation | `DELETE /work-orders/{id}/material-reservations/{rid}` | `PERM_MATERIAL_RESERVATION_MANAGE` |
 | Xuất 1 dòng | `POST /material-issues` | `PERM_MATERIAL_ISSUE_MANAGE` |
 | Xuất nhiều dòng / đề nghị Over-BOM | `POST /work-orders/{id}/material-issues` | `PERM_MATERIAL_ISSUE_MANAGE` |
+| Xuất 1 dòng, đường cũ (`FX-1211`: trước đây `PERM_WORK_ORDER_EXECUTE`) | `POST /work-orders/{id}/component-issues` | `PERM_MATERIAL_ISSUE_MANAGE` |
 | Duyệt / từ chối đề nghị Over-BOM | `POST /work-orders/{id}/material-issues/{issueId}/approve\|reject` | **`PERM_MATERIAL_ISSUE_APPROVE`** (ADMIN + MANAGER) |
 | Huỷ đề nghị của chính mình (G8b) | `POST /work-orders/{id}/material-issues/{issueId}/cancel` | `PERM_MATERIAL_ISSUE_MANAGE` (chỉ người tạo) |
 | Lịch sử xuất (plant) / chi tiết phiếu | `GET /material-issues?plantId=&workOrderId=&search=&fromDate=&toDate=` · `GET /material-issues/{issueId}` | `MANAGE` **hoặc** `APPROVE` **hoặc** `OVERRIDE` (G8b) |
@@ -1650,6 +1651,11 @@ Field mới trên phiếu: `code`, `version`, `receivedDate`, `reference`, `comp
 > Đổi trạng thái lô đang bị đơn giữ ⇒ `409 RESERVED_STOCK` — bỏ giữ trước.
 
 ### BOM, quy trình, ca/lịch/trung tâm, công suất — FE giai đoạn 5 *(`G5`, 2026-10-16)*
+
+> **Phạm vi quyền (FX-1211):** **đọc** BOM (list, detail, tree, versions, `GET /v1/items/{itemId}/active-bom`) và quy trình (list,
+> detail, versions) nhận `PERM_BOM_READ` / `PERM_ROUTING_READ` được gán ở **Company hoặc một Plant của Company đó** (hoặc GLOBAL), giống
+> vật tư, khách hàng và nhà cung cấp. Phần BOM/quy trình của `POST /v1/plants/{plantId}/capacity/preview` cũng vậy. **Ghi** (tạo, nháp,
+> sao chép, sửa dòng, kích hoạt, ngừng) vẫn đòi quyền ở **Company** (hoặc GLOBAL). Company khác ⇒ `403 PERMISSION_DENIED`.
 
 | Việc | Endpoint | Ghi chú |
 |---|---|---|

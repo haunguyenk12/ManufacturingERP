@@ -143,7 +143,7 @@ public class BomService {
 
     /** Every version of the BOM's product in its company, newest version first (G5). */
     @Transactional(readOnly = true)
-    @PreAuthorize("@bomPermissionGuard.hasBomAccess(authentication, 'PERM_BOM_READ', #bomId)")
+    @PreAuthorize("@bomPermissionGuard.hasBomReadAccess(authentication, 'PERM_BOM_READ', #bomId)")
     public PageResult<BomResponse> listVersions(UUID bomId, int page, int size) {
         BomHeader bom = bomHeaderRepository.findById(bomId)
                 .orElseThrow(() -> ExceptionFactory.notFound(ValidationErrorCode.RESOURCE_NOT_FOUND, "BOM", bomId));
@@ -155,7 +155,7 @@ public class BomService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@permissionGuard.hasResourceAccess(authentication, 'PERM_BOM_READ', 'COMPANY', #companyId)")
+    @PreAuthorize("@permissionGuard.hasCompanyOrPlantAccess(authentication, 'PERM_BOM_READ', #companyId)")
     public PageResult<BomResponse> listBoms(UUID companyId, UUID parentItemId, BomStatus status, String search,
                                             boolean latestOnly, Pageable pageable) {
         return PageResult.from(bomHeaderRepository.search(companyId, parentItemId, status,
@@ -163,13 +163,13 @@ public class BomService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@bomPermissionGuard.hasBomAccess(authentication, 'PERM_BOM_READ', #bomId)")
+    @PreAuthorize("@bomPermissionGuard.hasBomReadAccess(authentication, 'PERM_BOM_READ', #bomId)")
     public BomResponse getBom(UUID bomId) {
         return mapper.toResponse(findBomWithLines(bomId));
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@bomPermissionGuard.hasItemBomAccess(authentication, 'PERM_BOM_READ', #itemId)")
+    @PreAuthorize("@bomPermissionGuard.hasItemBomReadAccess(authentication, 'PERM_BOM_READ', #itemId)")
     public BomResponse getActiveBomByItem(UUID itemId) {
         Item item = itemLookupService.getItem(itemId);
         BomHeader bom = bomHeaderRepository.findWithLinesByCompanyCompanyIdAndParentItemItemIdAndStatus(
@@ -355,7 +355,7 @@ public class BomService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@bomPermissionGuard.hasBomAccess(authentication, 'PERM_BOM_READ', #bomId)")
+    @PreAuthorize("@bomPermissionGuard.hasBomReadAccess(authentication, 'PERM_BOM_READ', #bomId)")
     public BomTreeNodeResponse getBomTree(UUID bomId) {
         BomHeader bom = findBomWithLines(bomId);
         return buildTreeRoot(bom, new LinkedHashSet<>());

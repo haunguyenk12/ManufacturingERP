@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -62,6 +63,43 @@ class BomPermissionGuardTest {
         assertThat(guard.hasBomAccess(auth, "PERM_BOM_READ", bomId)).isFalse();
 
         verifyNoInteractions(permissionGuard);
+    }
+
+    /** FX-1211: a grant on the company or one of its plants is enough to read; the company-only rule is for writes. */
+    @Test
+    void hasBomReadAccess_acceptsTheCompanyOrOneOfItsPlants_notTheCompanyOnlyRule() {
+        UUID bomId = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        Authentication auth = new UsernamePasswordAuthenticationToken("planner", null, java.util.List.of());
+        when(bomHeaderRepository.findById(bomId)).thenReturn(Optional.of(bom(bomId, companyId)));
+        when(permissionGuard.hasCompanyOrPlantAccess(auth, "PERM_BOM_READ", companyId)).thenReturn(true);
+
+        assertThat(guard.hasBomReadAccess(auth, "PERM_BOM_READ", bomId)).isTrue();
+
+        verify(permissionGuard, never()).hasResourceAccess(any(), any(), any(), any());
+    }
+
+    @Test
+    void hasBomReadAccess_unknownOrNullBomIsDenied() {
+        UUID bomId = UUID.randomUUID();
+        Authentication auth = new UsernamePasswordAuthenticationToken("planner", null, java.util.List.of());
+        when(bomHeaderRepository.findById(bomId)).thenReturn(Optional.empty());
+
+        assertThat(guard.hasBomReadAccess(auth, "PERM_BOM_READ", bomId)).isFalse();
+        assertThat(guard.hasBomReadAccess(auth, "PERM_BOM_READ", null)).isFalse();
+
+        verifyNoInteractions(permissionGuard);
+    }
+
+    @Test
+    void hasItemBomReadAccess_acceptsTheCompanyOrOneOfItsPlants() {
+        UUID companyId = UUID.randomUUID();
+        Item item = bom(UUID.randomUUID(), companyId).getParentItem();
+        Authentication auth = new UsernamePasswordAuthenticationToken("planner", null, java.util.List.of());
+        when(itemLookupService.getItem(item.getItemId())).thenReturn(item);
+        when(permissionGuard.hasCompanyOrPlantAccess(auth, "PERM_BOM_READ", companyId)).thenReturn(true);
+
+        assertThat(guard.hasItemBomReadAccess(auth, "PERM_BOM_READ", item.getItemId())).isTrue();
     }
 
     private BomHeader bom(UUID bomId, UUID companyId) {

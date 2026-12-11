@@ -34,6 +34,22 @@ public class BomPermissionGuard {
                 .orElse(false);
     }
 
+    /**
+     * FX-1211: READING a BOM is allowed to a user assigned to the BOM's company <em>or to one of its plants</em> — a
+     * plant planner opens the BOMs its plant produces from, the same rule as items (B110), customers (B288) and
+     * suppliers (B289). Writes keep {@link #hasBomAccess}.
+     */
+    @Transactional(readOnly = true)
+    public boolean hasBomReadAccess(Authentication authentication, String permissionCode, UUID bomId) {
+        if (bomId == null) {
+            return false;
+        }
+        return bomHeaderRepository.findById(bomId)
+                .map(bom -> permissionGuard.hasCompanyOrPlantAccess(
+                        authentication, permissionCode, bom.getCompany().getCompanyId()))
+                .orElse(false);
+    }
+
     @Transactional(readOnly = true)
     public boolean hasBomLineAccess(Authentication authentication, String permissionCode, UUID lineId) {
         if (lineId == null) {
@@ -48,16 +64,16 @@ public class BomPermissionGuard {
                 .orElse(false);
     }
 
+    /** FX-1211: reading the active BOM of an item, same company-or-plant rule as {@link #hasBomReadAccess}. */
     @Transactional(readOnly = true)
-    public boolean hasItemBomAccess(Authentication authentication, String permissionCode, UUID itemId) {
+    public boolean hasItemBomReadAccess(Authentication authentication, String permissionCode, UUID itemId) {
         if (itemId == null) {
             return false;
         }
         try {
-            return permissionGuard.hasResourceAccess(
+            return permissionGuard.hasCompanyOrPlantAccess(
                     authentication,
                     permissionCode,
-                    "COMPANY",
                     itemLookupService.getItem(itemId).getCompany().getCompanyId());
         } catch (RuntimeException ex) {
             return false;

@@ -29,4 +29,19 @@ public class RoutingPermissionGuard {
                         routing.getCompany().getCompanyId()))
                 .orElse(false);
     }
+
+    /**
+     * FX-1211: READING a routing is allowed to a user assigned to the routing's company <em>or to one of its
+     * plants</em>, the same rule as BOMs. Writes keep {@link #hasRoutingAccess}.
+     */
+    @Transactional(readOnly = true)
+    public boolean hasRoutingReadAccess(Authentication authentication, String permissionCode, UUID routingId) {
+        if (routingId == null) {
+            return false;
+        }
+        return routingHeaderRepository.findById(routingId)
+                .map(routing -> permissionGuard.hasCompanyOrPlantAccess(
+                        authentication, permissionCode, routing.getCompany().getCompanyId()))
+                .orElse(false);
+    }
 }
