@@ -176,7 +176,7 @@ public class RoutingService {
 
     /** Every version of the routing's product in its company, newest version first (G5). */
     @Transactional(readOnly = true)
-    @PreAuthorize("@routingPermissionGuard.hasRoutingAccess(authentication, 'PERM_ROUTING_READ', #routingId)")
+    @PreAuthorize("@routingPermissionGuard.hasRoutingReadAccess(authentication, 'PERM_ROUTING_READ', #routingId)")
     public PageResult<RoutingResponse> listVersions(UUID routingId, int page, int size) {
         RoutingHeader routing = routingHeaderRepository.findById(routingId).orElseThrow(() -> notFound(routingId));
         Pageable pageable = PageRequest.of(page, size,
@@ -260,7 +260,7 @@ public class RoutingService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@permissionGuard.hasResourceAccess(authentication, 'PERM_ROUTING_READ', 'COMPANY', #companyId)")
+    @PreAuthorize("@permissionGuard.hasCompanyOrPlantAccess(authentication, 'PERM_ROUTING_READ', #companyId)")
     public PageResult<RoutingResponse> list(UUID companyId, UUID itemId, RoutingStatus status, UUID plantId,
                                             UUID workCenterId, String search, Pageable pageable) {
         return PageResult.from(routingHeaderRepository.search(companyId, itemId, status, plantId, workCenterId,
@@ -269,7 +269,7 @@ public class RoutingService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("@routingPermissionGuard.hasRoutingAccess(authentication, 'PERM_ROUTING_READ', #routingId)")
+    @PreAuthorize("@routingPermissionGuard.hasRoutingReadAccess(authentication, 'PERM_ROUTING_READ', #routingId)")
     public RoutingResponse get(UUID routingId) {
         return mapper.toResponse(findRouting(routingId));
     }

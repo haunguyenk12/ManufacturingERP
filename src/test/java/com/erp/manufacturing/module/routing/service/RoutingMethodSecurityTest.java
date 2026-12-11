@@ -115,35 +115,59 @@ class RoutingMethodSecurityTest {
     @Test
     void get_deniedWhenRoutingReadScopeMissing() {
         UUID routingId = UUID.randomUUID();
-        when(routingPermissionGuard.hasRoutingAccess(
+        when(routingPermissionGuard.hasRoutingReadAccess(
                 any(), eq("PERM_ROUTING_READ"), eq(routingId))).thenReturn(false);
 
         assertThatThrownBy(() -> routingService.get(routingId))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(routingHeaderRepository);
-        verify(routingPermissionGuard).hasRoutingAccess(any(), eq("PERM_ROUTING_READ"), eq(routingId));
+        verify(routingPermissionGuard).hasRoutingReadAccess(any(), eq("PERM_ROUTING_READ"), eq(routingId));
+    }
+
+    @Test
+    void listVersions_followsTheReadRule() {
+        UUID routingId = UUID.randomUUID();
+
+        assertThatThrownBy(() -> routingService.listVersions(routingId, 0, 20))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verify(routingPermissionGuard).hasRoutingReadAccess(any(), eq("PERM_ROUTING_READ"), eq(routingId));
+    }
+
+    /** FX-1211 opens reads only: a plant grant passes the read rule and must still be refused every write. */
+    @Test
+    void writes_stayOnTheCompanyRule_evenWhenTheReadRulePasses() {
+        UUID routingId = UUID.randomUUID();
+        lenient().when(permissionGuard.hasCompanyOrPlantAccess(any(), any(), any())).thenReturn(true);
+        lenient().when(routingPermissionGuard.hasRoutingReadAccess(any(), any(), any())).thenReturn(true);
+
+        assertThatThrownBy(() -> routingService.saveDraft(UUID.randomUUID(), null))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> routingService.copy(routingId, null)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> routingService.activate(routingId, null)).isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(routingHeaderRepository);
     }
 
     @Test
     void list_deniedWhenCompanyReadScopeMissing() {
         UUID companyId = UUID.randomUUID();
-        when(permissionGuard.hasResourceAccess(
-                any(), eq("PERM_ROUTING_READ"), eq("COMPANY"), eq(companyId))).thenReturn(false);
+        when(permissionGuard.hasCompanyOrPlantAccess(
+                any(), eq("PERM_ROUTING_READ"), eq(companyId))).thenReturn(false);
 
         assertThatThrownBy(() -> routingService.list(companyId, null, null, null, null, null, PageRequest.of(0, 20)))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(routingHeaderRepository);
-        verify(permissionGuard).hasResourceAccess(
-                any(), eq("PERM_ROUTING_READ"), eq("COMPANY"), eq(companyId));
+        verify(permissionGuard).hasCompanyOrPlantAccess(
+                any(), eq("PERM_ROUTING_READ"), eq(companyId));
     }
 
     @Test
     void list_allowedWhenCompanyReadScopePresent() {
         UUID companyId = UUID.randomUUID();
-        when(permissionGuard.hasResourceAccess(
-                any(), eq("PERM_ROUTING_READ"), eq("COMPANY"), eq(companyId))).thenReturn(true);
+        when(permissionGuard.hasCompanyOrPlantAccess(
+                any(), eq("PERM_ROUTING_READ"), eq(companyId))).thenReturn(true);
         when(routingHeaderRepository.search(eq(companyId), isNull(), isNull(), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
@@ -155,8 +179,8 @@ class RoutingMethodSecurityTest {
     void list_allowedWithStatusFilter() {
         UUID companyId = UUID.randomUUID();
         UUID itemId = UUID.randomUUID();
-        when(permissionGuard.hasResourceAccess(
-                any(), eq("PERM_ROUTING_READ"), eq("COMPANY"), eq(companyId))).thenReturn(true);
+        when(permissionGuard.hasCompanyOrPlantAccess(
+                any(), eq("PERM_ROUTING_READ"), eq(companyId))).thenReturn(true);
         when(routingHeaderRepository.search(
                 eq(companyId), eq(itemId), eq(RoutingStatus.ACTIVE), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(Page.empty());

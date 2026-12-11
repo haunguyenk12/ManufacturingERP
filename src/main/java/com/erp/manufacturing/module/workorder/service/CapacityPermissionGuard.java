@@ -12,8 +12,8 @@ import java.util.UUID;
 /**
  * Authorisation of the capacity preview (G5, FE §1.4): a preview reads the routing, BOM, work centers,
  * calendars and shifts, so the caller must be allowed to read every one of them — capacity, work
- * center, calendar and shift on the plant; routing and BOM on the plant's company (both are
- * company master data, D5). Holding only the capacity permission must not reveal the rest.
+ * center, calendar and shift on the plant; routing and BOM on the plant's company or one of its
+ * plants (company master data, D5; read rule FX-1211). Holding only the capacity permission must not reveal the rest.
  */
 @Component("capacityPermissionGuard")
 @RequiredArgsConstructor
@@ -37,8 +37,8 @@ public class CapacityPermissionGuard {
                 && plant(authentication, "PERM_WORK_CENTER_READ", plantId)
                 && plant(authentication, "PERM_WORK_CALENDAR_READ", plantId)
                 && plant(authentication, "PERM_SHIFT_READ", plantId)
-                && permissionGuard.hasResourceAccess(authentication, "PERM_ROUTING_READ", "COMPANY", companyId)
-                && permissionGuard.hasResourceAccess(authentication, "PERM_BOM_READ", "COMPANY", companyId);
+                && permissionGuard.hasCompanyOrPlantAccess(authentication, "PERM_ROUTING_READ", companyId)
+                && permissionGuard.hasCompanyOrPlantAccess(authentication, "PERM_BOM_READ", companyId);
     }
 
     private boolean plant(Authentication authentication, String permission, UUID plantId) {

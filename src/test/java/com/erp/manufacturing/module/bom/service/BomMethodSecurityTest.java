@@ -20,6 +20,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -60,22 +63,67 @@ class BomMethodSecurityTest {
     @Test
     void getBom_deniedWhenGuardDenies() {
         UUID bomId = UUID.randomUUID();
-        when(bomPermissionGuard.hasBomAccess(any(), eq("PERM_BOM_READ"), eq(bomId))).thenReturn(false);
+        when(bomPermissionGuard.hasBomReadAccess(any(), eq("PERM_BOM_READ"), eq(bomId))).thenReturn(false);
 
         assertThatThrownBy(() -> bomService.getBom(bomId))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(bomHeaderRepository);
-        verify(bomPermissionGuard).hasBomAccess(any(), eq("PERM_BOM_READ"), eq(bomId));
+        verify(bomPermissionGuard).hasBomReadAccess(any(), eq("PERM_BOM_READ"), eq(bomId));
     }
 
     @Test
     void getBom_allowedWhenGuardAllows() {
         UUID bomId = UUID.randomUUID();
-        when(bomPermissionGuard.hasBomAccess(any(), eq("PERM_BOM_READ"), eq(bomId))).thenReturn(true);
+        when(bomPermissionGuard.hasBomReadAccess(any(), eq("PERM_BOM_READ"), eq(bomId))).thenReturn(true);
         when(bomHeaderRepository.findWithLinesByBomId(bomId)).thenReturn(Optional.of(bom(bomId)));
 
         assertThatCode(() -> bomService.getBom(bomId)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void listBoms_followsTheCompanyOrPlantReadRule() {
+        UUID companyId = UUID.randomUUID();
+        when(permissionGuard.hasCompanyOrPlantAccess(any(), eq("PERM_BOM_READ"), eq(companyId))).thenReturn(false);
+
+        assertThatThrownBy(() -> bomService.listBoms(companyId, null, null, null, false, PageRequest.of(0, 20)))
+                .isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(bomHeaderRepository);
+
+        when(permissionGuard.hasCompanyOrPlantAccess(any(), eq("PERM_BOM_READ"), eq(companyId))).thenReturn(true);
+        when(bomHeaderRepository.search(eq(companyId), isNull(), isNull(), isNull(), eq(false), any(Pageable.class)))
+                .thenReturn(Page.empty());
+
+        assertThatCode(() -> bomService.listBoms(companyId, null, null, null, false, PageRequest.of(0, 20)))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void treeVersionsAndActiveBom_followTheReadRule() {
+        UUID bomId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+
+        assertThatThrownBy(() -> bomService.getBomTree(bomId)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> bomService.listVersions(bomId, 0, 20)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> bomService.getActiveBomByItem(itemId)).isInstanceOf(AccessDeniedException.class);
+
+        verify(bomPermissionGuard, times(2)).hasBomReadAccess(any(), eq("PERM_BOM_READ"), eq(bomId));
+        verify(bomPermissionGuard).hasItemBomReadAccess(any(), eq("PERM_BOM_READ"), eq(itemId));
+    }
+
+    /** FX-1211 opens reads only: a plant grant passes the read rule and must still be refused every write. */
+    @Test
+    void writes_stayOnTheCompanyRule_evenWhenTheReadRulePasses() {
+        UUID companyId = UUID.randomUUID();
+        UUID bomId = UUID.randomUUID();
+        lenient().when(permissionGuard.hasCompanyOrPlantAccess(any(), any(), any())).thenReturn(true);
+        lenient().when(bomPermissionGuard.hasBomReadAccess(any(), any(), any())).thenReturn(true);
+
+        assertThatThrownBy(() -> bomService.createBom(companyId, new BomCreateRequest(UUID.randomUUID(), "R1", null)))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> bomService.saveDraft(companyId, null)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> bomService.copyBom(bomId, null)).isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(bomHeaderRepository);
     }
 
     @Test

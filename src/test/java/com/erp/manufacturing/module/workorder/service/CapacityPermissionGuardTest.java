@@ -71,7 +71,7 @@ class CapacityPermissionGuardTest {
                     .thenReturn(!permission.equals(missing));
         }
         for (String permission : new String[]{"PERM_ROUTING_READ", "PERM_BOM_READ"}) {
-            when(permissionGuard.hasResourceAccess(any(), eq(permission), eq("COMPANY"), eq(companyId)))
+            when(permissionGuard.hasCompanyOrPlantAccess(any(), eq(permission), eq(companyId)))
                     .thenReturn(!permission.equals(missing));
         }
     }

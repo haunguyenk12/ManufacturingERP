@@ -176,17 +176,18 @@ class WorkOrderMethodSecurityTest {
     }
 
     @Test
-    void issueComponent_deniedWhenExecuteScopeMissing() {
+    void issueComponent_deniedWithExecuteOnly() {
         UUID workOrderId = UUID.randomUUID();
+        // The shop-floor permission must not take material out of stock (FX-1211): material-issues refuses it too.
         when(workOrderPermissionGuard.hasWorkOrderAccess(any(), eq("PERM_WORK_ORDER_EXECUTE"), eq(workOrderId)))
-                .thenReturn(false);
+                .thenReturn(true);
 
         assertThatThrownBy(() -> workOrderService.issueComponent(workOrderId, new WorkOrderComponentIssueRequest(
                 UUID.randomUUID(), UUID.randomUUID(), null, null, BigDecimal.ONE, null), "KEY-1"))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(workOrderRepository);
-        verify(workOrderPermissionGuard).hasWorkOrderAccess(any(), eq("PERM_WORK_ORDER_EXECUTE"), eq(workOrderId));
+        verify(workOrderPermissionGuard).hasWorkOrderAccess(any(), eq("PERM_MATERIAL_ISSUE_MANAGE"), eq(workOrderId));
     }
 
     @Test

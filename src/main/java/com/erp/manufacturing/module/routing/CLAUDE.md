@@ -92,5 +92,5 @@ breaking change ngoài phạm vi. Ghi thành nợ #14 (`CLAUDE.md §0.4`), xử 
 | B160 | Lưu lại đồ thị: công đoạn gửi `routingOperationId` giữ id; công đoạn bỏ bị xoá (xoá mọi liên kết trước). Công đoạn giữ lại "đỗ" ở `sequence ≥ 1 000 000` + flush trước khi đánh số cuối (`uk_routing_operations_sequence`, CHECK `sequence > 0` nên không dùng số âm như BOM). `code` + `itemId` bất biến khi lưu lại | `RoutingDraftIT` (mutation bỏ bước đỗ ⇒ đỏ) |
 | B161 | **Một nháp mở mỗi sản phẩm** (FE Q18): lưu nháp mới / sao chép khi đã có DRAFT ⇒ **409 `OPEN_DRAFT_EXISTS`** (API `POST /companies/{C}/routings` cũ không áp). Mã routing là **họ**: dùng mã của sản phẩm khác ⇒ 409. Activate: khoá item (như B156), `effectiveFrom` tương lai ⇒ 409, trung tâm ngừng ⇒ 422 | `RoutingDraftServiceTest.saveDraft_createWhileTheProductHasAnOpenDraft_isRefused`, `.copy_*`, `.activate_futureEffectiveDate_isRefused` |
 
-Phạm vi vẫn **Công ty** (D5). Lọc `plantId`/`workCenterId` là `exists` trên công đoạn (`RoutingDraftIT.search_*`). Response:
+Phạm vi vẫn **Công ty** (D5); riêng **đọc** nhận cả quyền ở một Plant của công ty (`FX-1211`, `B290` ở `module/bom`). Lọc `plantId`/`workCenterId` là `exists` trên công đoạn (`RoutingDraftIT.search_*`). Response:
 `version` = **nhãn**, `lockVersion` = khoá concurrency (mục 5).

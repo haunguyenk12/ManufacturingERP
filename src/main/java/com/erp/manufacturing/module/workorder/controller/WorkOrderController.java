@@ -151,7 +151,8 @@ public class WorkOrderController {
 
     @PostMapping("/v1/work-orders/{workOrderId}/component-issues")
     @Operation(summary = "Issue work order component",
-            description = "Convenience endpoint for a single component line. It does NOT support "
+            description = "Convenience endpoint for a single component line, with the same permission as "
+                    + "material-issues (PERM_MATERIAL_ISSUE_MANAGE). It does NOT support "
                     + "over-issue override: issuing beyond the remaining BOM requirement fails here. "
                     + "Use POST /api/v1/work-orders/{workOrderId}/material-issues with an "
                     + "overrideReason instead.")
