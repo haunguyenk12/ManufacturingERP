@@ -38,7 +38,11 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, UUID> {
      * <p>{@code createdFrom}/{@code createdTo} (G8a) bound a half-open range {@code [from, to)} the
      * caller computed from plant-local dates. Only the {@code is null} side carries the cast — the
      * comparison already gives Postgres a type, the bare {@code is null} does not (CLAUDE.md §0.36 #4).
+     *
+     * <p>PF-2: the entity graph loads the product and the output warehouse with the page — both single-valued, so
+     * pagination is unaffected (C13). The component lines and operations come from the two batch reads below.
      */
+    @EntityGraph(attributePaths = {"productItem", "outputWarehouse"})
     @Query("""
             select w
             from WorkOrder w
@@ -204,6 +208,20 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, UUID> {
                                           @Param("workOrderId") UUID workOrderId,
                                           @Param("search") String search,
                                           Pageable pageable);
+
+    /**
+     * PF-2: initialises the component lines (with item and warehouse) of work orders already loaded, for a whole list
+     * page in one query (C14). Separate from {@link #fetchOperationsByWorkOrderIdIn}: both collections are bags, and
+     * fetching them together throws {@code MultipleBagFetchException} (B86).
+     */
+    @EntityGraph(attributePaths = {"componentLines", "componentLines.componentItem", "componentLines.warehouse"})
+    @Query("select w from WorkOrder w where w.workOrderId in :workOrderIds")
+    List<WorkOrder> fetchComponentLinesByWorkOrderIdIn(@Param("workOrderIds") Collection<UUID> workOrderIds);
+
+    /** PF-2: the operations of work orders already loaded, for a whole list page in one query. */
+    @EntityGraph(attributePaths = {"operations"})
+    @Query("select w from WorkOrder w where w.workOrderId in :workOrderIds")
+    List<WorkOrder> fetchOperationsByWorkOrderIdIn(@Param("workOrderIds") Collection<UUID> workOrderIds);
 
     @EntityGraph(attributePaths = {
             "company",

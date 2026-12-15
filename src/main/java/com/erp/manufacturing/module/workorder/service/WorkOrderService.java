@@ -222,6 +222,12 @@ public class WorkOrderService {
         // (rule C14). Both must stay outside page.map(...) — inside it they become N+1 while
         // producing byte-identical output, which is exactly the failure C15 asks to be asserted.
         List<UUID> workOrderIds = page.getContent().stream().map(WorkOrder::getWorkOrderId).toList();
+        // PF-2: the mapper reads every component line (item, warehouse) and operation. Loaded lazily that was about
+        // seven queries per row; these two reads initialise the collections of the whole page on the same instances.
+        if (!workOrderIds.isEmpty()) {
+            workOrderRepository.fetchComponentLinesByWorkOrderIdIn(workOrderIds);
+            workOrderRepository.fetchOperationsByWorkOrderIdIn(workOrderIds);
+        }
         Map<UUID, List<WorkOrderDemandAllocationResponse>> allocations =
                 allocationService.findByWorkOrderIds(workOrderIds);
         Map<UUID, BigDecimal> reserved = reservedByComponentLine(workOrderIds);

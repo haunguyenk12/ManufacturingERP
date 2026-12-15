@@ -96,6 +96,12 @@ Bản gộp trước khi tách: `docs/archive/rules-2026-11-12/workorder-CLAUDE.
 |---|---|---|
 | B86 | `GET /work-orders/{id}/variance` → `timeVariance`: `plannedMinutes = Σ(setupMinutes + runMinutesPerUnit × plannedQuantity)` trên mọi `WorkOrderOperation` snapshot của work order (`B56`); `actualMinutes = Σ Duration.between(actualStartedAt, actualEndedAt)` trên mọi `ProductionExecution`, **loại** execution còn dở dang (`actualEndedAt == null`) — thời gian dở dang không phải thời gian đã tiêu tốn xong, tính vào sẽ đánh giá sai giữa chừng ca làm việc.<br>🔴 **Operations đọc qua `WorkOrderOperationRepository.findByWorkOrderWorkOrderIdOrderBySequenceAsc`, KHÔNG qua `workOrder.getOperations()`.** `WorkOrderRepository.findWithDetailsByWorkOrderId` đã join-fetch `componentLines` (một `List`/"bag"); thêm `"operations"` (cũng `List`) vào cùng `@EntityGraph` làm Hibernate ném `MultipleBagFetchException` ngay từ query đầu tiên — phá **toàn bộ** endpoint variance, không chỉ phần time. Đây là lỗi thật bắt được lúc chạy `mvn verify` (`ProductionFlowE2EIT` sập theo vì nó gọi cùng entity graph), không phải giả định | `WorkOrderVarianceServiceTest.getVariance_timeVariance_sumsOperationsAndExecutionsExcludingInProgress`, `.getVariance_noOperations_plannedMinutesIsZero`, `.getVariance_noExecutions_actualMinutesIsZero` |
 
+## Bất Biến Danh Sách Lệnh SX (PF-2, 2026-12-15)
+
+| # | Bất biến | Test bảo vệ |
+|---|---|---|
+| B293 | `GET /plants/{P}/work-orders` có **số câu SQL không đổi theo số lệnh trong trang**. `search` nạp sẵn `productItem` và `outputWarehouse` (entity graph, association đơn nên phân trang không đổi); `WorkOrderService.list` gọi `fetchComponentLinesByWorkOrderIdIn` (dòng + vật tư + kho) và `fetchOperationsByWorkOrderIdIn` **một lần mỗi hàm cho cả trang**, trước khi map. Hai câu tách riêng vì hai collection là bag (`B86`). 🔴 Thêm field mới vào `WorkOrderResponse` mà đọc association lười (vd `componentLines.bomLine` ngoài id, `operations.workCenter` ngoài id) thì phải đưa nó vào một trong hai entity graph, nếu không N+1 quay lại mà response vẫn đúng. Trước PF-2: trang 20 lệnh 61 câu, sau: 13 | `WorkOrderServiceTest.list_initialisesComponentLinesAndOperationsOfThePageInTwoBatchReads`, `.list_emptyPage_skipsTheBatchReads`, `WorkOrderRepositoryIT.search_thenBatchReads_initialiseEverythingTheListMapperReads` (bỏ hai câu nạp ⇒ đỏ) |
+
 ## Bất Biến Capacity / Schedule (C2-8)
 
 > Thiết kế đầy đủ + bối cảnh quyết định: `CLAUDE.md §0.30`. Bảng dưới chỉ liệt kê bất biến.

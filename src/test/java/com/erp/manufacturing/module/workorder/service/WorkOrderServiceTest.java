@@ -182,6 +182,38 @@ class WorkOrderServiceTest {
         verify(reservationRepository, times(1)).sumActiveRemainingByWorkOrderIds(any());
     }
 
+    /** PF-2 (C15): the component lines and operations of the page are read once each, never per row. */
+    @Test
+    void list_initialisesComponentLinesAndOperationsOfThePageInTwoBatchReads() {
+        WorkOrder first = workOrder(WorkOrderStatus.RELEASED, new BigDecimal("10"));
+        WorkOrder second = workOrder(WorkOrderStatus.DRAFT, new BigDecimal("20"));
+        UUID plantId = first.getPlant().getPlantId();
+        when(organizationLookupService.getActivePlant(plantId)).thenReturn(first.getPlant());
+        when(workOrderRepository.search(eq(plantId), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(first, second)));
+        when(allocationService.findByWorkOrderIds(any())).thenReturn(Map.of());
+
+        service.list(plantId, null, null, null, null, null, PageRequest.of(0, 20));
+
+        List<UUID> ids = List.of(first.getWorkOrderId(), second.getWorkOrderId());
+        verify(workOrderRepository, times(1)).fetchComponentLinesByWorkOrderIdIn(ids);
+        verify(workOrderRepository, times(1)).fetchOperationsByWorkOrderIdIn(ids);
+    }
+
+    @Test
+    void list_emptyPage_skipsTheBatchReads() {
+        WorkOrder sample = workOrder(WorkOrderStatus.RELEASED, new BigDecimal("10"));
+        UUID plantId = sample.getPlant().getPlantId();
+        when(organizationLookupService.getActivePlant(plantId)).thenReturn(sample.getPlant());
+        when(workOrderRepository.search(eq(plantId), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        service.list(plantId, null, null, null, null, null, PageRequest.of(0, 20));
+
+        verify(workOrderRepository, never()).fetchComponentLinesByWorkOrderIdIn(any());
+        verify(workOrderRepository, never()).fetchOperationsByWorkOrderIdIn(any());
+    }
+
     private ComponentQuantityProjection componentQuantity(UUID componentLineId, BigDecimal quantity) {
         return new ComponentQuantityProjection() {
             @Override public UUID getComponentLineId() { return componentLineId; }

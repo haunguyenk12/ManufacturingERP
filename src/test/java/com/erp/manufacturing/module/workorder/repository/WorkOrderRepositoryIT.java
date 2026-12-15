@@ -2,6 +2,7 @@ package com.erp.manufacturing.module.workorder.repository;
 
 import com.erp.manufacturing.common.AbstractPostgresIntegrationTest;
 import com.erp.manufacturing.module.bom.domain.BomHeader;
+import com.erp.manufacturing.module.bom.domain.BomLine;
 import com.erp.manufacturing.module.bom.domain.BomStatus;
 import com.erp.manufacturing.module.inventory.domain.Item;
 import com.erp.manufacturing.module.inventory.domain.ItemStatus;
@@ -15,8 +16,10 @@ import com.erp.manufacturing.module.workorder.domain.ProductionReceipt;
 import com.erp.manufacturing.module.workorder.domain.ProductionReceiptLine;
 import com.erp.manufacturing.module.workorder.domain.ProductionReceiptStatus;
 import com.erp.manufacturing.module.workorder.domain.WorkOrder;
+import com.erp.manufacturing.module.workorder.domain.WorkOrderComponentLine;
 import com.erp.manufacturing.module.workorder.domain.WorkOrderOperation;
 import com.erp.manufacturing.module.workorder.domain.WorkOrderStatus;
+import org.hibernate.Hibernate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -316,6 +319,39 @@ class WorkOrderRepositoryIT extends AbstractPostgresIntegrationTest {
     }
 
     /** Spec §3.2 lists one {@code search} box; matching only the document number would half-answer it. */
+    /**
+     * PF-2 (R7): the list page loads product and output warehouse with the page, and the two batch reads initialise
+     * the component lines (with item and warehouse) and operations of every row on the instances the page returned.
+     * Without them the mapper loaded each of these lazily, about seven queries per work order.
+     */
+    @Test
+    void search_thenBatchReads_initialiseEverythingTheListMapperReads() {
+        Fixture fixture = persistFixture();
+        WorkOrder first = persistWorkOrder(fixture, "WO-LIST-1", WorkOrderStatus.RELEASED, BigDecimal.TEN, BigDecimal.ZERO);
+        WorkOrder second = persistWorkOrder(fixture, "WO-LIST-2", WorkOrderStatus.DRAFT, BigDecimal.TEN, BigDecimal.ZERO);
+        persistComponentLine(fixture, first, 1);
+        persistComponentLine(fixture, second, 2);
+        persistOperation(first);
+        persistOperation(second);
+        entityManager.clear();
+
+        var page = repository.search(fixture.plant.getPlantId(), null, null, null, null, null, PageRequest.of(0, 20));
+        List<UUID> ids = page.getContent().stream().map(WorkOrder::getWorkOrderId).toList();
+        repository.fetchComponentLinesByWorkOrderIdIn(ids);
+        repository.fetchOperationsByWorkOrderIdIn(ids);
+
+        assertThat(page.getTotalElements()).isEqualTo(2);
+        for (WorkOrder workOrder : page.getContent()) {
+            assertThat(Hibernate.isInitialized(workOrder.getProductItem())).isTrue();
+            assertThat(Hibernate.isInitialized(workOrder.getOutputWarehouse())).isTrue();
+            assertThat(Hibernate.isInitialized(workOrder.getComponentLines())).isTrue();
+            assertThat(workOrder.getComponentLines()).hasSize(1);
+            assertThat(Hibernate.isInitialized(workOrder.getComponentLines().get(0).getComponentItem())).isTrue();
+            assertThat(Hibernate.isInitialized(workOrder.getOperations())).isTrue();
+            assertThat(workOrder.getOperations()).extracting(WorkOrderOperation::getSequence).containsExactly(10);
+        }
+    }
+
     @Test
     void search_alsoMatchesTheProductSku() {
         Fixture fixture = persistFixture();
@@ -467,6 +503,34 @@ class WorkOrderRepositoryIT extends AbstractPostgresIntegrationTest {
         bom = entityManager.persistFlushFind(bom);
 
         return new Fixture(plant, warehouse, product, bom);
+    }
+
+    private void persistComponentLine(Fixture fixture, WorkOrder workOrder, int bomLineNo) {
+        Instant now = Instant.now();
+        String suffix = UUID.randomUUID().toString();
+        Item component = Item.builder().company(fixture.plant.getCompany()).code("RM_" + suffix).name("Component " + suffix)
+                .type(ItemType.RAW_MATERIAL).unit("EA").status(ItemStatus.ACTIVE).build();
+        component.setCreatedAt(now);
+        component.setUpdatedAt(now);
+        component = entityManager.persistFlushFind(component);
+        BomLine bomLine = BomLine.builder().bom(fixture.bom).componentItem(component).lineNo(bomLineNo)
+                .quantityPer(BigDecimal.ONE).build();
+        bomLine.setCreatedAt(now);
+        bomLine.setUpdatedAt(now);
+        bomLine = entityManager.persistFlushFind(bomLine);
+        WorkOrderComponentLine line = WorkOrderComponentLine.builder().workOrder(workOrder).bomLine(bomLine)
+                .componentItem(component).lineNo(1).quantityPer(BigDecimal.ONE).requiredQuantity(BigDecimal.TEN).build();
+        line.setCreatedAt(now);
+        line.setUpdatedAt(now);
+        entityManager.persistAndFlush(line);
+    }
+
+    private void persistOperation(WorkOrder workOrder) {
+        WorkOrderOperation operation = WorkOrderOperation.builder()
+                .workOrder(workOrder).sequence(10).name("Cut").workCenterCode("WC-1").build();
+        operation.setCreatedAt(Instant.now());
+        operation.setUpdatedAt(Instant.now());
+        entityManager.persistAndFlush(operation);
     }
 
     private WorkOrder persistWorkOrder(Fixture fixture,
