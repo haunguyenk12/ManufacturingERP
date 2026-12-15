@@ -608,6 +608,13 @@ report_output() {
     done
 }
 
+# FX-1215 (B228): người tạo phiếu nhập kho thành phẩm không được tự duyệt, kể cả ADMIN. Phiếu do
+# $ADMIN_USERNAME tạo nên bước duyệt dùng tài khoản Giám đốc nhà máy (có PERM_PRODUCTION_RECEIPT_APPROVE).
+APPROVER_USERNAME=director
+APPROVER_TOKEN=$(curl -sS -X POST "$BASE_URL/auth/v1/login" -H "Content-Type: application/json; charset=utf-8" \
+    -d "{\"username\":\"$APPROVER_USERNAME\",\"password\":\"$DEMO_PASSWORD\"}" | rid accessToken 2>/dev/null || true)
+[ -n "${APPROVER_TOKEN:-}" ] || die "không đăng nhập được $APPROVER_USERNAME để duyệt phiếu nhập kho thành phẩm"
+
 # receipt_and_qc WO_ID SỐ_LƯỢNG LÔ KHOÁ — nhập kho thành phẩm, duyệt, QC cho phép xuất (lô AVAILABLE).
 receipt_and_qc() {
     local wo="$1" qty="$2" lot="$3" key="$4" rid_ lotpart=""
@@ -616,7 +623,9 @@ receipt_and_qc() {
         "{\"destinationWarehouseId\":\"${ID[warehouses.$WH_FG]}\",$lotpart\"quantity\":$qty,\"reason\":\"Finished goods receipt\",\"note\":\"Finished goods receipt\",\"expectedWorkOrderVersion\":$(wo_version "$wo"),\"receivedOn\":\"$(plant_today)\"}" \
         -H "Idempotency-Key: $key" | rid receiptId)
     call POST "/v1/work-orders/$wo/production-receipts/$rid_/submit" "$(rcpt_versions "$wo" "$rid_")" >/dev/null
-    call POST "/v1/work-orders/$wo/production-receipts/$rid_/approve" "$(rcpt_versions "$wo" "$rid_")" >/dev/null
+    local body_
+    body_=$(rcpt_versions "$wo" "$rid_")
+    TOKEN="$APPROVER_TOKEN" call POST "/v1/work-orders/$wo/production-receipts/$rid_/approve" "$body_" >/dev/null
     call POST "/v1/work-orders/$wo/production-receipts/$rid_/qc-disposition" \
         '{"result":"AVAILABLE","reason":"Visual inspection passed"}' >/dev/null
 }

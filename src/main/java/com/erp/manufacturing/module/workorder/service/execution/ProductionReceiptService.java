@@ -320,6 +320,9 @@ public class ProductionReceiptService {
      * the versions, the work order still open for receipts, the destination still the work order's active output
      * warehouse, the quota {@code A + q ≤ C}, the lot number still free (ignoring case), the dates. Nothing is
      * corrected silently: a conflict is an error, never another warehouse or another lot.
+     *
+     * <p>FX-1215: the requester cannot approve their own receipt (403 {@code PERMISSION_DENIED}), checked after a
+     * replayed key and before the versions.
      */
     @Transactional
     @PreAuthorize("@workOrderPermissionGuard.hasWorkOrderAccess(authentication, 'PERM_PRODUCTION_RECEIPT_APPROVE', #workOrderId)")
@@ -332,6 +335,7 @@ public class ProductionReceiptService {
             return toResponse(findReceipt(receiptId));
         }
         ProductionReceipt receipt = findPendingReceipt(workOrderId, receiptId);
+        ensureNotRequester(receipt);
         WorkOrder workOrder = receipt.getWorkOrder();
         ensureVersions(receipt, request.expectedVersion(), request.expectedWorkOrderVersion());
         support.ensureReceiptable(workOrder);
@@ -1303,6 +1307,18 @@ public class ProductionReceiptService {
         }
     }
 
+    /**
+     * FX-1215 (B228): a second person confirms the output — whoever created the receipt cannot approve it, ADMIN
+     * included. Rejecting stays open to the requester, who has cancel for the same purpose.
+     */
+    private void ensureNotRequester(ProductionReceipt receipt) {
+        UUID actor = currentActor();
+        if (actor != null && actor.equals(receipt.getCreatedBy())) {
+            throw ExceptionFactory.custom(AuthErrorCode.ACCESS_DENIED,
+                    "The person who created the receipt cannot approve it; another approver must");
+        }
+    }
+
     /** Both versions the client last read (FE R19): the receipt's and the work order's. */
     private static void ensureVersions(ProductionReceipt receipt, Long expectedVersion, Long expectedWorkOrderVersion) {
         WorkOrderVersions.ensure(receipt.getWorkOrder(), expectedWorkOrderVersion, "expectedWorkOrderVersion");
@@ -1374,7 +1390,7 @@ public class ProductionReceiptService {
                     actions.add("CANCEL");
                 }
                 if (permissions.contains(PERM_APPROVE)) {
-                    if (receiptable) {
+                    if (receiptable && !requester) {
                         actions.add("APPROVE");
                     }
                     actions.add("REJECT");

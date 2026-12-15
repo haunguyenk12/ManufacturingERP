@@ -162,11 +162,14 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
     com.erp.manufacturing.module.workorder.repository.ProductionCostRunRepository costRunRepository;
 
     private RequestPostProcessor asAdmin;
+    /** FX-1215 (B228): a second user approves production receipts, since their requester (admin) may not. */
+    private RequestPostProcessor asApprover;
     private Fixture fixture;
 
     @BeforeEach
     void setUp() {
         asAdmin = authentication(adminAuthentication());
+        asApprover = authentication(approverAuthentication());
         fixture = seedMasterData();
     }
 
@@ -392,9 +395,20 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
                 .isEqualByComparingTo(BigDecimal.ZERO);
 
         // ── 9. Approve: stock arrives, but the lot is HOLD so nothing is usable yet ─────────────
+        // FX-1215 (B228): the requester — ADMIN here — cannot approve its own receipt, and nothing moves.
+        long versionBeforeSelfApproval = workOrderVersion(workOrderId);
+        JsonNode selfApproval = response(asAdmin, post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
+                workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 403);
+        assertThat(selfApproval.get("code").asText()).isEqualTo("PERMISSION_DENIED");
+        assertThat(workOrderVersion(workOrderId)).isEqualTo(versionBeforeSelfApproval);
+        assertThat(result(get("/v1/work-orders/{id}/production-receipts/{rid}", workOrderId, receiptId), 200)
+                .get("status").asText()).isEqualTo("PENDING_APPROVAL");
+        assertThat(onHandQuantity(fixture.finishedGoodId, fixture.warehouseId))
+                .isEqualByComparingTo(BigDecimal.ZERO);
+
         long versionBeforeApproval = workOrderVersion(workOrderId);
         long receiptVersionBeforeApproval = submitted.get("version").asLong();
-        JsonNode approved = result(post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
+        JsonNode approved = resultAs(asApprover, post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200);
         // The +2 trap of G8b: approval raises completedQuantity and moves stock, yet the version moves once.
         assertThat(approved.get("workOrderVersion").asLong()).isEqualTo(versionBeforeApproval + 1);
@@ -404,7 +418,7 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
         assertThat(result(get("/v1/work-orders/{id}/production-receipts/{rid}", workOrderId, receiptId), 200)
                 .get("version").asLong()).isEqualTo(receiptVersionBeforeApproval + 1);
         assertThat(approved.get("status").asText()).isEqualTo("APPROVED");
-        assertThat(approved.get("approvedByUsername").asText()).isEqualTo("admin");
+        assertThat(approved.get("approvedByUsername").asText()).isEqualTo(APPROVER_USERNAME);
         // G9b (FE R13): the source of the receipt — its report, and the work order's material with the return.
         JsonNode source = result(get("/v1/work-orders/{id}/production-receipts/{rid}/source", workOrderId, receiptId), 200);
         assertThat(source.get("outputEvidenceKnown").asBoolean()).isTrue();
@@ -637,7 +651,7 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
                         "receivedOn", plantToday().toString()))), 201), "receiptId");
         long receiptVersionBeforeApproval = result(post("/v1/work-orders/{id}/production-receipts/{rid}/submit",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200).get("version").asLong();
-        JsonNode approved = result(post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
+        JsonNode approved = resultAs(asApprover, post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200);
         // One command, one version step — also when the output has no lot to carry the hold.
         assertThat(approved.get("version").asLong()).isEqualTo(receiptVersionBeforeApproval + 1);
@@ -715,7 +729,7 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
                         "receivedOn", plantToday().toString()))), 201), "receiptId");
         result(post("/v1/work-orders/{id}/production-receipts/{rid}/submit",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200);
-        result(post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
+        resultAs(asApprover, post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200);
         assertThat(availableQuantity(product.itemId)).isEqualByComparingTo(BigDecimal.ZERO);
 
@@ -802,7 +816,7 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
                         "receivedOn", plantToday().toString()))), 201), "receiptId");
         result(post("/v1/work-orders/{id}/production-receipts/{rid}/submit",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200);
-        result(post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
+        resultAs(asApprover, post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200);
         result(post("/v1/work-orders/{id}/production-receipts/{rid}/qc-disposition", workOrderId, receiptId)
                 .content(json(Map.of("result", "AVAILABLE", "reason", "Passed E2E inspection"))), 200);
@@ -1055,7 +1069,7 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
                         "receivedOn", plantToday().toString()))), 201), "receiptId");
         result(post("/v1/work-orders/{id}/production-receipts/{rid}/submit",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200);
-        result(post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
+        resultAs(asApprover, post("/v1/work-orders/{id}/production-receipts/{rid}/approve",
                 workOrderId, receiptId).content(receiptVersions(workOrderId, receiptId)), 200);
         result(post("/v1/work-orders/{id}/production-receipts/{rid}/qc-disposition", workOrderId, receiptId)
                 .content(json(Map.of("result", "AVAILABLE", "reason", "Passed E2E inspection"))), 200);
@@ -1507,6 +1521,25 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
                 List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
     }
 
+    private static final String APPROVER_USERNAME = "e2e-approver";
+
+    /**
+     * FX-1215: a second ADMIN, so that receipts the {@code admin} creates can be approved. ADMIN on purpose — the
+     * rule is about who created the receipt, not about permissions. It holds the same system roles as {@code admin}:
+     * {@code UserPrincipal} grants global admin only from a stored system ADMIN role, not from the authority alone.
+     */
+    private Authentication approverAuthentication() {
+        User admin = userRepository.findByUsernameWithRoles("admin")
+                .orElseThrow(() -> new AssertionError("V2 should have seeded the admin user"));
+        User approver = userRepository.findByUsernameWithRoles(APPROVER_USERNAME).orElseGet(() -> userRepository.save(
+                User.builder().username(APPROVER_USERNAME).email(APPROVER_USERNAME + "@e2e.local").password("not-used")
+                        .status(com.erp.manufacturing.module.user.domain.UserStatus.ACTIVE)
+                        .roles(new java.util.HashSet<>(admin.getRoles())).build()));
+        UserPrincipal principal = new UserPrincipal(approver, Set.of("ADMIN"), Set.of());
+        return new UsernamePasswordAuthenticationToken(principal, null,
+                List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+    }
+
     private Fixture seedMasterData() {
         String suffix = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
@@ -1669,12 +1702,23 @@ class ProductionFlowE2EIT extends AbstractPostgresIntegrationTest {
     }
 
     private JsonNode result(MockHttpServletRequestBuilder builder, int expectedStatus) throws Exception {
-        MvcResult mvcResult = mockMvc.perform(withDefaults(builder)).andReturn();
+        return resultAs(asAdmin, builder, expectedStatus);
+    }
+
+    private JsonNode resultAs(RequestPostProcessor who, MockHttpServletRequestBuilder builder, int expectedStatus)
+            throws Exception {
+        return response(who, builder, expectedStatus).get("result");
+    }
+
+    /** The whole envelope, sent as {@code who}: the code of a refusal lives outside {@code result}. */
+    private JsonNode response(RequestPostProcessor who, MockHttpServletRequestBuilder builder, int expectedStatus)
+            throws Exception {
+        MvcResult mvcResult = mockMvc.perform(builder.contentType(MediaType.APPLICATION_JSON).with(who)).andReturn();
         JsonNode body = objectMapper.readTree(mvcResult.getResponse().getContentAsString());
         assertThat(mvcResult.getResponse().getStatus())
                 .as("HTTP status for %s — body was %s", builder, body)
                 .isEqualTo(expectedStatus);
-        return body.get("result");
+        return body;
     }
 
     private MockHttpServletRequestBuilder withDefaults(MockHttpServletRequestBuilder builder) {

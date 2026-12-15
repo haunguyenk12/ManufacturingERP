@@ -1544,6 +1544,7 @@ class ProductionReceiptServiceTest {
         workOrder.setActualGoodQuantity(new BigDecimal("8"));
         workOrder.setCompletedQuantity(new BigDecimal("5"));
         ProductionReceipt receipt = pendingReceipt(workOrder, workOrder.getOutputWarehouse(), new BigDecimal("4"));
+        receipt.setCreatedBy(UUID.randomUUID()); // FX-1215: approved by someone other than its requester
         when(receiptRepository.findWithLinesByReceiptId(receipt.getReceiptId())).thenReturn(Optional.of(receipt));
         stubOutputWarehouse(workOrder);
 
@@ -1560,6 +1561,7 @@ class ProductionReceiptServiceTest {
     void approve_passesTheExpiryAsTheStartOfThePlantDay() {
         WorkOrder workOrder = workOrder(WorkOrderStatus.IN_PROGRESS, new BigDecimal("10"), true);
         ProductionReceipt receipt = pendingReceipt(workOrder, workOrder.getOutputWarehouse(), new BigDecimal("4"));
+        receipt.setCreatedBy(UUID.randomUUID()); // FX-1215: approved by someone other than its requester
         receipt.getLines().get(0).setRequestedLotCode("LOT-9");
         receipt.setExpiresOn(TODAY.plusDays(30));
         when(receiptRepository.findWithLinesByReceiptId(receipt.getReceiptId())).thenReturn(Optional.of(receipt));
@@ -1581,6 +1583,7 @@ class ProductionReceiptServiceTest {
     void approve_expiredSinceTheDraftWasSaved_isLotNotEligible() {
         WorkOrder workOrder = workOrder(WorkOrderStatus.IN_PROGRESS, new BigDecimal("10"), true);
         ProductionReceipt receipt = pendingReceipt(workOrder, workOrder.getOutputWarehouse(), new BigDecimal("4"));
+        receipt.setCreatedBy(UUID.randomUUID()); // FX-1215: approved by someone other than its requester
         receipt.getLines().get(0).setRequestedLotCode("LOT-9");
         receipt.setReceivedOn(TODAY.minusDays(10));
         receipt.setExpiresOn(TODAY);
@@ -1602,6 +1605,7 @@ class ProductionReceiptServiceTest {
     void approve_raisesCompletedQuantityBeforeTheMovementCanFlushTheWorkOrder() {
         WorkOrder workOrder = workOrder(WorkOrderStatus.IN_PROGRESS, new BigDecimal("10"));
         ProductionReceipt receipt = pendingReceipt(workOrder, workOrder.getOutputWarehouse(), new BigDecimal("4"));
+        receipt.setCreatedBy(UUID.randomUUID()); // FX-1215: approved by someone other than its requester
         when(receiptRepository.findWithLinesByReceiptId(receipt.getReceiptId())).thenReturn(Optional.of(receipt));
         stubOutputWarehouse(workOrder);
         List<BigDecimal> completedAtReceive = new ArrayList<>();
@@ -1621,6 +1625,7 @@ class ProductionReceiptServiceTest {
     void lifecycleInstants_areCutToMicroseconds() {
         WorkOrder workOrder = workOrder(WorkOrderStatus.IN_PROGRESS, new BigDecimal("10"));
         ProductionReceipt receipt = pendingReceipt(workOrder, workOrder.getOutputWarehouse(), new BigDecimal("4"));
+        receipt.setCreatedBy(UUID.randomUUID()); // FX-1215: approved by someone other than its requester
         when(receiptRepository.findWithLinesByReceiptId(receipt.getReceiptId())).thenReturn(Optional.of(receipt));
         stubOutputWarehouse(workOrder);
         when(movementService.receive(any(), any(), any(), anyBoolean()))
@@ -1631,6 +1636,61 @@ class ProductionReceiptServiceTest {
 
         assertThat(receipt.getApprovedAt().getNano() % 1000).isZero();
         assertThat(ProductionReceipt.builder().build().getPostedAt().getNano() % 1000).isZero();
+    }
+
+    /** FX-1215 (B228): the requester cannot approve their own receipt; nothing is checked or written after that. */
+    @Test
+    void approve_byTheRequester_isDeniedBeforeAnyChange() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.IN_PROGRESS, new BigDecimal("10"));
+        ProductionReceipt receipt = pendingReceipt(workOrder, workOrder.getOutputWarehouse(), new BigDecimal("4"));
+        when(receiptRepository.findWithLinesByReceiptId(receipt.getReceiptId())).thenReturn(Optional.of(receipt));
+
+        Throwable thrown = catchThrowable(() -> service.approve(workOrder.getWorkOrderId(), receipt.getReceiptId(),
+                versions(), null));
+
+        assertCode(thrown, AuthErrorCode.ACCESS_DENIED);
+        assertThat(receipt.getStatus()).isEqualTo(ProductionReceiptStatus.PENDING_APPROVAL);
+        assertThat(receipt.getApprovedBy()).isNull();
+        assertThat(workOrder.getCompletedQuantity()).isEqualByComparingTo("0");
+        verifyNoInteractions(movementService, wipTransactionService);
+        verify(receiptRepository, never()).saveAndFlush(any());
+    }
+
+    /** FX-1215: another approver may approve, and is the one recorded. */
+    @Test
+    void approve_bySomeoneOtherThanTheRequester_recordsTheApprover() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.IN_PROGRESS, new BigDecimal("10"));
+        ProductionReceipt receipt = pendingReceipt(workOrder, workOrder.getOutputWarehouse(), new BigDecimal("4"));
+        UUID requester = UUID.randomUUID();
+        receipt.setCreatedBy(requester);
+        when(receiptRepository.findWithLinesByReceiptId(receipt.getReceiptId())).thenReturn(Optional.of(receipt));
+        stubOutputWarehouse(workOrder);
+        when(movementService.receive(any(), any(), any(), anyBoolean()))
+                .thenReturn(new InventoryMovementResult(movement(workOrder.getProductItem(), workOrder.getOutputWarehouse()), true));
+        when(receiptRepository.saveAndFlush(any(ProductionReceipt.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.approve(workOrder.getWorkOrderId(), receipt.getReceiptId(), versions(), null);
+
+        assertThat(receipt.getStatus()).isEqualTo(ProductionReceiptStatus.APPROVED);
+        assertThat(receipt.getApprovedBy()).isEqualTo(USER).isNotEqualTo(receipt.getCreatedBy());
+    }
+
+    /** FX-1215: the requester's pending receipt offers no APPROVE even with the permission; another approver sees it. */
+    @Test
+    void get_pendingReceipt_offersApproveOnlyToSomeoneOtherThanTheRequester() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.IN_PROGRESS, new BigDecimal("10"));
+        ProductionReceipt receipt = pendingReceipt(workOrder, workOrder.getOutputWarehouse(), new BigDecimal("4"));
+        when(receiptRepository.findWithLinesByReceiptId(receipt.getReceiptId())).thenReturn(Optional.of(receipt));
+        lenient().when(receiptRepository.sumOpenQuantityByWorkOrderId(workOrder.getWorkOrderId())).thenReturn(new BigDecimal("4"));
+        lenient().when(permissionGuard.hasResourceAccess(any(), eq("PERM_PRODUCTION_RECEIPT_MANAGE"), eq("PLANT"), any())).thenReturn(true);
+        lenient().when(permissionGuard.hasResourceAccess(any(), eq("PERM_PRODUCTION_RECEIPT_APPROVE"), eq("PLANT"), any())).thenReturn(true);
+
+        assertThat(service.get(workOrder.getWorkOrderId(), receipt.getReceiptId()).allowedActions())
+                .containsExactly("WITHDRAW", "CANCEL", "REJECT");
+
+        receipt.setCreatedBy(UUID.randomUUID());
+        assertThat(service.get(workOrder.getWorkOrderId(), receipt.getReceiptId()).allowedActions())
+                .containsExactly("APPROVE", "REJECT");
     }
 
     /** R9: a replayed approval answers the receipt as it is now, with no second movement. */
