@@ -63,8 +63,10 @@ public class MrpCalculationService {
 
         List<RequirementDraft> allRequirements = new ArrayList<>();
         List<SuggestionDraft> allSuggestions = new ArrayList<>();
+        MrpWarehouseResolutionService.Context topLevelWarehouses =
+                prepareTopLevelWarehouses(run, topLevelDemands, itemWarehouses);
         List<RequirementSeed> currentLevel = topLevelDemands.stream()
-                .map(demand -> topLevelSeed(run, demand, itemWarehouses))
+                .map(demand -> topLevelSeed(run, demand, itemWarehouses, topLevelWarehouses))
                 .toList();
 
         Map<ItemScopeKey, BigDecimal> consumedCoverageByItem = new HashMap<>();
@@ -89,6 +91,9 @@ public class MrpCalculationService {
                     routingLookupService.findActiveRoutingSummaries(
                             run.getCompany().getCompanyId(), manufacturableItemIds);
             LevelSupplySnapshot supplySnapshot = loadLevelSupplySnapshot(run, currentLevel, scopeWarehouseIds);
+            // PF-1: the source warehouse of every component this level can expand to, read in one go (C14).
+            MrpWarehouseResolutionService.Context componentWarehouses =
+                    prepareComponentWarehouses(run, activeBoms.values(), itemWarehouses);
 
             List<RequirementSeed> nextLevel = new ArrayList<>();
             for (RequirementSeed seed : currentLevel) {
@@ -147,8 +152,8 @@ public class MrpCalculationService {
                 }
 
                 if (netRequiredQuantity.compareTo(BigDecimal.ZERO) > 0 && activeBom != null) {
-                    nextLevel.addAll(expandChildren(
-                            requirement, seed, activeBom, netRequiredQuantity, suggestedOrderDate, itemWarehouses));
+                    nextLevel.addAll(expandChildren(requirement, seed, activeBom, netRequiredQuantity,
+                            suggestedOrderDate, itemWarehouses, componentWarehouses));
                 }
             }
             currentLevel = nextLevel;
@@ -200,7 +205,35 @@ public class MrpCalculationService {
         return new LevelSupplySnapshot(inventoryBySeed, openSupplyBySeed);
     }
 
-    private RequirementSeed topLevelSeed(MrpRun run, TopLevelDemand topLevel, Map<UUID, Warehouse> itemWarehouses) {
+    /** Items of the demands that reach the last rung of {@link #topLevelSeed} (no mapping, no demand or run warehouse). */
+    private MrpWarehouseResolutionService.Context prepareTopLevelWarehouses(MrpRun run,
+                                                                           List<TopLevelDemand> topLevelDemands,
+                                                                           Map<UUID, Warehouse> itemWarehouses) {
+        if (run.getWarehouse() != null) {
+            return null;
+        }
+        Set<UUID> itemIds = topLevelDemands.stream()
+                .filter(topLevel -> topLevel.warehouse() == null && topLevel.demand().getWarehouse() == null)
+                .map(topLevel -> topLevel.demand().getItem().getItemId())
+                .filter(itemId -> !itemWarehouses.containsKey(itemId))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        return itemIds.isEmpty() ? null : warehouseResolutionService.prepare(run.getPlant(), itemIds);
+    }
+
+    /** Components of this level's BOMs that the run does not map (a superset of what the level expands to). */
+    private MrpWarehouseResolutionService.Context prepareComponentWarehouses(MrpRun run,
+                                                                            Collection<BomHeader> activeBoms,
+                                                                            Map<UUID, Warehouse> itemWarehouses) {
+        Set<UUID> itemIds = activeBoms.stream()
+                .flatMap(bom -> bom.getLines().stream())
+                .map(line -> line.getComponentItem().getItemId())
+                .filter(itemId -> !itemWarehouses.containsKey(itemId))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        return itemIds.isEmpty() ? null : warehouseResolutionService.prepare(run.getPlant(), itemIds);
+    }
+
+    private RequirementSeed topLevelSeed(MrpRun run, TopLevelDemand topLevel, Map<UUID, Warehouse> itemWarehouses,
+                                         MrpWarehouseResolutionService.Context warehouses) {
         PlanningDemand demand = topLevel.demand();
         Warehouse mapped = topLevel.warehouse() != null
                 ? topLevel.warehouse()
@@ -220,7 +253,7 @@ public class MrpCalculationService {
         PlanningMessageCode blockingMessage = null;
         if (warehouse == null) {
             MrpWarehouseResolutionService.Resolution resolution = warehouseResolutionService.resolve(
-                    run.getPlant(), demand.getItem(), MrpWarehouseResolutionService.Role.OUTPUT);
+                    warehouses, demand.getItem(), MrpWarehouseResolutionService.Role.OUTPUT);
             warehouse = resolution.warehouse();
             source = resolution.source();
             blockingMessage = resolution.blockingMessage();
@@ -235,7 +268,8 @@ public class MrpCalculationService {
                                                  BomHeader activeBom,
                                                  BigDecimal parentNetRequiredQuantity,
                                                  LocalDate childDueDate,
-                                                 Map<UUID, Warehouse> itemWarehouses) {
+                                                 Map<UUID, Warehouse> itemWarehouses,
+                                                 MrpWarehouseResolutionService.Context componentWarehouses) {
         List<RequirementSeed> children = new ArrayList<>();
         for (BomLine line : activeBom.getLines()) {
             Item component = line.getComponentItem();
@@ -262,7 +296,7 @@ public class MrpCalculationService {
                 blockingMessage = null;
             } else {
                 MrpWarehouseResolutionService.Resolution resolution = warehouseResolutionService.resolve(
-                        seed.sourceDemand().getPlant(), component, MrpWarehouseResolutionService.Role.SUPPLY);
+                        componentWarehouses, component, MrpWarehouseResolutionService.Role.SUPPLY);
                 childWarehouse = resolution.warehouse();
                 resolutionSource = resolution.source();
                 blockingMessage = resolution.blockingMessage();

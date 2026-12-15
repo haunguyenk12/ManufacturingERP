@@ -13,7 +13,11 @@ import com.erp.manufacturing.module.planning.domain.WarehouseResolutionSource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Deterministic DEC-03 warehouse policy. It never selects an arbitrary first row. */
 @Service
@@ -25,16 +29,40 @@ public class MrpWarehouseResolutionService {
     private final OrganizationLookupService organizationLookupService;
     private final ItemLookupService itemLookupService;
 
-    public Resolution resolve(Plant plant, Item item, Role role) {
+    /**
+     * PF-1: reads what {@link #resolve(Context, Item, Role)} needs for many items in two queries — the plant's
+     * warehouses (first, so the settings' warehouse associations come from the persistence context) and the
+     * item–warehouse settings of every item. MRP prepares one context per BOM level; resolving per component
+     * cost two queries each, and every query auto-flushed a persistence context that grows through the run.
+     */
+    public Context prepare(Plant plant, Collection<UUID> itemIds) {
         List<Warehouse> activeWarehouses = organizationLookupService.findWarehousesInPlant(plant.getPlantId()).stream()
                 .filter(Warehouse::isActive)
                 .toList();
+        if (activeWarehouses.size() == 1 || itemIds.isEmpty()) {
+            return new Context(activeWarehouses, Map.of());
+        }
+        Map<UUID, List<ItemWarehouseSetting>> settingsByItem = itemLookupService
+                .findActiveWarehouseSettingsInPlant(itemIds, plant.getPlantId())
+                .stream()
+                .collect(Collectors.groupingBy(setting -> setting.getItem().getItemId()));
+        return new Context(activeWarehouses, settingsByItem);
+    }
+
+    /** One item on its own (two queries). The MRP run uses {@link #prepare} and the context form. */
+    public Resolution resolve(Plant plant, Item item, Role role) {
+        return resolve(prepare(plant, List.of(item.getItemId())), item, role);
+    }
+
+    /** The DEC-03 ladder on data already read: no query. An item outside the context counts as having no setting. */
+    public Resolution resolve(Context context, Item item, Role role) {
+        List<Warehouse> activeWarehouses = context.activeWarehouses();
         if (activeWarehouses.size() == 1) {
             return Resolution.resolved(activeWarehouses.get(0), WarehouseResolutionSource.SINGLE_ACTIVE_WAREHOUSE);
         }
 
-        List<ItemWarehouseSetting> settings = itemLookupService
-                .findActiveWarehouseSettingsInPlant(item.getItemId(), plant.getPlantId())
+        List<ItemWarehouseSetting> settings = context.settingsByItem()
+                .getOrDefault(item.getItemId(), List.of())
                 .stream()
                 .filter(setting -> setting.getWarehouse().isActive())
                 .toList();
@@ -71,6 +99,10 @@ public class MrpWarehouseResolutionService {
             case FINISHED_GOOD -> WarehouseType.FINISHED_GOODS;
             case SERVICE -> WarehouseType.GENERAL;
         };
+    }
+
+    /** The plant's ACTIVE warehouses and the ACTIVE item–warehouse settings of the prepared items. */
+    public record Context(List<Warehouse> activeWarehouses, Map<UUID, List<ItemWarehouseSetting>> settingsByItem) {
     }
 
     public record Resolution(Warehouse warehouse,

@@ -60,6 +60,11 @@ public interface ItemWarehouseSettingRepository extends JpaRepository<ItemWareho
     List<ItemWarehouseSetting> findByItemItemIdAndWarehousePlantPlantIdAndStatus(
             UUID itemId, UUID plantId, ItemWarehouseSettingStatus status);
 
+    /** PF-1: the same rows for many items at once (MRP resolves the warehouses of a whole BOM level in one query). */
+    @EntityGraph(attributePaths = {"item", "warehouse", "warehouse.plant"})
+    List<ItemWarehouseSetting> findByItemItemIdInAndWarehousePlantPlantIdAndStatus(
+            Collection<UUID> itemIds, UUID plantId, ItemWarehouseSettingStatus status);
+
     @Query("""
             select s.item.itemId as itemId,
                    coalesce(sum(s.safetyStock), 0) as safetyStockQuantity,

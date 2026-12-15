@@ -186,3 +186,12 @@ Migration `V93`. Endpoint mới `GET /v1/planning-runs/{runId}/pending-qc-suppli
 
 **Quyết định cần nhớ:** chờ QC sản xuất **không** vào ảnh chụp này (PO chốt — chỉ hàng mua). Ảnh chụp là bằng chứng "lúc chạy có bao nhiêu
 đang chờ", không phải số dư sống: muốn số hiện tại thì xem hàng đợi QC mua (`GET /v1/purchase-qc`).
+
+## PF-1 — Chọn kho cho cả cấp BOM bằng một lần đọc (2026-12-15)
+
+Không migration, không đổi API, không đổi kết quả MRP. Đo trước khi sửa (2.000 vật tư, máy local, 23,2 s): 3.832 câu SQL lẻ
+và 3.828 lần auto-flush dò tổng **14,9 triệu** lượt entity (13,4 s) — hai câu cho **mỗi** vật tư con ở `MrpWarehouseResolutionService.resolve`.
+
+| # | Bất biến | Test bảo vệ |
+|---|---|---|
+| B292 | **Kho của vật tư trong MRP đọc theo cấp BOM, không theo từng vật tư.** Mỗi cấp gọi `MrpWarehouseResolutionService.prepare(plant, itemIds)` **một lần** cho mọi vật tư con của các BOM trong cấp (tập cha, kể cả dòng không nổ tới), cấp gốc chỉ khi có nhu cầu đi tới bậc cuối (không ánh xạ, không kho nhu cầu, không kho lượt). `prepare` = 2 câu: kho của nhà máy (trước, để association kho của thiết lập lấy từ persistence context) rồi thiết lập kho `ACTIVE` của mọi vật tư (`ItemLookupService.findActiveWarehouseSettingsInPlant(Collection, plant)`); nhà máy chỉ một kho `ACTIVE` ⇒ không đọc thiết lập. `resolve(context, …)` **không truy vấn**, giữ nguyên bậc thang DEC-03; vật tư ngoài context = không có thiết lập. 🔴 Đừng gọi lại `resolve(plant, item, role)` trong vòng lặp của MRP: mỗi truy vấn trong transaction của run auto-flush (dò) toàn bộ persistence context, vốn lớn dần trong lượt ⇒ chi phí theo bình phương số vật tư | `MrpCalculationServiceTest.calculate_preparesComponentWarehousesOncePerBomLevel_notOncePerComponent`, `MrpWarehouseResolutionServiceTest.prepare_readsEveryItemsSettingsInOneQuery_andResolveAsksNothingMore`, `.prepare_singleActiveWarehouse_skipsTheSettingsQuery` |

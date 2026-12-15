@@ -29,6 +29,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,7 +55,8 @@ class MrpCalculationServiceTest {
 
     @BeforeEach
     void setUp() {
-        lenient().when(warehouseResolutionService.resolve(any(), any(), any()))
+        lenient().when(warehouseResolutionService.resolve(
+                        nullable(MrpWarehouseResolutionService.Context.class), any(), any()))
                 .thenAnswer(invocation -> MrpWarehouseResolutionService.Resolution.resolved(
                         plantWarehouse, WarehouseResolutionSource.ITEM_WAREHOUSE_DEFAULT));
         service = new MrpCalculationService(
@@ -509,6 +511,45 @@ class MrpCalculationServiceTest {
                 .getOpenSupplyQuantities(any(), any(), anyCollection(), anyCollection());
         verify(purchaseOrderSupplyService, times(2))
                 .getOpenSupplyQuantities(any(), any(), anyCollection(), anyCollection());
+    }
+
+    /**
+     * PF-1 (C14/C15): the component warehouses of a BOM level are read once for every component, then resolved
+     * in memory. Resolving per component ran two queries each, and each query auto-flushed a persistence context
+     * that grows through the run — 3,828 flushes and 14.9 million entity checks for 2,000 items.
+     */
+    @Test
+    void calculate_preparesComponentWarehousesOncePerBomLevel_notOncePerComponent() {
+        Company company = company(UUID.randomUUID());
+        Plant plant = plant(UUID.randomUUID(), company);
+        Warehouse warehouse = warehouse(UUID.randomUUID(), plant);
+        Item product = item(UUID.randomUUID(), company, "FG", ItemType.FINISHED_GOOD);
+        Item firstComponent = item(UUID.randomUUID(), company, "RM1", ItemType.RAW_MATERIAL);
+        Item secondComponent = item(UUID.randomUUID(), company, "RM2", ItemType.RAW_MATERIAL);
+        PlanningDemand demand = demand(company, plant, warehouse, product, "10", LocalDate.now().plusDays(10));
+        MrpRun run = run(company, plant, warehouse);
+
+        when(bomLookupService.findActiveBoms(eq(company.getCompanyId()), anyCollection()))
+                .thenReturn(Map.of(product.getItemId(),
+                        bom(product, line(firstComponent, "1", "0"), line(secondComponent, "2", "0"))))
+                .thenReturn(Map.of());
+        when(inventoryAvailabilityService.getPlanningQuantities(itemIdsContaining(product.getItemId()), anyCollection()))
+                .thenReturn(Map.of(product.getItemId(), qty("0", "0", "0", "0", "0", 0)));
+        when(inventoryAvailabilityService.getPlanningQuantities(itemIdsContaining(firstComponent.getItemId()), anyCollection()))
+                .thenReturn(Map.of());
+        when(routingLookupService.findActiveRoutingSummaries(eq(company.getCompanyId()), anyCollection()))
+                .thenReturn(Map.of(product.getItemId(), routing("RT-PROD", "1")));
+
+        MrpCalculationService.MrpCalculationResult result =
+                service.calculate(run, List.of(demand), List.of(warehouse.getWarehouseId()));
+
+        assertThat(result.requirements()).hasSize(3);
+        verify(warehouseResolutionService, times(1)).prepare(any(), anyCollection());
+        verify(warehouseResolutionService).prepare(eq(plant), argThat(ids -> ids.size() == 2
+                && ids.containsAll(List.of(firstComponent.getItemId(), secondComponent.getItemId()))));
+        verify(warehouseResolutionService, times(2)).resolve(
+                nullable(MrpWarehouseResolutionService.Context.class), any(), eq(MrpWarehouseResolutionService.Role.SUPPLY));
+        verify(warehouseResolutionService, never()).resolve(any(Plant.class), any(), any());
     }
 
     @Test

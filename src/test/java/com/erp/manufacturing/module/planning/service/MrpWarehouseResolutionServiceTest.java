@@ -32,6 +32,10 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -211,12 +215,49 @@ class MrpWarehouseResolutionServiceTest {
         assertThat(resolution.blockingMessage()).isEqualTo(PlanningMessageCode.AMBIGUOUS_WAREHOUSE_POLICY);
     }
 
+    /**
+     * PF-1: one prepare reads the plant's warehouses and the settings of every item once; resolving each item
+     * afterwards asks the database nothing, and an item's settings never leak onto another item.
+     */
+    @Test
+    void prepare_readsEveryItemsSettingsInOneQuery_andResolveAsksNothingMore() {
+        Warehouse first = warehouse(WarehouseType.RAW_MATERIAL, OrganizationStatus.ACTIVE);
+        Warehouse second = warehouse(WarehouseType.RAW_MATERIAL, OrganizationStatus.ACTIVE);
+        activeWarehouses(first, second);
+        Item otherRawMaterial = item(ItemType.RAW_MATERIAL);
+        when(settingRepository.findByItemItemIdInAndWarehousePlantPlantIdAndStatus(
+                List.of(rawMaterial.getItemId(), otherRawMaterial.getItemId()), plant.getPlantId(),
+                ItemWarehouseSettingStatus.ACTIVE))
+                .thenReturn(List.of(setting(first, true, false)));
+
+        var context = service.prepare(plant, List.of(rawMaterial.getItemId(), otherRawMaterial.getItemId()));
+        var configured = service.resolve(context, rawMaterial, MrpWarehouseResolutionService.Role.SUPPLY);
+        var unconfigured = service.resolve(context, otherRawMaterial, MrpWarehouseResolutionService.Role.SUPPLY);
+
+        assertThat(configured.warehouse()).isSameAs(first);
+        assertThat(configured.source()).isEqualTo(WarehouseResolutionSource.ITEM_WAREHOUSE_DEFAULT);
+        assertThat(unconfigured.blockingMessage()).isEqualTo(PlanningMessageCode.AMBIGUOUS_WAREHOUSE_POLICY);
+        verify(warehouseRepository, times(1)).findByPlantPlantId(plant.getPlantId());
+        verify(settingRepository, times(1)).findByItemItemIdInAndWarehousePlantPlantIdAndStatus(any(), any(), any());
+        verifyNoMoreInteractions(warehouseRepository, settingRepository);
+    }
+
+    /** A plant with one active warehouse never needs the settings, so prepare does not read them. */
+    @Test
+    void prepare_singleActiveWarehouse_skipsTheSettingsQuery() {
+        activeWarehouses(warehouse(WarehouseType.RAW_MATERIAL, OrganizationStatus.ACTIVE));
+
+        service.prepare(plant, List.of(rawMaterial.getItemId()));
+
+        verify(settingRepository, never()).findByItemItemIdInAndWarehousePlantPlantIdAndStatus(any(), any(), any());
+    }
+
     private void activeWarehouses(Warehouse... warehouses) {
         when(warehouseRepository.findByPlantPlantId(plant.getPlantId())).thenReturn(List.of(warehouses));
     }
 
     private void settings(ItemWarehouseSetting... settings) {
-        lenient().when(settingRepository.findByItemItemIdAndWarehousePlantPlantIdAndStatus(
+        lenient().when(settingRepository.findByItemItemIdInAndWarehousePlantPlantIdAndStatus(
                         any(), any(), any()))
                 .thenReturn(List.of(settings));
     }

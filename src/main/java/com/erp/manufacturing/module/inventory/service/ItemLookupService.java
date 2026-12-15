@@ -104,12 +104,16 @@ public class ItemLookupService {
     }
 
     /**
-     * {@code ACTIVE} item–warehouse settings of one item in the warehouses of one plant (planning's warehouse
-     * resolution, rule C7). The warehouse's own status is not filtered here; the caller decides.
+     * {@code ACTIVE} item–warehouse settings of these items in the warehouses of one plant (planning's warehouse
+     * resolution, rule C7), in one query. The warehouse's own status is not filtered here; the caller decides.
+     * PF-1: batch instead of one item per call — MRP called the per-item form once per BOM component.
      */
     @Transactional(readOnly = true)
-    public List<ItemWarehouseSetting> findActiveWarehouseSettingsInPlant(UUID itemId, UUID plantId) {
-        return settingRepository.findByItemItemIdAndWarehousePlantPlantIdAndStatus(
-                itemId, plantId, ItemWarehouseSettingStatus.ACTIVE);
+    public List<ItemWarehouseSetting> findActiveWarehouseSettingsInPlant(Collection<UUID> itemIds, UUID plantId) {
+        if (itemIds.isEmpty()) {
+            return List.of();
+        }
+        return settingRepository.findByItemItemIdInAndWarehousePlantPlantIdAndStatus(
+                itemIds, plantId, ItemWarehouseSettingStatus.ACTIVE);
     }
 }
