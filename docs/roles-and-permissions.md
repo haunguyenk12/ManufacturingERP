@@ -363,6 +363,10 @@ OPERATOR **không** phê duyệt, **không** cấu hình hệ thống.
 > Người xuất/nhập không được tự duyệt phần vượt định mức hoặc thành phẩm của chính mình, và người
 > sản xuất không được tự cho hàng của mình qua QC — cả bốn quyền này chỉ cấp cho ADMIN và MANAGER
 > (`V24`, `V27`, `V66`).
+>
+> **FX-1215 (2026-12-14):** ngoài việc tách quyền, hệ thống còn **chặn người tạo Production Receipt tự duyệt phiếu của chính mình**,
+> kể cả khi người đó có `PERM_PRODUCTION_RECEIPT_APPROVE` và kể cả ADMIN (`403 PERMISSION_DENIED`). Không đổi quyền nào; vai trò
+> có cả `_MANAGE` lẫn `_APPROVE` (vd Production Supervisor trong bộ demo) vẫn duyệt được phiếu do **người khác** tạo.
 
 ### Reports
 | Quyền | Mô tả |

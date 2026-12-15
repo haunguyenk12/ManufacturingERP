@@ -248,7 +248,12 @@ pf "SMOKE-6" "sau submit -> PENDING_APPROVAL" \
     "$(call POST "/v1/work-orders/$WO/production-receipts/$RCP_ID/submit" "$(rcpt_versions "$WO" "$RCP_ID")" | rid status)" "PENDING_APPROVAL"
 
 # Phản hồi của approve mang luôn lotId và outputLotStatus, nên không phải tra lô theo mã.
-APPROVED=$(call POST "/v1/work-orders/$WO/production-receipts/$RCP_ID/approve" "$(rcpt_versions "$WO" "$RCP_ID")")
+# FX-1215 (B228): người tạo phiếu không được tự duyệt, kể cả ADMIN — duyệt bằng tài khoản Giám đốc nhà máy.
+APPROVER_TOKEN=$(curl -sS -X POST "$BASE_URL/auth/v1/login" -H "Content-Type: application/json; charset=utf-8" \
+    -d "{\"username\":\"director\",\"password\":\"$DEMO_PASSWORD\"}" | rid accessToken)
+[ -n "$APPROVER_TOKEN" ] || die "không đăng nhập được director để duyệt phiếu nhập kho thành phẩm"
+RCP_BODY=$(rcpt_versions "$WO" "$RCP_ID")
+APPROVED=$(TOKEN="$APPROVER_TOKEN" call POST "/v1/work-orders/$WO/production-receipts/$RCP_ID/approve" "$RCP_BODY")
 LOT_ID=$(echo "$APPROVED" | rid lotId)
 info "phiếu nhập kho -> APPROVED, lô $DEMO_OUTPUT_LOT ($LOT_ID)"
 

@@ -712,7 +712,7 @@ Xem lịch sử: `GET /api/v1/material-issues?plantId={…}&workOrderId={…}` (
 | `409 OVER_BOM_APPROVAL_REQUIRED` | Nhiều dòng cùng một component cộng lại vượt định mức giữa chừng — gửi lại thành một đề nghị Over-BOM |
 | `400 APPROVAL_REASON_REQUIRED` | `reject`/`cancel` thiếu `reason` |
 | `400 VALIDATION_ERROR` field `reason` | lý do ngắn hơn 5 hoặc dài hơn 2000 ký tự (G8b) |
-| `403 PERMISSION_DENIED` | tự duyệt không có `OVERRIDE`; huỷ phiếu của người khác (G8b) |
+| `403 PERMISSION_DENIED` | tự duyệt không có `OVERRIDE`; huỷ phiếu của người khác (G8b). Phiếu nhập thành phẩm: người tạo tự duyệt (FX-1215) |
 
 ---
 
@@ -816,6 +816,11 @@ Body bước ① (**phẳng, không phải `lines[]`**):
 ```
 
 Từ chối: `POST .../{rid}/reject` body `{"expectedVersion", "expectedWorkOrderVersion", "reason"}` (lý do 5–2000 ký tự).
+
+> 🔴 **FX-1215 (2026-12-14) — người tạo phiếu không được tự duyệt, kể cả ADMIN.** Bước ③ do người tạo gọi ⇒ `403 PERMISSION_DENIED`,
+> phiếu vẫn `PENDING_APPROVAL`, không biến động kho, version không đổi. `allowedActions` của người tạo **không còn `APPROVE`** (vẫn có
+> `REJECT` nếu có quyền duyệt). Để khoá nút kèm lý do: `allowedActions` không có `APPROVE` **và** `createdByUsername` = `username` của người đang đăng nhập (`GET /api/auth/v1/me`).
+> Thay câu trả lời FE Q10 trước đây ("tự duyệt được").
 
 #### G9a (2026-10-21) — vòng đời đầy đủ, version, hạn mức nhập
 
