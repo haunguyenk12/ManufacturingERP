@@ -663,6 +663,9 @@ Từ `BLOCKED` vẫn **reserve tiếp được** để thoát ra — đó là đ
 - **Mới:** `GET /material-issues/{I}` → `{issue, decisionContext[]}` (required / gross / batch / `extraRequestedQuantity` chỉ khi chờ duyệt / tồn hiện tại).
 - **Mới:** `GET /work-orders/{W}/material-issue-candidates?componentLineId=&mode=NORMAL|SUPPLEMENTAL` — nguồn cấp + số gợi ý.
 - `MaterialIssueResponse` thêm `version`, `workOrderVersion`, `supplemental`, `requestedByUserId`, `cancellationReason`.
+- **`FX-1223`:** `MaterialIssueResponse` thêm `allowedActions` (`string[]`, tính cho người đang gọi; ở chi tiết là `issue.allowedActions`). Chỉ có giá trị khi
+  phiếu `PENDING_APPROVAL`, còn lại là `[]`. `REJECT`: người gọi có `PERM_MATERIAL_ISSUE_APPROVE`. `APPROVE`: thêm điều kiện lệnh SX đang `RELEASED`/`IN_PROGRESS`,
+  và người gọi không phải người tạo phiếu hoặc có `PERM_MATERIAL_ISSUE_OVERRIDE`. Chỉ để hiển thị nút; lệnh duyệt / từ chối vẫn tự kiểm tra. Chưa có `CANCEL`.
 - Đọc phiếu (list, chi tiết) mở cho `MANAGE` **hoặc** `APPROVE` **hoặc** `OVERRIDE`. List nhà máy thêm `search` + `fromDate`/`toDate` (ngày nhà máy trên `requestedAt`).
 
 #### 🔴 Xuất vượt định mức (Over-BOM) nay là hai bước — `DEC-09`
@@ -1646,12 +1649,14 @@ Field mới trên phiếu: `code`, `version`, `receivedDate`, `reference`, `comp
 | Tạo nháp (server cấp mã) | `POST /sales-orders/v1/drafts` — `{companyId, plantId, customerId, customerReference?, orderDate, note?, lines[1..500]{itemId, orderedQuantity, dueDate}}` | **201**, `orderNo` = `SO-000001`…; khách ACTIVE cùng Công ty; chỉ `FINISHED_GOOD`/`WIP`; tối đa 6 số lẻ; lỗi ngày ở `lines[i].dueDate` |
 | Sửa nháp | `PATCH /sales-orders/v1/{id}/draft` — `{expectedVersion, customerId, customerReference?, orderDate, note?, lines[]}` | **Thay toàn bộ**: field vắng = xoá (khác `PATCH /{id}` cũ) |
 | Xác nhận / huỷ | `POST .../{id}/confirm` body tuỳ chọn `{expectedVersion}` · `POST .../{id}/cancel` body tuỳ chọn `{expectedVersion?, reason}` | Huỷ trả hết tồn đơn đang giữ; gửi body thì `reason` bắt buộc |
-| Danh sách | `GET /sales-orders/v1?…&search=&orderDateFrom/To=&dueDateFrom/To=` | `search` gồm mã đơn, tên/mã khách, tham chiếu; khoảng ngày cần theo **ngày cần sớm nhất**; mỗi dòng có `earliestDueDate`/`latestDueDate`/`lineCount` |
+| Danh sách | `GET /sales-orders/v1?…&search=&orderDateFrom/To=&dueDateFrom/To=` | `search` gồm mã đơn, tên/mã khách, tham chiếu; khoảng ngày cần theo **ngày cần sớm nhất**; mỗi dòng có `earliestDueDate`/`latestDueDate`/`lineCount` và `earliestOpenDueDate` (`FX-1223`, xem dưới) |
 | Chi tiết | `GET /sales-orders/v1/{id}` | Mỗi dòng: `heldStockQuantity`, `workOrderCoveredQuantity`, `producedQuantity` (**null**), `qcAcceptedQuantity`, `deliveredQuantity` (**null** tới `G10b`; nay là tổng phiếu giao đã ghi sổ, `null` với đơn cũ), `uncoveredQuantity`, `metricsEvidence`; `linkedDocuments[]` (lệnh SX) |
 | Giữ tồn | `GET .../{id}/lines/{lineId}/allocation-candidates?warehouseId=` · `POST .../{id}/reservations {expectedVersion, salesOrderLineId, warehouseId, lotId?, quantity}` · `POST .../{id}/reservations/{rid}/release {expectedVersion, reason?}` · `GET .../{id}/reservations` | Bỏ `lotId` ⇒ FEFO; response giữ/bỏ giữ trả `{reservations[], salesOrder}` (version mới); vượt phần chưa phủ ⇒ `409 PLANNED_QUANTITY_EXCEEDED` |
 | Nhu cầu hoạch định | `GET /sales-orders/v1/planning-demands?…&uncoveredOnly=true` | Thêm `heldStockQuantity`, `workOrderCoveredQuantity`, `uncoveredQuantity` |
 
 > 🔴 `uncoveredQuantity = max(0, ordered − max(qcAccepted, delivered) − heldStock − workOrderCovered)` (`G10b`; trước đó không có `delivered`). `fulfilledQuantity` = QC chấp nhận, **không** phải đã giao.
+> `earliestOpenDueDate` (`FX-1223`, danh sách và chi tiết): ngày cần sớm nhất của các dòng còn `openQuantity > 0`, `null` khi không còn dòng nào mở.
+> `openQuantity = ordered − fulfilled` nên "mở" nghĩa là **QC chưa nhận đủ**, không phải chưa giao đủ. `dueDateFrom`/`dueDateTo` vẫn lọc theo `earliestDueDate`.
 > 🔴 Tồn khả dụng ở mọi màn hình nay trừ cả phần đơn bán đang giữ; `GET /v1/inventory/reservations` có dòng `ownerType = "SALES_ORDER"` (field lệnh SX `null`).
 > Đổi trạng thái lô đang bị đơn giữ ⇒ `409 RESERVED_STOCK` — bỏ giữ trước.
 

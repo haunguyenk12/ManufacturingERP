@@ -56,7 +56,8 @@ public class ManufacturingExecutionMapper {
     public MaterialIssueResponse toResponse(MaterialIssue issue,
                                             List<MaterialIssueLine> lines,
                                             Map<UUID, String> usernames,
-                                            Map<UUID, String> lotCodes) {
+                                            Map<UUID, String> lotCodes,
+                                            List<String> allowedActions) {
         return new MaterialIssueResponse(
                 issue.getIssueId(),
                 issue.getCode(),
@@ -80,21 +81,24 @@ public class ManufacturingExecutionMapper {
                 issue.getWorkOrder().getVersion(),
                 issue.isSupplemental(),
                 issue.getCreatedBy(),
-                issue.getCancellationReason());
+                issue.getCancellationReason(),
+                allowedActions);
     }
 
     public MaterialIssueResponse toResponse(MaterialIssue issue,
                                             Map<UUID, String> usernames,
-                                            Map<UUID, String> lotCodes) {
-        return toResponse(issue, issue.getLines(), usernames, lotCodes);
+                                            Map<UUID, String> lotCodes,
+                                            List<String> allowedActions) {
+        return toResponse(issue, issue.getLines(), usernames, lotCodes, allowedActions);
     }
 
     public MaterialIssueResponse toResponse(MaterialIssue issue,
                                             Map<UUID, List<MaterialIssueLine>> linesByIssue,
                                             Map<UUID, String> usernames,
-                                            Map<UUID, String> lotCodes) {
+                                            Map<UUID, String> lotCodes,
+                                            List<String> allowedActions) {
         return toResponse(issue, linesByIssue.getOrDefault(issue.getIssueId(), List.of()),
-                usernames, lotCodes);
+                usernames, lotCodes, allowedActions);
     }
 
     /**

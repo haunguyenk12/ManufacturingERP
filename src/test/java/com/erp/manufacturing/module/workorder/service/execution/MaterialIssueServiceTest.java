@@ -22,6 +22,7 @@ import com.erp.manufacturing.module.inventory.service.InventoryMovementResult;
 import com.erp.manufacturing.module.inventory.service.InventoryMovementService;
 import com.erp.manufacturing.module.organization.domain.*;
 import com.erp.manufacturing.module.organization.service.OrganizationLookupService;
+import com.erp.manufacturing.module.organization.security.PermissionGuard;
 import com.erp.manufacturing.module.user.service.UserLookupService;
 import com.erp.manufacturing.module.workorder.domain.*;
 import com.erp.manufacturing.module.workorder.dto.execution.MaterialIssueVersionedDecisionRequest;
@@ -81,6 +82,7 @@ class MaterialIssueServiceTest {
     @Mock WorkOrderIdempotencyRecordRepository idempotencyRecordRepository;
     @Mock ProductionExecutionRepository productionExecutionRepository;
     @Mock SecurityAuditorAware auditorAware;
+    @Mock PermissionGuard permissionGuard;
 
     MaterialIssueService service;
 
@@ -105,7 +107,8 @@ class MaterialIssueServiceTest {
                 new WorkOrderIdempotency(idempotencyRecordRepository,
                         new IdempotencySupport(new ObjectMapper().findAndRegisterModules())),
                 productionExecutionRepository,
-                auditorAware);
+                auditorAware,
+                permissionGuard);
     }
 
     @AfterEach
@@ -550,6 +553,106 @@ class MaterialIssueServiceTest {
 
         assertThat(context.extraRequestedQuantity()).isNull();
         assertThat(context.batchRequestedQuantity()).isEqualByComparingTo("12");
+    }
+
+    // ── FX-1223: allowedActions ────────────────────────────────────────────────────────────────────
+
+    private void granted(WorkOrder workOrder, String... permissions) {
+        for (String permission : permissions) {
+            when(permissionGuard.hasResourceAccess(any(), eq(permission), eq("PLANT"),
+                    eq(workOrder.getPlant().getPlantId()))).thenReturn(true);
+        }
+    }
+
+    private List<String> allowedActionsOf(MaterialIssue issue) {
+        when(issueRepository.findWithLinesByIssueId(issue.getIssueId())).thenReturn(Optional.of(issue));
+        return service.getDetail(issue.getIssueId()).issue().allowedActions();
+    }
+
+    private MaterialIssue pendingIssueBy(UUID requester, WorkOrder workOrder) {
+        freeStockIsPlentiful();
+        MaterialIssue pending = pendingIssue(workOrder, workOrder.getComponentLines().get(0),
+                workOrder.getOutputWarehouse(), new BigDecimal("12"));
+        pending.setCreatedBy(requester);
+        return pending;
+    }
+
+    @Test
+    void allowedActions_pendingRequestOfSomeoneElse_offersBothDecisionsToAnApprover() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.RELEASED, new BigDecimal("10"));
+        MaterialIssue pending = pendingIssueBy(UUID.randomUUID(), workOrder);
+        actingAs(UUID.randomUUID());
+        granted(workOrder, "PERM_MATERIAL_ISSUE_APPROVE");
+
+        assertThat(allowedActionsOf(pending)).containsExactly("APPROVE", "REJECT");
+    }
+
+    @Test
+    void allowedActions_withoutTheApprovePermission_offersNothing() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.RELEASED, new BigDecimal("10"));
+        MaterialIssue pending = pendingIssueBy(UUID.randomUUID(), workOrder);
+
+        assertThat(allowedActionsOf(pending)).isEmpty();
+    }
+
+    /** Same rule as {@code approve_ownRequestWithoutOverride_*}; rejecting your own request is not restricted. */
+    @Test
+    void allowedActions_ownRequest_offersApproveOnlyWithOverride() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.RELEASED, new BigDecimal("10"));
+        UUID me = UUID.randomUUID();
+        MaterialIssue pending = pendingIssueBy(me, workOrder);
+        actingAs(me);
+        granted(workOrder, "PERM_MATERIAL_ISSUE_APPROVE");
+
+        assertThat(allowedActionsOf(pending)).containsExactly("REJECT");
+
+        granted(workOrder, "PERM_MATERIAL_ISSUE_OVERRIDE");
+        assertThat(allowedActionsOf(pending)).containsExactly("APPROVE", "REJECT");
+    }
+
+    /** Approving posts stock, so it needs an executable work order; rejecting does not. */
+    @Test
+    void allowedActions_workOrderNoLongerExecutable_offersOnlyReject() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.COMPLETED, new BigDecimal("10"));
+        MaterialIssue pending = pendingIssueBy(UUID.randomUUID(), workOrder);
+        actingAs(UUID.randomUUID());
+        granted(workOrder, "PERM_MATERIAL_ISSUE_APPROVE");
+
+        assertThat(allowedActionsOf(pending)).containsExactly("REJECT");
+    }
+
+    @Test
+    void allowedActions_decidedIssue_isEmptyWithoutAskingForAnyPermission() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.RELEASED, new BigDecimal("10"));
+        MaterialIssue posted = pendingIssueBy(UUID.randomUUID(), workOrder);
+        posted.markPosted(Instant.now(), null);
+        MaterialIssue rejected = pendingIssueBy(UUID.randomUUID(), workOrder);
+        rejected.reject(Instant.now(), null, "Not needed");
+
+        assertThat(allowedActionsOf(posted)).isEmpty();
+        assertThat(allowedActionsOf(rejected)).isEmpty();
+        verifyNoInteractions(permissionGuard);
+    }
+
+    /** Rules C14/C15: one check per permission for the whole page, and each row judged on its own requester. */
+    @Test
+    void list_pageOfPendingRequests_checksEachPermissionOnceForThePlant() {
+        WorkOrder workOrder = workOrder(WorkOrderStatus.RELEASED, new BigDecimal("10"));
+        UUID me = UUID.randomUUID();
+        MaterialIssue mine = pendingIssueBy(me, workOrder);
+        MaterialIssue theirs = pendingIssueBy(UUID.randomUUID(), workOrder);
+        UUID plantId = workOrder.getPlant().getPlantId();
+        actingAs(me);
+        granted(workOrder, "PERM_MATERIAL_ISSUE_APPROVE");
+        when(issueRepository.findByPlant(eq(plantId), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(mine, theirs)));
+
+        var page = service.listByPlant(plantId, null, MaterialIssueStatus.PENDING_APPROVAL, null, null, null,
+                PageRequest.of(0, 20));
+
+        assertThat(page.content()).extracting(MaterialIssueResponse::allowedActions)
+                .containsExactly(List.of("REJECT"), List.of("APPROVE", "REJECT"));
+        verify(permissionGuard, times(2)).hasResourceAccess(any(), any(), any(), any());
     }
 
     private MaterialIssue pendingIssueNamingLotById(WorkOrder workOrder,

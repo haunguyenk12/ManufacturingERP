@@ -16,6 +16,9 @@ import java.util.UUID;
  * <p>G10a: {@code deliveryBaselineKnown} (D3) — {@code false} on orders already past DRAFT when V86 ran, which can
  * never be delivered or invoiced; {@code deliveryBaselineUnknownReason} is {@code null} when known. {@code commercial}
  * is absent unless the caller may see sales prices (D6).
+ *
+ * <p>FX-1223: {@code earliestOpenDueDate} — {@code earliestDueDate} over the lines that still have
+ * {@code openQuantity > 0} only; {@code null} when none has. Filled wherever {@code earliestDueDate} is.
  */
 public record SalesOrderResponse(
         UUID salesOrderId,
@@ -42,7 +45,8 @@ public record SalesOrderResponse(
         List<SalesOrderLinkedDocumentResponse> linkedDocuments,
         boolean deliveryBaselineKnown,
         String deliveryBaselineUnknownReason,
-        @JsonInclude(JsonInclude.Include.NON_NULL) SalesOrderCommercialResponse commercial
+        @JsonInclude(JsonInclude.Include.NON_NULL) SalesOrderCommercialResponse commercial,
+        LocalDate earliestOpenDueDate
 ) {
     public static final String LEGACY_ORDER = "LEGACY_ORDER";
 
@@ -55,6 +59,6 @@ public record SalesOrderResponse(
                               List<SalesOrderLinkedDocumentResponse> linkedDocuments) {
         this(salesOrderId, companyId, companyCode, plantId, plantCode, orderNo, customerName, orderDate, status, note,
                 createdAt, updatedAt, version, lines, customerId, customerCode, customerReference, cancelReason,
-                earliestDueDate, latestDueDate, lineCount, linkedDocuments, true, null, null);
+                earliestDueDate, latestDueDate, lineCount, linkedDocuments, true, null, null, null);
     }
 }

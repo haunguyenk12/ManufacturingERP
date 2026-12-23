@@ -36,7 +36,12 @@ public record MaterialIssueResponse(
         /** G8b: who made the request (the document's creator); only they may withdraw it. */
         UUID requestedByUserId,
         /** G8b: why the requester withdrew it; {@code null} unless {@code CANCELLED} by them. */
-        String cancellationReason
+        String cancellationReason,
+        /**
+         * FX-1223: the decisions the caller may make now — {@code APPROVE}, {@code REJECT}; empty unless
+         * {@code PENDING_APPROVAL}. A UX hint; every command checks again.
+         */
+        List<String> allowedActions
 ) {
 
     /** Shape before G8b. */
@@ -45,6 +50,7 @@ public record MaterialIssueResponse(
                                  String note, List<MaterialIssueLineResponse> lines, Instant requestedAt,
                                  Instant decidedAt, UUID decidedBy, String rejectionReason) {
         this(issueId, code, workOrderId, workOrderCode, status, idempotencyKey, traceId, postedAt, createdByUsername,
-                note, lines, requestedAt, decidedAt, decidedBy, rejectionReason, null, null, false, null, null);
+                note, lines, requestedAt, decidedAt, decidedBy, rejectionReason, null, null, false, null, null,
+                List.of());
     }
 }

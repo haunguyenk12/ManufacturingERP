@@ -87,6 +87,7 @@
 | [FX-1207](FX-1207.md) | FX-1207 Đọc nhà cung cấp theo Company hoặc Plant (như vật tư, khách hàng), để Buyer theo nhà máy lập được PO / chuyển BUY (2026-12-07) | 1.3 |
 | [FX-1211](FX-1211.md) | FX-1211 Đọc BOM và Routing theo Company hoặc Plant (như vật tư, khách hàng, nhà cung cấp), để Planner theo nhà máy xem được; kèm ma trận quyền 344 API cho FE (2026-12-11) | 2.6 |
 | [FX-1215](FX-1215.md) | FX-1215 Người tạo phiếu nhập thành phẩm không được tự duyệt, kể cả ADMIN (403 `PERMISSION_DENIED`, `allowedActions` bỏ `APPROVE`); script demo duyệt bằng `director` (2026-12-14) | 2.4 |
+| [FX-1223](FX-1223.md) | FX-1223 Hai trường cho dashboard FE: `earliestOpenDueDate` trên đơn bán, `allowedActions` trên phiếu xuất vật tư (2026-12-23) | 2.0 |
 | [NEXT_PHASE_PLAN-G2-G11](NEXT_PHASE_PLAN-G2-G11.md) | Roadmap `G2`–`G11` nguyên văn (file `NEXT_PHASE_PLAN.md` cũ ở gốc repo, chuyển 2026-11-12). Tham chiếu "`NEXT_PHASE_PLAN.md §9`…`§18`" trỏ vào đây | 284 |
 | [PF-1](PF-1.md) | PF-1 MRP chọn kho theo cấp BOM thay vì từng vật tư: 3.832 → 41 câu SQL mỗi lượt, 2.000 vật tư 19,4 s → 1,1 s, 5.000 vật tư 110 s → 2,6 s trên máy local, kết quả MRP không đổi (2026-12-15) | 5.2 |
 | [PF-2](PF-2.md) | PF-2 Danh sách lệnh sản xuất hết N+1: trang 20 lệnh 61 → 13 câu SQL, 70 → 43 ms trên máy, response giống hệt (2026-12-15) | 3.6 |

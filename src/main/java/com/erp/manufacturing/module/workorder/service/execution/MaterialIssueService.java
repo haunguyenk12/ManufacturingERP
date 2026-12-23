@@ -15,6 +15,7 @@ import com.erp.manufacturing.module.inventory.service.InventoryLotLookupService;
 import com.erp.manufacturing.module.inventory.service.InventoryMovementResult;
 import com.erp.manufacturing.module.inventory.service.InventoryMovementService;
 import com.erp.manufacturing.module.organization.domain.Warehouse;
+import com.erp.manufacturing.module.organization.security.PermissionGuard;
 import com.erp.manufacturing.module.user.service.UserLookupService;
 import com.erp.manufacturing.module.workorder.domain.*;
 import com.erp.manufacturing.module.workorder.dto.execution.MaterialIssueFlatRequest;
@@ -40,6 +41,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,9 +49,11 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -58,6 +62,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MaterialIssueService {
 
+    private static final String APPROVE_PERMISSION = "PERM_MATERIAL_ISSUE_APPROVE";
     private static final String OVERRIDE_PERMISSION = "PERM_MATERIAL_ISSUE_OVERRIDE";
 
     private final MaterialIssueRepository materialIssueRepository;
@@ -76,6 +81,7 @@ public class MaterialIssueService {
     private final WorkOrderIdempotency idempotencyRecords;
     private final ProductionExecutionRepository productionExecutionRepository;
     private final SecurityAuditorAware auditorAware;
+    private final PermissionGuard permissionGuard;
 
     @Transactional
     @PreAuthorize("@workOrderPermissionGuard.hasWorkOrderAccess(authentication, 'PERM_MATERIAL_ISSUE_MANAGE', #workOrderId)")
@@ -272,13 +278,46 @@ public class MaterialIssueService {
         Map<UUID, String> lotCodes = lotCodesOf(linesByIssue.values().stream()
                 .flatMap(List::stream)
                 .toList());
-        return PageResult.from(page.map(
-                issue -> mapper.toResponse(issue, linesByIssue, usernames, lotCodes)));
+        Map<UUID, Set<String>> grantedByPlant = new HashMap<>();
+        return PageResult.from(page.map(issue -> mapper.toResponse(issue, linesByIssue, usernames, lotCodes,
+                allowedActions(issue, grantedByPlant))));
     }
 
     /** Resolves the author username and the lot codes of a single issue document in one query each. */
     private MaterialIssueResponse toResponse(MaterialIssue issue) {
-        return mapper.toResponse(issue, usernamesOf(List.of(issue)), lotCodesOf(issue.getLines()));
+        return mapper.toResponse(issue, usernamesOf(List.of(issue)), lotCodesOf(issue.getLines()),
+                allowedActions(issue, new HashMap<>()));
+    }
+
+    /**
+     * Which decisions the caller may make on the issue now (FX-1223): the conditions of {@link #approve} and
+     * {@link #reject}. A convenience for the buttons — both commands still check everything themselves.
+     *
+     * @param grantedByPlant the caller's decision permissions, filled once per plant so a page of pending
+     *        issues never checks them per row; a decided issue needs no permission check at all
+     */
+    private List<String> allowedActions(MaterialIssue issue, Map<UUID, Set<String>> grantedByPlant) {
+        if (!issue.isPendingApproval()) {
+            return List.of();
+        }
+        WorkOrder workOrder = issue.getWorkOrder();
+        Set<String> granted = grantedByPlant.computeIfAbsent(
+                workOrder.getPlant().getPlantId(), this::grantedDecisionPermissions);
+        if (!granted.contains(APPROVE_PERMISSION)) {
+            return List.of();
+        }
+        UUID actor = auditorAware.getCurrentAuditor().orElse(null);
+        boolean requester = actor != null && actor.equals(issue.getCreatedBy());
+        return workOrder.canExecute() && (!requester || granted.contains(OVERRIDE_PERMISSION))
+                ? List.of("APPROVE", "REJECT")
+                : List.of("REJECT");
+    }
+
+    private Set<String> grantedDecisionPermissions(UUID plantId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return List.of(APPROVE_PERMISSION, OVERRIDE_PERMISSION).stream()
+                .filter(permission -> permissionGuard.hasResourceAccess(authentication, permission, "PLANT", plantId))
+                .collect(Collectors.toSet());
     }
 
     /** One query for the whole page (rule C14) — never one lookup per row. */

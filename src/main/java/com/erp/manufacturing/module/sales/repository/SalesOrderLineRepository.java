@@ -88,14 +88,20 @@ public interface SalesOrderLineRepository extends JpaRepository<SalesOrderLine, 
         UUID getSalesOrderId();
         LocalDate getEarliestDueDate();
         LocalDate getLatestDueDate();
+        LocalDate getEarliestOpenDueDate();
         Long getLineCount();
     }
 
-    /** List summary of a page of orders in one query (G6a, FE R03 — no detail call per row). */
+    /**
+     * List summary of a page of orders in one query (G6a, FE R03 — no detail call per row).
+     * {@code earliestOpenDueDate} (FX-1223) skips lines with nothing open: {@code min} ignores the {@code null}
+     * the {@code case} gives them, so it is {@code null} when no line is open.
+     */
     @Query("""
             select l.salesOrder.salesOrderId as salesOrderId,
                    min(l.dueDate)            as earliestDueDate,
                    max(l.dueDate)            as latestDueDate,
+                   min(case when l.orderedQuantity > l.fulfilledQuantity then l.dueDate end) as earliestOpenDueDate,
                    count(l)                  as lineCount
             from SalesOrderLine l
             where l.salesOrder.salesOrderId in :salesOrderIds

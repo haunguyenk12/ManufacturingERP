@@ -632,6 +632,7 @@ class SalesOrderServiceTest {
         when(summary.getSalesOrderId()).thenReturn(order.getSalesOrderId());
         when(summary.getEarliestDueDate()).thenReturn(ORDER_DATE.plusDays(5));
         when(summary.getLatestDueDate()).thenReturn(ORDER_DATE.plusDays(9));
+        when(summary.getEarliestOpenDueDate()).thenReturn(ORDER_DATE.plusDays(7));
         when(summary.getLineCount()).thenReturn(2L);
         when(salesOrderLineRepository.summarizeByOrderIds(List.of(order.getSalesOrderId())))
                 .thenReturn(List.of(summary));
@@ -643,6 +644,7 @@ class SalesOrderServiceTest {
         SalesOrderResponse row = page.content().get(0);
         assertThat(row.earliestDueDate()).isEqualTo(ORDER_DATE.plusDays(5));
         assertThat(row.latestDueDate()).isEqualTo(ORDER_DATE.plusDays(9));
+        assertThat(row.earliestOpenDueDate()).isEqualTo(ORDER_DATE.plusDays(7));
         assertThat(row.lineCount()).isEqualTo(2);
         assertThat(row.lines()).isEmpty();
         verify(salesOrderLineRepository, times(1)).summarizeByOrderIds(anyCollection());

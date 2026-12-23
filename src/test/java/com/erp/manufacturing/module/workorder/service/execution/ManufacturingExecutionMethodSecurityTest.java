@@ -627,7 +627,8 @@ class ManufacturingExecutionMethodSecurityTest {
                                                   WorkOrderCostAccumulatorService costAccumulatorService,
                                                   InventoryLotLookupService inventoryLotLookupService,
                                                   ProductionExecutionRepository productionExecutionRepository,
-                                                  SecurityAuditorAware auditorAware) {
+                                                  SecurityAuditorAware auditorAware,
+                                                  PermissionGuard permissionGuard) {
             return new MaterialIssueService(
                     issueRepository, issueLineRepository, reservationService, movementService,
                     wipTransactionService, workOrderPermissionGuard, support,
@@ -635,7 +636,7 @@ class ManufacturingExecutionMethodSecurityTest {
                     userLookupService, costAccumulatorService, inventoryLotLookupService,
                     new WorkOrderIdempotency(mock(WorkOrderIdempotencyRecordRepository.class),
                             new IdempotencySupport(new ObjectMapper().findAndRegisterModules())),
-                    productionExecutionRepository, auditorAware);
+                    productionExecutionRepository, auditorAware, permissionGuard);
         }
 
         @Bean

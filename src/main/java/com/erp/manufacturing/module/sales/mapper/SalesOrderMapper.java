@@ -39,9 +39,9 @@ public class SalesOrderMapper {
     /** List row: no lines, the summary from {@code SalesOrderLineRepository.summarizeByOrderIds}. */
     public SalesOrderResponse toListResponse(SalesOrder order, OrderLineSummaryProjection summary) {
         LineSummary lineSummary = summary == null
-                ? new LineSummary(null, null, 0)
+                ? new LineSummary(null, null, null, 0)
                 : new LineSummary(summary.getEarliestDueDate(), summary.getLatestDueDate(),
-                        summary.getLineCount().intValue());
+                        summary.getEarliestOpenDueDate(), summary.getLineCount().intValue());
         return build(order, List.of(), lineSummary, List.of(), false);
     }
 
@@ -205,7 +205,8 @@ public class SalesOrderMapper {
                         SalesOrderCommercialResponse.VND,
                         order.pricingVersion(),
                         (int) order.getLines().stream().filter(line -> line.getUnitPrice() == null).count())
-                        : null);
+                        : null,
+                summary != null ? summary.earliestOpen() : null);
     }
 
     private List<SalesOrderLine> sortedLines(SalesOrder order) {
@@ -222,8 +223,14 @@ public class SalesOrderMapper {
         return new LineSummary(
                 dueDates.stream().min(Comparator.naturalOrder()).orElse(null),
                 dueDates.stream().max(Comparator.naturalOrder()).orElse(null),
+                order.getLines().stream()
+                        .filter(line -> line.openQuantity().signum() > 0)
+                        .map(SalesOrderLine::getDueDate)
+                        .filter(Objects::nonNull)
+                        .min(Comparator.naturalOrder())
+                        .orElse(null),
                 order.getLines().size());
     }
 
-    private record LineSummary(LocalDate earliest, LocalDate latest, Integer count) {}
+    private record LineSummary(LocalDate earliest, LocalDate latest, LocalDate earliestOpen, Integer count) {}
 }

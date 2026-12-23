@@ -239,6 +239,43 @@ class SalesOrderReservationIT extends AbstractPostgresIntegrationTest {
         });
     }
 
+    /** FX-1223: an order is late by its open lines only — the FE dashboard reads this field. */
+    @Test
+    void listAndDetail_earliestOpenDueDate_ignoresFulfilledLines_andIsNullWhenNothingIsOpen() {
+        SalesOrderResponse order = salesOrderService.createDraft(new SalesOrderDraftCreateRequest(
+                company.getCompanyId(), plant.getPlantId(), customer.getCustomerId(), "PO-1", ORDER_DATE, null,
+                List.of(new SalesOrderDraftLineRequest(item.getItemId(), new BigDecimal("5"), ORDER_DATE.plusDays(3)),
+                        new SalesOrderDraftLineRequest(item.getItemId(), new BigDecimal("5"), ORDER_DATE.plusDays(20)))));
+
+        assertDueDates(order.salesOrderId(), ORDER_DATE.plusDays(3));
+
+        fulfil(order.salesOrderId(), ORDER_DATE.plusDays(3), "4");
+        assertDueDates(order.salesOrderId(), ORDER_DATE.plusDays(3));
+
+        fulfil(order.salesOrderId(), ORDER_DATE.plusDays(3), "5");
+        assertDueDates(order.salesOrderId(), ORDER_DATE.plusDays(20));
+
+        fulfil(order.salesOrderId(), ORDER_DATE.plusDays(20), "5");
+        assertDueDates(order.salesOrderId(), null);
+    }
+
+    private void fulfil(UUID salesOrderId, LocalDate dueDate, String quantity) {
+        assertThat(jdbc.update("UPDATE sales_order_lines SET fulfilled_quantity = ? WHERE sales_order_id = ? AND due_date = ?",
+                new BigDecimal(quantity), salesOrderId, dueDate)).isEqualTo(1);
+    }
+
+    private void assertDueDates(UUID salesOrderId, LocalDate earliestOpen) {
+        var page = salesOrderService.list(company.getCompanyId(), plant.getPlantId(), null, null,
+                null, null, null, null, PageRequest.of(0, 20));
+        assertThat(page.content()).singleElement().satisfies(row -> {
+            assertThat(row.earliestDueDate()).isEqualTo(ORDER_DATE.plusDays(3));
+            assertThat(row.latestDueDate()).isEqualTo(ORDER_DATE.plusDays(20));
+            assertThat(row.lineCount()).isEqualTo(2);
+            assertThat(row.earliestOpenDueDate()).isEqualTo(earliestOpen);
+        });
+        assertThat(salesOrderService.get(salesOrderId).earliestOpenDueDate()).isEqualTo(earliestOpen);
+    }
+
     private SalesOrderResponse draft(String quantity, LocalDate dueDate) {
         return salesOrderService.createDraft(new SalesOrderDraftCreateRequest(
                 company.getCompanyId(), plant.getPlantId(), customer.getCustomerId(), "PO-1", ORDER_DATE, null,
