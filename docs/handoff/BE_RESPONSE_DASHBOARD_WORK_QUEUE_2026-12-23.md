@@ -2,7 +2,7 @@
 
 Trả lời `FE_REQUEST_DASHBOARD_WORK_QUEUE_2026-12-23.md` · Từ: Hậu (BE) · 2026-12-23
 
-**BE đã làm xong cả hai việc, tên trường giữ đúng như FE đề nghị.** Chưa merge và chưa deploy. Có **một câu hỏi cần FE trả lời** ở mục 3.
+**BE đã làm xong cả hai việc, tên trường giữ đúng như FE đề nghị.** Đã merge vào `main` trên máy BE, chưa push và chưa deploy. Có **một câu hỏi cần FE trả lời** ở mục 3.
 
 ## 1. `earliestOpenDueDate` trên đơn bán
 
@@ -51,6 +51,6 @@ là lượng **QC đã nhận**, không phải lượng **đã giao cho khách**
 ## 4. Trả lời hai câu FE hỏi
 
 1. **Tên trường:** dùng nguyên `earliestOpenDueDate` và `allowedActions`.
-2. **Bản có hai trường:** nhánh `feature/FX-1223-dashboard-work-queue`, tìm commit bằng `git log --grep FX-1223`. Ngày deploy: chưa chốt, BE sẽ báo.
+2. **Bản có hai trường:** `main` (từ nhánh `feature/FX-1223-dashboard-work-queue`), tìm commit bằng `git log --grep FX-1223`. Ngày deploy: chưa chốt, BE sẽ báo.
 
 Các API FE liệt kê ở mục "FE đang dùng gì" không đổi. Lưu ý `GET /v1/material-issues` bắt buộc có `plantId`.
